@@ -2309,8 +2309,9 @@ def score_macro_plan(plan, A, B, room_counts, room_sizes, target_corridor_share=
         penalty += 6.0 * max(0, count * want_each - got_total)
         # Two rooms of the same type touching merge into one at the
         # tile level and break the exact count (verified: bathroom total
-        # came out 6 instead of 7), so a merged pair is heavily penalised.
-        penalty += 40.0 * max(0, count - len(comps))
+        # came out 6 instead of 7), so a merged pair is effectively ruled
+        # out whenever any candidate keeps the rooms apart.
+        penalty += 1000.0 * max(0, count - len(comps))
         if rt in ("BED", "KIT", "BALC"):
             for comp in comps:
                 floor_size = 0.8 * want_each
@@ -2326,7 +2327,7 @@ def score_macro_plan(plan, A, B, room_counts, room_sizes, target_corridor_share=
         liv = cells_by_type.get("LIV", set())
         contacts_bb = sum(1 for p in kit for nb in nbrs(p) if nb in bed_bath)
         contacts_liv = sum(1 for p in kit for nb in nbrs(p) if nb in liv)
-        penalty += 8.0 * contacts_bb + 3.0 * contacts_liv
+        penalty += 8.0 * contacts_bb + 8.0 * contacts_liv
         rows_ = [r for r, c in kit]
         cols_ = [c for r, c in kit]
         bbox = (max(rows_) - min(rows_) + 1) * (max(cols_) - min(cols_) + 1)
@@ -2369,7 +2370,13 @@ def score_macro_plan(plan, A, B, room_counts, room_sizes, target_corridor_share=
     #    connected network.
     corridor = cells_by_type.get("CORRIDOR", set()) | cells_by_type.get("CORRIDOR_ENTRANCE", set())
     penalty += 25.0 * abs(len(corridor) / total_cells - target_corridor_share)
-    penalty += 10.0 * max(0, len(_macro_components(corridor)) - 1)
+    penalty += 25.0 * max(0, len(_macro_components(corridor)) - 1)
+
+    # 6b. The living room must be one solid rectangle, not wrapped
+    #     around other rooms.
+    for comp in _macro_components(cells_by_type.get("LIV", set())):
+        if not _bbox_is_full(comp):
+            penalty += 30.0
 
     # 7. Bedrooms should be reasonably proportioned.
     for comp in _macro_components(cells_by_type.get("BED", set())):
@@ -2411,6 +2418,184 @@ def score_macro_plan(plan, A, B, room_counts, room_sizes, target_corridor_share=
                 penalty += 6.0
 
     return penalty
+
+
+def _plan_is_clean(plan):
+    """True if the living room is a solid rectangle and the corridor is
+    one connected piece."""
+    liv = _macro_components({p for p, t in plan.items() if t == "LIV"})
+    cor = _macro_components({p for p, t in plan.items() if t in ("CORRIDOR", "CORRIDOR_ENTRANCE")})
+    return all(_bbox_is_full(c) for c in liv) and len(cor) <= 1
+
+
+def _bbox_is_full(cells):
+    """True if `cells` exactly fill their bounding box (a solid rectangle)."""
+    rows_ = [r for r, c in cells]
+    cols_ = [c for r, c in cells]
+    return len(cells) == (max(rows_) - min(rows_) + 1) * (max(cols_) - min(cols_) + 1)
+
+
+def _regularize_living_room(plan, A, B, sizes, compat=None):
+    """Return a copy of `plan` whose living room is a solid rectangle and
+    placed so the corridor stays in one piece.
+
+    The planner places the living room after the bedroom/bathroom
+    blocks, so in dense plans it fills whatever space is left between
+    them: crosses and L-shapes that also do the corridor's job. This
+    picks the best rectangle inside (living room + plain corridor cells)
+    and turns the rest of the old living footprint into corridor, so
+    the arms of the old shape become real hallways. A rectangle is only
+    chosen if every bedroom/kitchen still touches the corridor network,
+    the entrance still touches the living room, and the corridor does
+    not break into more pieces than it needs to. If no rectangle
+    qualifies the plan is returned unchanged (and scores badly).
+    """
+    liv_comps = _macro_components({p for p, t in plan.items() if t == "LIV"})
+    short = {"CORRIDOR": "COR", "CORRIDOR_ENTRANCE": "ENT"}
+    nb4 = lambda p: ((p[0] - 1, p[1]), (p[0] + 1, p[1]), (p[0], p[1] - 1), (p[0], p[1] + 1))
+    plan = dict(plan)
+    for comp in liv_comps:
+        plain_cor = {p for p, t in plan.items() if t == "CORRIDOR"}
+        region = comp | plain_cor
+        # The sizing code lets the living room soak up spare padding
+        # (e.g. 29 cells on a 9x9 grid), which no sensible rectangle can
+        # match; cap what we aim for (30% of the floor) and let the rest be hallway.
+        target = min(sizes.get("LIV", len(comp)), max(4, int(0.30 * A * B)))
+        lo, hi = max(2, (target * 2) // 5), target + 3
+        best, best_cost = None, None
+        if _bbox_is_full(comp) and len(comp) <= hi:
+            best = set(comp)
+            best_cost = _living_candidate_cost(plan, A, B, comp, best, target, short, nb4, compat)
+        for min_aspect in (0.3, 0.2, 0.1):
+            for r0 in range(A):
+                for c0 in range(B):
+                    if (r0, c0) not in region:
+                        continue
+                    for h in range(1, A - r0 + 1):
+                        if h * 1 > hi:
+                            break
+                        for w in range(1, B - c0 + 1):
+                            if h * w > hi:
+                                break
+                            if not all((r0 + i, c0 + w - 1) in region for i in range(h)):
+                                break
+                            area = h * w
+                            if area < lo or min(h, w) / max(h, w) < min_aspect:
+                                continue
+                            rect = {(r0 + i, c0 + j) for i in range(h) for j in range(w)}
+                            if not (rect & comp):
+                                continue
+                            cost = _living_candidate_cost(plan, A, B, comp, rect, target, short, nb4, compat)
+                            if best_cost is None or cost < best_cost:
+                                best, best_cost = rect, cost
+            if best is not None:
+                break
+        if best is None:
+            continue
+        for p in comp:
+            plan[p] = "CORRIDOR"
+        for p in best:
+            plan[p] = "LIV"
+    return plan
+
+
+def _absorb_corridor_pockets(plan, A, B):
+    """Return a copy of `plan` where corridor pieces cut off from the
+    main corridor network are merged into a neighbouring room.
+
+    A cut-off piece is useless as a corridor, and it is what makes the
+    corridor look fragmented. A piece is given to an adjacent bedroom,
+    balcony or living room only when the result stays a clean rectangle
+    (any shape for a balcony strip), it would not merge two separate
+    rooms of the same type, and no bedroom/kitchen/stair loses its only
+    corridor contact. Pieces that cannot be absorbed are left alone.
+    """
+    nb4 = lambda p: ((p[0] - 1, p[1]), (p[0] + 1, p[1]), (p[0], p[1] - 1), (p[0], p[1] + 1))
+    plan = dict(plan)
+
+    def corridor_cells():
+        return {p for p, t in plan.items() if t in ("CORRIDOR", "CORRIDOR_ENTRANCE")}
+
+    def access_ok(cor):
+        liv = {p for p, t in plan.items() if t == "LIV"}
+        for rt in ("BED", "KIT"):
+            for comp in _macro_components({p for p, t in plan.items() if t == rt}):
+                if not any(n in cor for p in comp for n in nb4(p)):
+                    return False
+        for comp in _macro_components({p for p, t in plan.items() if t == "STAIR"}):
+            if not any(n in cor or n in liv for p in comp for n in nb4(p)):
+                return False
+        return True
+
+    for _ in range(8):
+        comps = _macro_components(corridor_cells())
+        if len(comps) <= 1:
+            break
+        comps.sort(key=lambda c: (any(plan[p] == "CORRIDOR_ENTRANCE" for p in c), len(c)), reverse=True)
+        changed = False
+        for pocket in comps[1:]:
+            options = []
+            for rt in ("BALC", "BED", "LIV"):
+                touching = [c for c in _macro_components({p for p, t in plan.items() if t == rt})
+                            if any(n in c for p in pocket for n in nb4(p))]
+                if len(touching) != 1:
+                    continue
+                merged = touching[0] | pocket
+                if rt != "BALC" and not _bbox_is_full(merged):
+                    continue
+                options.append((rt, len(merged)))
+            for rt, _size in sorted(options, key=lambda o: o[1]):
+                saved = {p: plan[p] for p in pocket}
+                for p in pocket:
+                    plan[p] = rt
+                if access_ok(corridor_cells()):
+                    changed = True
+                    break
+                plan.update(saved)
+            if changed:
+                break
+        if not changed:
+            break
+    return plan
+
+
+def _living_candidate_cost(plan, A, B, old_comp, rect, target, short, nb4, compat):
+    """Cost (lower is better) of replacing living footprint `old_comp`
+    with the solid rectangle `rect`; see _regularize_living_room."""
+    new = dict(plan)
+    for p in old_comp:
+        new[p] = "CORRIDOR"
+    for p in rect:
+        new[p] = "LIV"
+    cor = {p for p, t in new.items() if t in ("CORRIDOR", "CORRIDOR_ENTRANCE")}
+    liv = {p for p, t in new.items() if t == "LIV"}
+    cost = 3.0 * abs(len(rect) - target)
+    cost += 40.0 * max(0, len(_macro_components(cor)) - 1)
+    ents = [p for p, t in new.items() if t == "CORRIDOR_ENTRANCE"]
+    for e in ents[:1]:
+        if not any(n in liv for n in nb4(e)):
+            cost += 6.0
+    if not any(n in cor for p in rect for n in nb4(p)):
+        cost += 20.0
+    for rt in ("BED", "KIT"):
+        for comp in _macro_components({p for p, t in new.items() if t == rt}):
+            if not any(n in cor for p in comp for n in nb4(p)):
+                cost += 6.0
+    for comp in _macro_components({p for p, t in new.items() if t == "STAIR"}):
+        if not any(n in cor or n in liv for p in comp for n in nb4(p)):
+            cost += 6.0
+    for p in rect:
+        for n in nb4(p):
+            t = new.get(n)
+            if t is None or t == "LIV":
+                continue
+            if t == "KIT":
+                cost += 8.0
+            elif compat is not None:
+                a, b = short.get(t, t), "LIV"
+                if not (compat(a, b) and compat(b, a)):
+                    cost += 10.0
+    return cost
 
 
 _ADAPTED_SIZE_CACHE = {}
@@ -2522,17 +2707,27 @@ def plan_subgrid_assignment_best(A, B, room_counts, seed=None, n_candidates=40, 
     corridor_target = kwargs.get("corridor_target")
     target_share = (corridor_target / (A * B)) if corridor_target else 0.10
     best, best_score, last_err = None, None, None
-    for i in range(n_candidates):
+    best_clean = False
+    i = -1
+    # Keep searching (up to 3x the usual candidates) while the best plan
+    # so far still has a non-rectangular living room or a split corridor.
+    while True:
+        i += 1
+        if i >= n_candidates and (best_clean or i >= 3 * n_candidates):
+            break
         s = (base * 1000003 + i * 7919) % 2_147_483_647
         try:
             plan = plan_subgrid_assignment(A, B, room_counts, seed=s, **kwargs)
         except ValueError as e:
             last_err = e
             continue
+        plan = _regularize_living_room(plan, A, B, sizes, compat=compat)
+        plan = _absorb_corridor_pockets(plan, A, B)
         sc = score_macro_plan(plan, A, B, room_counts, sizes, target_corridor_share=max(0.10, target_share),
                               compat=compat)
         if best is None or sc < best_score:
             best, best_score = plan, sc
+            best_clean = _plan_is_clean(plan)
     if best is None:
         raise last_err if last_err else ValueError("No feasible macro plan found")
     return best

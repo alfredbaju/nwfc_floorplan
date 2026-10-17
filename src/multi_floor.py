@@ -176,6 +176,11 @@ def generate_multi_floor_building(tileset, num_floors, room_counts, C=4,
         if num_floors > 1:
             candidate_counts["STAIR"] = 1
         cand_A, cand_B, _, _ = compute_room_sizes_and_grid(candidate_counts)
+        if floor_counts.get("BED", 0) + floor_counts.get("BATH", 0) >= 6:
+            # Dense floors leave no room for a rectangular living room
+            # that does not cut the corridor, so give them one extra
+            # subgrid in each direction.
+            cand_A, cand_B = cand_A + 1, cand_B + 1
         A, B = max(A, cand_A), max(B, cand_B)
 
     floors = []
