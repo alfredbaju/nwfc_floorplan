@@ -140,7 +140,7 @@ def _backtracking_search(grid, budget, backtrack_events):
     return False
 
 
-def solve_i_wfc(tileset, C, top_row_tiles, left_col_tiles, boundary_sides, backtrack_budget=20000, enforce_layer2=False, context_scorer=None, candidate_tile_ids=None):
+def solve_i_wfc(tileset, C, top_row_tiles, left_col_tiles, boundary_sides, backtrack_budget=20000, enforce_layer2=False, context_scorer=None, candidate_tile_ids=None, south_neighbor_types=None, east_neighbor_types=None):
     """Solve one C x C subgrid (I-WFC), inheriting fixed edges from
     already-generated neighbors, using real backtracking search.
 
@@ -159,7 +159,8 @@ def solve_i_wfc(tileset, C, top_row_tiles, left_col_tiles, boundary_sides, backt
     within the backtracking budget -- the "I-WFC may fail to find a
     suitable tile" case the base paper describes in Section III-C6.
     """
-    grid = WFCGrid(rows=C, cols=C, tileset=tileset, boundary_sides=boundary_sides, enforce_layer2=enforce_layer2, context_scorer=context_scorer, candidate_tile_ids=candidate_tile_ids)
+    grid = WFCGrid(rows=C, cols=C, tileset=tileset, boundary_sides=boundary_sides, enforce_layer2=enforce_layer2, context_scorer=context_scorer, candidate_tile_ids=candidate_tile_ids,
+                   south_neighbor_types=south_neighbor_types, east_neighbor_types=east_neighbor_types)
 
     pinned = []
     if top_row_tiles is not None:
@@ -189,6 +190,18 @@ def solve_i_wfc(tileset, C, top_row_tiles, left_col_tiles, boundary_sides, backt
         )
 
     return grid.as_tile_ids(), backtrack_events[0]
+
+
+def _tile_room_types_for_assignment(assigned_room_type):
+    """Tile room types a subgrid with this planned assignment may use
+    (None when unplanned/unrestricted, meaning "don't constrain")."""
+    if assigned_room_type is None:
+        return None
+    if assigned_room_type == "CORRIDOR":
+        return {"COR"}
+    if assigned_room_type == "CORRIDOR_ENTRANCE":
+        return {"COR", "ENT"}
+    return {assigned_room_type}
 
 
 def _candidate_ids_for_subgrid(tileset, assigned_room_type):
@@ -304,14 +317,19 @@ def solve_nwfc(tileset, A, B, C, backtrack_budget_per_subgrid=20000, max_exterio
             boundary_sides.add("e")
 
         candidate_tile_ids = None
+        south_types = east_types = None
         if room_plan is not None:
             candidate_tile_ids = _candidate_ids_for_subgrid(tileset, room_plan.get((a, b)))
+            if enforce_layer2:
+                south_types = _tile_room_types_for_assignment(room_plan.get((a + 1, b)))
+                east_types = _tile_room_types_for_assignment(room_plan.get((a, b + 1)))
 
         try:
             tile_grid, used_restarts = solve_i_wfc(
                 tileset, C, top_row_tiles, left_col_tiles, boundary_sides, backtrack_budget_per_subgrid,
                 enforce_layer2=enforce_layer2, context_scorer=context_scorer,
                 candidate_tile_ids=candidate_tile_ids,
+                south_neighbor_types=south_types, east_neighbor_types=east_types,
             )
             subgrids[(a, b)] = tile_grid
             restarts[(a, b)] = used_restarts

@@ -54,6 +54,8 @@ class WFCGrid:
         enforce_layer2=False,
         context_scorer=None,
         candidate_tile_ids=None,
+        south_neighbor_types=None,
+        east_neighbor_types=None,
     ):
         """boundary_sides controls which of the grid's four outer sides get
         the wall-only perimeter constraint applied. The baseline (single
@@ -91,6 +93,16 @@ class WFCGrid:
         self.boundary_edges = set(boundary_edges)
         self.boundary_sides = set(boundary_sides)
         self.enforce_layer2 = enforce_layer2
+        # Optional: room types planned for the not-yet-generated subgrids
+        # that this grid's last row / last column will be shared with.
+        # When given (with enforce_layer2), tiles in that shared row/col
+        # are not allowed a DOOR facing a neighbour whose type can't
+        # legally take one -- otherwise the neighbour's solve starts from
+        # a contradictory pinned edge and the exterior solver has to
+        # backtrack (verified to be the dominant cause of floor
+        # generation failures under layer-2 rules).
+        self.south_neighbor_types = frozenset(south_neighbor_types) if south_neighbor_types else None
+        self.east_neighbor_types = frozenset(east_neighbor_types) if east_neighbor_types else None
         self.context_scorer = context_scorer
         if candidate_tile_ids is not None:
             self._all_ids = frozenset(candidate_tile_ids)
@@ -129,7 +141,20 @@ class WFCGrid:
                         to_remove.add(tid)
                     if c == self.cols - 1 and "e" in self.boundary_sides and tile.e_e not in self.boundary_edges:
                         to_remove.add(tid)
+                    if self.enforce_layer2:
+                        if (r == self.rows - 1 and self.south_neighbor_types and tile.e_s == "D"
+                                and not self._door_ok(tile.room_type, self.south_neighbor_types)):
+                            to_remove.add(tid)
+                        if (c == self.cols - 1 and self.east_neighbor_types and tile.e_e == "D"
+                                and not self._door_ok(tile.room_type, self.east_neighbor_types)):
+                            to_remove.add(tid)
                 candidates -= to_remove
+
+    def _door_ok(self, room_type, neighbor_types):
+        """A door from `room_type` is only safe if EVERY room type the
+        neighbouring subgrid might use can legally share one."""
+        is_ok = self.tileset.is_room_compatible
+        return all(is_ok(room_type, nt) and is_ok(nt, room_type) for nt in neighbor_types)
 
     def pin(self, r, c, tile_id):
         """Force cell (r, c) to a specific tile id, bypassing entropy
