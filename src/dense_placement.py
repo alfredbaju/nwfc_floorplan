@@ -347,3 +347,103 @@ def verify_separation(footprints, min_buffer=1):
                     if abs(r1 - r2) + abs(c1 - c2) <= min_buffer:
                         return False
     return True
+
+def suite_bath_dims(bed_size, bath_size, min_aspect_ratio=0.30):
+    """(width, height) of every bathroom in a suite layout: exactly as
+    tall as the bedroom it sits against, so the bathroom's full length
+    lines up with the bedroom's full side."""
+    _, bed_h = _room_dims_for_size(bed_size, min_aspect_ratio)
+    return max(1, math.ceil(bath_size / bed_h)), bed_h
+
+
+def reserve_suites(bed_count, bath_count, bed_size, bath_size,
+                   min_buffer=1, min_aspect_ratio=0.30, top_left=(0, 0), avoid=None,
+                   max_width=None, max_height=None):
+    """Pack bedrooms with flush bathrooms ("suites") as rectangles.
+
+    Every bathroom has the same dimensions (suite_bath_dims) and lines
+    up with a full side of its bedroom. Bedrooms get a bathroom on their
+    right; when there are more bathrooms than bedrooms, bedrooms get a
+    second bathroom on their left. Bathrooms beyond that (more than two
+    per bedroom) are not placed here: the caller places them.
+
+    max_width / max_height bound the packed block (the grid size). Several
+    shelf widths are tried and the most compact packing that fits inside
+    the bounds and clear of `avoid` cells is used; if none fits, the
+    packing for the widest allowed shelf is returned and the caller's
+    bounds check rejects it.
+
+    Returns (bed_footprints, bath_footprints, total_height, total_width),
+    like reserve_bed_bath_layout_paired.
+    """
+    avoid = avoid or set()
+    if bed_count <= 0:
+        return [], [], 0, 0
+    bed_w, bed_h = _room_dims_for_size(bed_size, min_aspect_ratio)
+    bath_w, _ = suite_bath_dims(bed_size, bath_size, min_aspect_ratio)
+
+    n_with_bath = min(bed_count, bath_count)
+    n_double = min(max(0, bath_count - bed_count), bed_count)
+    units = []  # (kind, width, height)
+    for i in range(bed_count):
+        if i < n_double:
+            units.append(("DOUBLE", bath_w + bed_w + bath_w, bed_h))
+        elif i < n_with_bath:
+            units.append(("SUITE", bed_w + bath_w, bed_h))
+        else:
+            units.append(("BED", bed_w, bed_h))
+    units.sort(key=lambda u: -u[2])
+
+    ox, oy = top_left
+    widest_unit = max(w for _, w, h in units)
+
+    def collides(y, x, w, h):
+        return any((y + i, x + j) in avoid for i in range(h) for j in range(w))
+
+    def rect(y, x, w, h):
+        return [(y + i, x + j) for i in range(h) for j in range(w)]
+
+    def pack(target_width):
+        shelf_y, shelf_x, shelf_height = ox, oy, 0
+        beds, baths = [], []
+        max_x_used = oy
+        for kind, w, h in units:
+            if shelf_x != oy and shelf_x + w > oy + target_width:
+                shelf_y += shelf_height + min_buffer
+                shelf_x, shelf_height = oy, 0
+            guard = 0
+            while collides(shelf_y, shelf_x, w, h) and guard < 200:
+                shelf_x += 1
+                if shelf_x + w > oy + target_width:
+                    shelf_y += max(shelf_height, h) + min_buffer
+                    shelf_x, shelf_height = oy, 0
+                guard += 1
+            if kind == "DOUBLE":
+                baths.append(rect(shelf_y, shelf_x, bath_w, bed_h))
+                beds.append(rect(shelf_y, shelf_x + bath_w, bed_w, bed_h))
+                baths.append(rect(shelf_y, shelf_x + bath_w + bed_w, bath_w, bed_h))
+            elif kind == "SUITE":
+                beds.append(rect(shelf_y, shelf_x, bed_w, bed_h))
+                baths.append(rect(shelf_y, shelf_x + bed_w, bath_w, bed_h))
+            else:
+                beds.append(rect(shelf_y, shelf_x, bed_w, bed_h))
+            shelf_x += w + min_buffer
+            shelf_height = max(shelf_height, h)
+            max_x_used = max(max_x_used, shelf_x - min_buffer)
+        return beds, baths, shelf_y + shelf_height - ox, max_x_used - oy
+
+    if max_width is None:
+        total_area = sum(w * h for _, w, h in units)
+        return pack(widest_unit + math.ceil(math.sqrt(total_area)))
+
+    best = None
+    for tw in range(widest_unit, max(widest_unit, max_width - oy) + 1):
+        beds, baths, th, tw_used = pack(tw)
+        cells = [c for fp in beds + baths for c in fp]
+        fits = (max_height is None or ox + th <= max_height) and oy + tw_used <= max_width \
+            and not any(c in avoid for c in cells)
+        if fits and (best is None or th * tw_used < best[0]):
+            best = (th * tw_used, beds, baths, th, tw_used)
+    if best is not None:
+        return best[1], best[2], best[3], best[4]
+    return pack(max(widest_unit, max_width - oy))

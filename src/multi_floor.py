@@ -27,6 +27,7 @@ from zoning import (  # noqa: E402
     ensure_entrance_on_border,
     compute_grid_size_for_rooms,
     compute_room_sizes_and_grid,
+    grow_grid_for_layout_rules,
 )
 from wall_cleanup import cleanup_cross_room_edges  # noqa: E402
 from entrance_cap import cap_entrance_count  # noqa: E402
@@ -175,12 +176,9 @@ def generate_multi_floor_building(tileset, num_floors, room_counts, C=4,
         candidate_counts = dict(floor_counts)
         if num_floors > 1:
             candidate_counts["STAIR"] = 1
-        cand_A, cand_B, _, _ = compute_room_sizes_and_grid(candidate_counts)
-        if floor_counts.get("BED", 0) + floor_counts.get("BATH", 0) >= 6:
-            # Dense floors leave no room for a rectangular living room
-            # that does not cut the corridor, so give them one extra
-            # subgrid in each direction.
-            cand_A, cand_B = cand_A + 1, cand_B + 1
+        cand_A, cand_B, cand_sizes, _ = compute_room_sizes_and_grid(candidate_counts)
+        cand_A, cand_B = grow_grid_for_layout_rules(cand_A, cand_B, candidate_counts, cand_sizes,
+                                                    compat=tileset.is_room_compatible)
         A, B = max(A, cand_A), max(B, cand_B)
 
     floors = []

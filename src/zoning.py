@@ -446,7 +446,8 @@ def compute_grid_size_for_rooms(room_counts, corridor_buffer_ratio=0.4, min_buff
     -- kept only so existing callers passing it don't break; the actual
     corridor sizing is now governed by compute_room_sizes_and_grid's own
     max_corridor_share cap instead."""
-    A, B, _, _ = compute_room_sizes_and_grid(room_counts, min_buffer=min_buffer)
+    A, B, sizes_, _ = compute_room_sizes_and_grid(room_counts, min_buffer=min_buffer)
+    A, B = grow_grid_for_layout_rules(A, B, room_counts, sizes_)
     return A, B
 
 
@@ -959,7 +960,7 @@ def _reserve_kitchen_with_corridor_ring(assignment, A, B, size, rng, avoid_top_l
                     # Ring cells must be free (to become corridor) or
                     # already a stair; anything else would mean the
                     # kitchen touches another room directly.
-                    if not all(assignment[p] is None or assignment[p] == "STAIR" for p in ring):
+                    if not all(assignment[p] in (None, "CORRIDOR") for p in ring):
                         continue
                     corner = sides >= 2
                     top_left = (r0 == 0 and c0 == 0)
@@ -1061,49 +1062,99 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
     # grid for this case (see compute_room_sizes_and_grid) -- below it,
     # this block does nothing and the function proceeds exactly as
     # before.
+    # --- Staircase first. A staircase may only touch corridor, so it is
+    # placed before anything else (on the same macro cell on every floor
+    # via forced_positions) and every neighbouring cell is reserved as
+    # corridor. Ring cells are bridged to the main corridor further down.
+    stair_ring = set()
+    if (room_counts.get("STAIR", 0) > 0 and sizes.get("STAIR", 1) == 1
+            and not any(t == "STAIR" for t in assignment.values())):
+        corners = [(0, 0), (0, B - 1), (A - 1, 0), (A - 1, B - 1)]
+        rng.shuffle(corners)
+        others = [p for p in all_positions if is_border(p) and p not in corners]
+        rng.shuffle(others)
+        for p in corners + others:
+            if assignment[p] is None:
+                assignment[p] = "STAIR"
+                room_counts["STAIR"] -= 1
+                break
+    for p in [q for q, t in assignment.items() if t == "STAIR"]:
+        for n in ((p[0] - 1, p[1]), (p[0] + 1, p[1]), (p[0], p[1] - 1), (p[0], p[1] + 1)):
+            if n in assignment and assignment[n] is None:
+                assignment[n] = "CORRIDOR"
+                stair_ring.add(n)
+    # A short corridor lane from the staircase toward the middle of the
+    # floor, reserved before any room is placed, so bedrooms/balconies
+    # cannot wall the staircase's ring in (verified: on upper floors a
+    # forced corner staircase was enclosed in every plan). The lane
+    # stops next to the centre, where the main corridor spine starts.
+    centre = (A // 2, B // 2)
+    for p in [q for q, t in assignment.items() if t == "STAIR"][:1]:
+        dr = (1 if p[0] < centre[0] else -1) if p[0] in (0, A - 1) else 0
+        dc = (1 if p[1] < centre[1] else -1) if p[1] in (0, B - 1) else 0
+        cur = (p[0] + dr, p[1] + dc)
+        lane = []
+        horizontal_first = rng.random() < 0.5
+        guard = 0
+        while cur != centre and guard < A + B + 4:
+            guard += 1
+            if cur in assignment and assignment[cur] is None:
+                lane.append(cur)
+            elif cur in assignment and assignment[cur] not in ("CORRIDOR",):
+                break
+            if horizontal_first and cur[1] != centre[1]:
+                nxt = (cur[0], cur[1] + (1 if centre[1] > cur[1] else -1))
+            elif cur[0] != centre[0]:
+                nxt = (cur[0] + (1 if centre[0] > cur[0] else -1), cur[1])
+            elif cur[1] != centre[1]:
+                nxt = (cur[0], cur[1] + (1 if centre[1] > cur[1] else -1))
+            else:
+                break
+            if nxt == centre:
+                break
+            cur = nxt
+        for q in lane:
+            assignment[q] = "CORRIDOR"
+            stair_ring.add(q)
+
+    # Bedroom + bathroom suites: every bathroom is a rectangle as tall as
+    # its bedroom, flush against the bedroom's full side, and all
+    # bathrooms on the floor have identical dimensions (see
+    # dense_placement.reserve_suites). Reserved BEFORE anything else
+    # claims space. At high density (bed+bath >= 6) the reservation must
+    # fit; below that, if it does not fit, placement falls back to the
+    # sequential logic below.
     bed_n = room_counts.get("BED", 0)
     bath_n = room_counts.get("BATH", 0)
     dense_deferred_baths = 0
-    if bed_n + bath_n >= 6:
+    if bed_n > 0 and bath_n > 0:
         import dense_placement
-        forced_cells = {pos for positions in (forced_positions or {}).values() for pos in positions}
-        bed_fps, bath_fps, _, _ = dense_placement.reserve_bed_bath_layout_paired(
-            bed_n, bath_n, sizes.get("BED", 2), sizes.get("BATH", 1), min_buffer=1, avoid=forced_cells,
+        occupied = {pos for pos, t in assignment.items() if t is not None}
+        bed_fps, bath_fps, _, _ = dense_placement.reserve_suites(
+            bed_n, bath_n, sizes.get("BED", 2), sizes.get("BATH", 1), min_buffer=1, avoid=occupied,
+            max_width=B, max_height=A,
         )
         out_of_bounds = any(not (0 <= r < A and 0 <= c < B) for fp in bed_fps + bath_fps for (r, c) in fp)
         already_occupied = any(assignment.get((r, c)) is not None
-                                for fp in bed_fps + bath_fps for (r, c) in fp)
+                               for fp in bed_fps + bath_fps for (r, c) in fp)
         if out_of_bounds or already_occupied:
-            raise ValueError(
-                "High-density bed/bath reservation did not fit within the computed grid -- "
-                "this indicates a mismatch between compute_room_sizes_and_grid's sizing and "
-                "plan_subgrid_assignment's reservation and should not happen in practice."
-            )
-        # Only the PAIRED suites (a bathroom flush against its bedroom)
-        # are reserved up front. Unpaired extra bathrooms (bath count >
-        # bed count) are packed by dense_placement as free-standing
-        # units in the middle of the open area -- verified to sit
-        # exactly where the kitchen rectangle and its corridor ring
-        # need to go, making the kitchen reservation fail silently and
-        # the kitchen fall back to a blob touching bathrooms. They're
-        # left to be placed after the kitchen has its space.
-        dense_bed_cells = {cell for fp in bed_fps for cell in fp}
-
-        def _touches_dense_bed(fp):
-            return any((r + dr, c + dc) in dense_bed_cells
-                       for (r, c) in fp for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)))
-
-        paired_bath_fps = [fp for fp in bath_fps if _touches_dense_bed(fp)]
-        unpaired_baths = len(bath_fps) - len(paired_bath_fps)
-        for fp in bed_fps:
-            for cell in fp:
-                assignment[cell] = "BED"
-        for fp in paired_bath_fps:
-            for cell in fp:
-                assignment[cell] = "BATH"
-        room_counts["BED"] = 0
-        room_counts["BATH"] = unpaired_baths
-        dense_deferred_baths = unpaired_baths
+            if bed_n + bath_n >= 6:
+                raise ValueError(
+                    "High-density bed/bath reservation did not fit within the computed grid -- "
+                    "this indicates a mismatch between compute_room_sizes_and_grid's sizing and "
+                    "plan_subgrid_assignment's reservation and should not happen in practice."
+                )
+            bed_fps, bath_fps = [], []
+        if bed_fps:
+            for fp in bed_fps:
+                for cell in fp:
+                    assignment[cell] = "BED"
+            for fp in bath_fps:
+                for cell in fp:
+                    assignment[cell] = "BATH"
+            room_counts["BED"] = 0
+            room_counts["BATH"] = bath_n - len(bath_fps)
+            dense_deferred_baths = room_counts["BATH"]
 
     placed_by_type = {}
     used_bedrooms_for_bath = set()
@@ -1162,8 +1213,12 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
             seeds = [p for p in free_now if any(nb in bed_cells_now for nb in _n4(p))]
             rng.shuffle(seeds)
             placed_fp = None
+            import dense_placement
+            sb_w, sb_h = dense_placement.suite_bath_dims(sizes.get("BED", 2), bath_sz)
             for seed_cell in seeds[:40]:
-                fp = _claim_footprint_regular(seed_cell, bath_sz, free_now, rng)
+                fp = (_try_claim_rectangle(seed_cell, sb_w, sb_h, free_set)
+                      or _try_claim_rectangle(seed_cell, sb_h, sb_w, free_set)
+                      or _claim_footprint_regular(seed_cell, bath_sz, free_now, rng))
                 if fp and len(fp) >= bath_sz and all(c in free_set for c in fp):
                     placed_fp = fp
                     break
@@ -1317,10 +1372,21 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
             rng.shuffle(preferred)
             rng.shuffle(free_border)
             placed_fp = None
-            for seed_cell in (preferred + [p for p in free_border if p not in set(preferred)])[:60]:
-                fp = _claim_border_strip_footprint(seed_cell, balc_size_here, free_cells, A, B)
-                if fp and len(fp) >= balc_size_here:
-                    placed_fp = fp
+            # A balcony must not touch a bathroom, kitchen or staircase
+            # (even diagonally): it would take the shared boundary line
+            # and shorten them. Try that first; fall back if nothing fits.
+            blocked = {(r + dr, c + dc)
+                       for (r, c), t in assignment.items() if t in ("BATH", "KIT", "STAIR")
+                       for dr in (-1, 0, 1) for dc in (-1, 0, 1)}
+            for allowed_cells in (free_cells - blocked, free_cells):
+                for seed_cell in (preferred + [p for p in free_border if p not in set(preferred)])[:60]:
+                    if seed_cell not in allowed_cells:
+                        continue
+                    fp = _claim_border_strip_footprint(seed_cell, balc_size_here, allowed_cells, A, B)
+                    if fp and len(fp) >= balc_size_here:
+                        placed_fp = fp
+                        break
+                if placed_fp is not None:
                     break
             if placed_fp is None:
                 break  # leave any remaining balconies to the normal room loop
@@ -1387,6 +1453,23 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
                 for pos in best_path:
                     assignment[pos] = "CORRIDOR"
                     spine.add(pos)
+
+    if stair_ring and spine:
+        ring_touches_spine = any(
+            (r + dr, c + dc) in spine for (r, c) in stair_ring for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1))
+        ) or bool(stair_ring & spine)
+        if not ring_touches_spine:
+            claimed_now = {p for p in all_positions if assignment[p] is not None}
+            best_path = None
+            for ring_cell in stair_ring:
+                path = _bridge_to_region(A, B, ring_cell, spine, claimed_now - {ring_cell})
+                if path is not None and (best_path is None or len(path) < len(best_path)):
+                    best_path = path
+            if best_path:
+                for pos in best_path:
+                    assignment[pos] = "CORRIDOR"
+                    spine.add(pos)
+        spine |= stair_ring
 
     def is_spine_adjacent(pos):
         a, b = pos
@@ -2293,6 +2376,10 @@ def score_macro_plan(plan, A, B, room_counts, room_sizes, target_corridor_share=
         r, c = p
         return ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1))
 
+    def nbrs8(p):
+        r, c = p
+        return tuple((r + dr, c + dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if (dr, dc) != (0, 0))
+
     total_cells = A * B
     penalty = 0.0
 
@@ -2312,6 +2399,8 @@ def score_macro_plan(plan, A, B, room_counts, room_sizes, target_corridor_share=
         # came out 6 instead of 7), so a merged pair is effectively ruled
         # out whenever any candidate keeps the rooms apart.
         penalty += 1000.0 * max(0, count - len(comps))
+        # A room split into extra pieces is just as wrong a count.
+        penalty += 1000.0 * max(0, len(comps) - count)
         if rt in ("BED", "KIT", "BALC"):
             for comp in comps:
                 floor_size = 0.8 * want_each
@@ -2325,9 +2414,9 @@ def score_macro_plan(plan, A, B, room_counts, room_sizes, target_corridor_share=
     if kit:
         bed_bath = cells_by_type.get("BED", set()) | cells_by_type.get("BATH", set())
         liv = cells_by_type.get("LIV", set())
-        contacts_bb = sum(1 for p in kit for nb in nbrs(p) if nb in bed_bath)
-        contacts_liv = sum(1 for p in kit for nb in nbrs(p) if nb in liv)
-        penalty += 8.0 * contacts_bb + 8.0 * contacts_liv
+        contacts_bb = sum(1 for p in kit for nb in nbrs8(p) if nb in bed_bath)
+        contacts_liv = sum(1 for p in kit for nb in nbrs8(p) if nb in liv)
+        penalty += 8.0 * contacts_bb + 40.0 * contacts_liv
         rows_ = [r for r, c in kit]
         cols_ = [c for r, c in kit]
         bbox = (max(rows_) - min(rows_) + 1) * (max(cols_) - min(cols_) + 1)
@@ -2352,6 +2441,59 @@ def score_macro_plan(plan, A, B, room_counts, room_sizes, target_corridor_share=
         for comp in _macro_components(cells_by_type.get("BATH", set())):
             if not any(nb in bed for p in comp for nb in nbrs(p)):
                 penalty += 20.0
+
+    # 3b. Every bathroom is one solid rectangle, all bathrooms have the
+    #     same dimensions, and each lines up with a full side of a
+    #     bedroom (the "suite" shape).
+    bath_comps = _macro_components(cells_by_type.get("BATH", set()))
+    bed_comps = _macro_components(cells_by_type.get("BED", set()))
+    if bath_comps:
+        boxes = [_macro_bbox(c) for c in bath_comps]
+        dims = [tuple(sorted((b[1] - b[0] + 1, b[3] - b[2] + 1))) for b in boxes]
+        common = max(dims.count(d) for d in set(dims))
+        penalty += 15.0 * (len(dims) - common)
+        penalty += 15.0 * sum(1 for c in bath_comps if not _bbox_is_full(c))
+        if bed_comps and len(bath_comps) <= 2 * len(bed_comps):
+            bed_boxes = [_macro_bbox(c) for c in bed_comps]
+            for b in boxes:
+                if not any(_macro_flush(b, bb) for bb in bed_boxes):
+                    penalty += 20.0
+
+    # 3a'. Balconies prefer solid rectangles.
+    for comp in _macro_components(cells_by_type.get("BALC", set())):
+        if not _bbox_is_full(comp):
+            penalty += 12.0
+
+    # 3a. Bedrooms are solid rectangles.
+    for comp in bed_comps:
+        if not _bbox_is_full(comp):
+            penalty += 20.0
+
+    # 3b'. A bathroom touches only its bedroom, other bathrooms and
+    #      corridor: never the living room, kitchen, balcony or stairs.
+    for p in cells_by_type.get("BATH", set()):
+        for n in nbrs8(p):
+            if n in plan and plan[n] not in ("BED", "BATH", "CORRIDOR", "CORRIDOR_ENTRANCE"):
+                penalty += 30.0
+
+    # Living room / balcony contact (see FORBID_LIV_BALC_CONTACT).
+    if FORBID_LIV_BALC_CONTACT:
+        for p in cells_by_type.get("LIV", set()):
+            for n in nbrs8(p):
+                if plan.get(n) == "BALC":
+                    penalty += 30.0
+
+    # 3b''. A bedroom never touches the living room.
+    for p in cells_by_type.get("BED", set()):
+        for n in nbrs8(p):
+            if plan.get(n) == "LIV":
+                penalty += 30.0
+
+    # 3c. A staircase touches corridor only.
+    for p in cells_by_type.get("STAIR", set()):
+        for n in nbrs(p):
+            if n in plan and plan[n] not in ("STAIR", "CORRIDOR", "CORRIDOR_ENTRANCE"):
+                penalty += 40.0
 
     # 4. Balconies belong on the exterior edge.
     for p in cells_by_type.get("BALC", set()):
@@ -2422,13 +2564,58 @@ def score_macro_plan(plan, A, B, room_counts, room_sizes, target_corridor_share=
     return penalty
 
 
+# When True, the living room may not touch a balcony (even diagonally).
+# Needed when balconies do not take part in the tile-boundary ownership
+# rule (see nwfc._NO_OWNERSHIP), otherwise a balcony could take a line
+# from the living room and leave it non-rectangular.
+FORBID_LIV_BALC_CONTACT = True
+
+
 def _plan_is_clean(plan, A=None, B=None):
-    """True if the living room is a solid rectangle and the corridor is
-    one connected piece."""
+    """True if the plan meets the hard layout rules: living room is a
+    solid rectangle on the building edge, the corridor is one connected
+    piece, a staircase touches corridor only, a bathroom touches only
+    bedrooms/bathrooms/corridor, the kitchen touches no bedroom,
+    bathroom or living room, and bathrooms are all the same size and
+    flush against a full side of a bedroom (when there are enough
+    bedrooms to pair with)."""
+    # Diagonal contact counts too: where four subgrids meet, the corner
+    # tile goes to the highest-priority zone (see nwfc._LINE_PRIORITY), so
+    # a diagonal contact at plan level is a real edge contact in tiles.
+    nb4 = lambda p: tuple((p[0] + dr, p[1] + dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if (dr, dc) != (0, 0))
     liv = _macro_components({p for p, t in plan.items() if t == "LIV"})
     cor = _macro_components({p for p, t in plan.items() if t in ("CORRIDOR", "CORRIDOR_ENTRANCE")})
     on_edge = all(any(p[0] in (0, A - 1) or p[1] in (0, B - 1) for p in c) for c in liv) if A and B else True
-    return all(_bbox_is_full(c) for c in liv) and len(cor) <= 1 and on_edge
+    if not (all(_bbox_is_full(c) for c in liv) and len(cor) <= 1 and on_edge):
+        return False
+    if not _stairs_touch_only_corridor(plan):
+        return False
+    for p, t in plan.items():
+        if t == "BATH" and any(plan.get(n) not in (None, "BED", "BATH", "CORRIDOR", "CORRIDOR_ENTRANCE") for n in nb4(p)):
+            return False
+        if t == "KIT" and any(plan.get(n) in ("BED", "BATH", "LIV") for n in nb4(p)):
+            return False
+        # A bedroom never touches the living room: the living room would
+        # take the shared boundary line and leave the bedroom a tile row
+        # shorter than the bathroom beside it (breaking the flush suite).
+        if t == "BED" and any(plan.get(n) == "LIV" for n in nb4(p)):
+            return False
+        if FORBID_LIV_BALC_CONTACT and t == "LIV" and any(plan.get(n) == "BALC" for n in nb4(p)):
+            return False
+    baths = _macro_components({p for p, t in plan.items() if t == "BATH"})
+    beds = _macro_components({p for p, t in plan.items() if t == "BED"})
+    if not all(_bbox_is_full(c) for c in beds):
+        return False
+    if baths:
+        boxes = [_macro_bbox(c) for c in baths]
+        dims = {tuple(sorted((b[1] - b[0] + 1, b[3] - b[2] + 1))) for b in boxes}
+        if len(dims) > 1 or not all(_bbox_is_full(c) for c in baths):
+            return False
+        if beds and len(baths) <= 2 * len(beds):
+            bed_boxes = [_macro_bbox(c) for c in beds]
+            if not all(any(_macro_flush(b, bb) for bb in bed_boxes) for b in boxes):
+                return False
+    return True
 
 
 def _bbox_is_full(cells):
@@ -2502,6 +2689,34 @@ def _regularize_living_room(plan, A, B, sizes, compat=None):
     return plan
 
 
+def _macro_bbox(cells):
+    rows_ = [r for r, c in cells]
+    cols_ = [c for r, c in cells]
+    return min(rows_), max(rows_), min(cols_), max(cols_)
+
+
+def _macro_flush(a, b):
+    """True if bounding boxes a and b sit side by side sharing one full
+    side (same extent along the shared edge, no gap)."""
+    ar0, ar1, ac0, ac1 = a
+    br0, br1, bc0, bc1 = b
+    if (ar0, ar1) == (br0, br1) and (ac1 + 1 == bc0 or bc1 + 1 == ac0):
+        return True
+    return (ac0, ac1) == (bc0, bc1) and (ar1 + 1 == br0 or br1 + 1 == ar0)
+
+
+def _stairs_touch_only_corridor(plan):
+    """True if every neighbour of a staircase cell is corridor (or more
+    staircase)."""
+    for p, t in plan.items():
+        if t != "STAIR":
+            continue
+        for n in ((p[0] - 1, p[1]), (p[0] + 1, p[1]), (p[0], p[1] - 1), (p[0], p[1] + 1)):
+            if n in plan and plan[n] not in ("STAIR", "CORRIDOR", "CORRIDOR_ENTRANCE"):
+                return False
+    return True
+
+
 def _rooms_have_access(plan):
     """True if every bedroom/kitchen touches the corridor network and
     every staircase touches the corridor or living room."""
@@ -2513,9 +2728,9 @@ def _rooms_have_access(plan):
             if not any(n in cor for p in comp for n in nb4(p)):
                 return False
     for comp in _macro_components({p for p, t in plan.items() if t == "STAIR"}):
-        if not any(n in cor or n in liv for p in comp for n in nb4(p)):
+        if not any(n in cor for p in comp for n in nb4(p)):
             return False
-    return True
+    return _stairs_touch_only_corridor(plan)
 
 
 def _expand_living_into_surplus(plan, A, B):
@@ -2605,9 +2820,9 @@ def _absorb_corridor_pockets(plan, A, B):
         changed = False
         for pocket in comps[1:]:
             options = []
-            # A stub beside the kitchen is its corridor ring; handing it
-            # to another room would put that room against the kitchen.
-            if any(plan.get(n) == "KIT" for p in pocket for n in nb4(p)):
+            # A stub beside the kitchen (or a staircase) is its corridor ring;
+            # handing it to another room would put that room against it.
+            if any(plan.get(n) in ("KIT", "STAIR") for p in pocket for n in nb4(p)):
                 continue
             for rt in ("BALC", "BED", "LIV"):
                 touching = [c for c in _macro_components({p for p, t in plan.items() if t == rt})
@@ -2615,7 +2830,10 @@ def _absorb_corridor_pockets(plan, A, B):
                 if len(touching) != 1:
                     continue
                 merged = touching[0] | pocket
-                if rt != "BALC" and not _bbox_is_full(merged):
+                if not _bbox_is_full(merged):
+                    continue
+                # Balconies stay on the building edge.
+                if rt == "BALC" and not all(q[0] in (0, A - 1) or q[1] in (0, B - 1) for q in pocket):
                     continue
                 options.append((rt, len(merged)))
             for rt, _size in sorted(options, key=lambda o: o[1]):
@@ -2660,15 +2878,19 @@ def _living_candidate_cost(plan, A, B, old_comp, rect, target, short, nb4, compa
             if not any(n in cor for p in comp for n in nb4(p)):
                 cost += 6.0
     for comp in _macro_components({p for p, t in new.items() if t == "STAIR"}):
-        if not any(n in cor or n in liv for p in comp for n in nb4(p)):
+        if not any(n in cor for p in comp for n in nb4(p)):
             cost += 6.0
+    if not _stairs_touch_only_corridor(new):
+        cost += 80.0
     for p in rect:
         for n in nb4(p):
             t = new.get(n)
             if t is None or t == "LIV":
                 continue
             if t == "KIT":
-                cost += 8.0
+                cost += 40.0
+            elif t in ("BATH", "BED"):
+                cost += 40.0
             elif compat is not None:
                 a, b = short.get(t, t), "LIV"
                 if not (compat(a, b) and compat(b, a)):
@@ -2855,14 +3077,37 @@ def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30
     best_matched_grid, best_matched_plan, best_matched_attempt = None, None, None
     best_matched_score = -1
     search_start = _time.time()
+    clean_plans_unreachable = False
     for attempt in range(max_attempts):
         attempt_seed = _random.randint(0, 10_000_000)
         try:
-            plan = plan_subgrid_assignment_best(A, B, room_counts, seed=attempt_seed, forced_positions=forced_positions,
-                                            compat=tileset.is_room_compatible,
-                                            room_sizes=room_sizes, corridor_target=corridor_target,
-                                            second_entrance_near_kitchen=second_entrance_near_kitchen,
-                                            preferred_positions=preferred_positions)
+            # Macro plans are cheap (~0.1s) next to a tile solve (~1s), so
+            # throw away plans that are not clean (rectangular living room
+            # on the edge, one connected corridor) and re-plan, rather than
+            # spending a full solve on them. Keep the last one if no
+            # clean plan turns up.
+            # If no clean plan exists on this grid (it can be too small
+            # for the layout rules), do that search once, then stop
+            # insisting on one and accept the best valid result instead
+            # of burning the whole time budget.
+            for _replan in range(0 if clean_plans_unreachable else 3):
+                plan = plan_subgrid_assignment_best(A, B, room_counts, seed=attempt_seed, forced_positions=forced_positions,
+                                                compat=tileset.is_room_compatible,
+                                                room_sizes=room_sizes, corridor_target=corridor_target,
+                                                second_entrance_near_kitchen=second_entrance_near_kitchen,
+                                                preferred_positions=preferred_positions)
+                if _plan_is_clean(plan, A, B):
+                    break
+                attempt_seed = _random.randint(0, 10_000_000)
+            else:
+                if not clean_plans_unreachable:
+                    clean_plans_unreachable = True
+            if clean_plans_unreachable:
+                plan = plan_subgrid_assignment_best(A, B, room_counts, seed=attempt_seed, forced_positions=forced_positions,
+                                                compat=tileset.is_room_compatible,
+                                                room_sizes=room_sizes, corridor_target=corridor_target,
+                                                second_entrance_near_kitchen=second_entrance_near_kitchen,
+                                                preferred_positions=preferred_positions)
             # No macro-connectivity gate here: the spine is reserved as
             # one connected piece by construction, and rejecting/retrying
             # on the (cheap but imprecise) macro check wasted attempts
@@ -2881,7 +3126,7 @@ def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30
             # cap still bounds how long any single attempt can run, while
             # the outer loop's overall time check (below) is what
             # actually decides when to stop retrying with fresh seeds.
-            per_attempt_cap = min(quality_search_time_budget, 7.0)
+            per_attempt_cap = min(quality_search_time_budget, 4.0)
             result = solve_nwfc(
                 tileset, A=A, B=B, C=C, enforce_layer2=enforce_layer2,
                 context_scorer=context_scorer, max_exterior_backtracks=max_exterior_backtracks,
@@ -2916,13 +3161,16 @@ def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30
         # it didn't.
         # A rectangular living room on the edge and one connected
         # corridor are always required of the plan.
-        quality_checks = [_plan_is_clean(plan, A, B)]
+        quality_checks = [] if clean_plans_unreachable else [_plan_is_clean(plan, A, B)]
         if second_entrance_near_kitchen:
             quality_checks.append(sum(1 for rt in plan.values() if rt == "CORRIDOR_ENTRANCE") >= 2)
         if room_counts.get("BALC", 0) > 0:
-            balc_positions = [pos for pos, rt in plan.items() if rt == "BALC"]
+            # Each balcony must touch the building's exterior wall (it
+            # may be more than one subgrid deep).
+            balc_positions = {pos for pos, rt in plan.items() if rt == "BALC"}
             quality_checks.append(all(
-                a == 0 or a == A - 1 or b == 0 or b == B - 1 for (a, b) in balc_positions
+                any(a == 0 or a == A - 1 or b == 0 or b == B - 1 for (a, b) in comp)
+                for comp in _macro_components(balc_positions)
             ))
 
         if not quality_checks or all(quality_checks):
@@ -2985,3 +3233,72 @@ def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30
             return result.global_grid, plan, max_attempts, matched
 
     return last_grid, last_plan, max_attempts, False
+
+
+_CLEAN_PLAN_PROBE_CACHE = {}
+
+
+def _clean_plan_exists(A, B, counts, compat, tries=2):
+    """True if the macro planner can produce a clean plan (rectangular
+    living room on the edge, one connected corridor, staircase touching
+    corridor only) on an A x B grid for these room counts."""
+    key = (A, B, tuple(sorted(counts.items())))
+    if key in _CLEAN_PLAN_PROBE_CACHE:
+        return _CLEAN_PLAN_PROBE_CACHE[key]
+    result = _probe_clean_plan(A, B, counts, compat, tries)
+    _CLEAN_PLAN_PROBE_CACHE[key] = result
+    return result
+
+
+def _probe_clean_plan(A, B, counts, compat, tries):
+    room_sizes, corridor_target = compute_room_sizes_and_grid(counts)[2:]
+    room_sizes, corridor_target = _recheck_corridor_for_actual_grid(counts, room_sizes, A, B)
+    for seed in range(tries):
+        try:
+            plan = plan_subgrid_assignment_best(
+                A, B, dict(counts), seed=seed, compat=compat, n_candidates=24,
+                room_sizes=room_sizes, corridor_target=corridor_target)
+        except ValueError:
+            continue
+        living_cells = sum(1 for t in plan.values() if t == "LIV")
+        if (_plan_is_clean(plan, A, B) and _stairs_touch_only_corridor(plan)
+                and (counts.get("LIV", 0) == 0 or living_cells >= max(4, int(0.10 * A * B)))):
+            return True
+    return False
+
+
+def grow_grid_for_layout_rules(A, B, counts, sizes, compat=None, max_growth=6):
+    """Grow (A, B) until this floor's bedroom+bathroom suites (every
+    bathroom flush against a full side of its bedroom, all bathrooms the
+    same size) fit with enough space left over for the kitchen, living
+    room and a corridor. The base sizing assumed looser room placement and
+    can be a row or two too small for the rectangular suites."""
+    import dense_placement
+    bed_n, bath_n = counts.get("BED", 0), counts.get("BATH", 0)
+    for _ in range(max_growth + 1):
+        if bed_n <= 0 or bath_n <= 0:
+            if _clean_plan_exists(A, B, counts, compat):
+                return A, B
+            if A <= B:
+                A += 1
+            else:
+                B += 1
+            continue
+        beds, baths, _, _ = dense_placement.reserve_suites(
+            bed_n, bath_n, sizes.get("BED", 2), sizes.get("BATH", 1), min_buffer=1,
+            max_width=B, max_height=A,
+        )
+        cells = [c for fp in beds + baths for c in fp]
+        inside = all(0 <= r < A and 0 <= c < B for r, c in cells)
+        loose = bath_n - len(baths)
+        need_other = (sizes.get("KIT", 0) * counts.get("KIT", 0)
+                      + min(sizes.get("LIV", 0), int(0.2 * A * B)) * counts.get("LIV", 0)
+                      + loose * sizes.get("BATH", 1) + counts.get("STAIR", 0))
+        if inside and A * B - len(cells) >= need_other + math.ceil(0.2 * A * B) \
+                and _clean_plan_exists(A, B, counts, compat):
+            return A, B
+        if A <= B:
+            A += 1
+        else:
+            B += 1
+    return A, B

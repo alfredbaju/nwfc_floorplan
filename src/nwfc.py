@@ -140,7 +140,7 @@ def _backtracking_search(grid, budget, backtrack_events):
     return False
 
 
-def solve_i_wfc(tileset, C, top_row_tiles, left_col_tiles, boundary_sides, backtrack_budget=20000, enforce_layer2=False, context_scorer=None, candidate_tile_ids=None, south_neighbor_types=None, east_neighbor_types=None):
+def solve_i_wfc(tileset, C, top_row_tiles, left_col_tiles, boundary_sides, backtrack_budget=20000, enforce_layer2=False, context_scorer=None, candidate_tile_ids=None, south_neighbor_types=None, east_neighbor_types=None, south_line_ids=None, east_line_ids=None, corner_ids=None):
     """Solve one C x C subgrid (I-WFC), inheriting fixed edges from
     already-generated neighbors, using real backtracking search.
 
@@ -160,7 +160,8 @@ def solve_i_wfc(tileset, C, top_row_tiles, left_col_tiles, boundary_sides, backt
     suitable tile" case the base paper describes in Section III-C6.
     """
     grid = WFCGrid(rows=C, cols=C, tileset=tileset, boundary_sides=boundary_sides, enforce_layer2=enforce_layer2, context_scorer=context_scorer, candidate_tile_ids=candidate_tile_ids,
-                   south_neighbor_types=south_neighbor_types, east_neighbor_types=east_neighbor_types)
+                   south_neighbor_types=south_neighbor_types, east_neighbor_types=east_neighbor_types,
+                   south_line_ids=south_line_ids, east_line_ids=east_line_ids, corner_ids=corner_ids)
 
     pinned = []
     if top_row_tiles is not None:
@@ -237,6 +238,62 @@ def _candidate_ids_for_subgrid(tileset, assigned_room_type):
         allowed_types = {assigned_room_type}
 
     return {tid for tid, t in tileset.tiles.items() if t.room_type in allowed_types}
+
+
+_CORRIDOR_ASSIGNMENTS = ("CORRIDOR", "CORRIDOR_ENTRANCE")
+
+# Who keeps a shared boundary line (and the corner where lines cross)
+# when two subgrids of different types meet: the earlier entry in this
+# list. Corridor always loses to a room. This makes room sizes
+# independent of solve order (identical bathrooms come out identical)
+# and keeps the living room a clean rectangle.
+_LINE_PRIORITY = ("LIV", "KIT", "BED", "BALC", "BATH")
+# Staircases and balconies keep the original rule (whichever subgrid is
+# solved first keeps the line): forcing ownership made the exterior solver
+# backtrack a lot (measured: 9.6s vs 6.0s average, and occasional failures,
+# on a 2-floor 5-bed/5-bath/2-balcony request). The planner compensates by
+# never letting a balcony touch the living room (zoning.FORBID_LIV_BALC_CONTACT).
+_NO_OWNERSHIP = ("STAIR",)
+
+
+def _line_rank(assignment):
+    if assignment in _CORRIDOR_ASSIGNMENTS:
+        return len(_LINE_PRIORITY) + 1
+    if assignment in _LINE_PRIORITY:
+        return _LINE_PRIORITY.index(assignment)
+    return len(_LINE_PRIORITY)
+
+
+def _owner_ids(tileset, own_assignment, assignments):
+    """Tile ids to use for a shared line/corner when the owner among
+    `assignments` is not the subgrid being solved (`own_assignment`),
+    else None. Unplanned (None) subgrids are ignored."""
+    others = [t for t in assignments if t is not None]
+    if own_assignment is None or not others:
+        return None
+    if own_assignment in _NO_OWNERSHIP or any(t in _NO_OWNERSHIP for t in others):
+        return None
+    # A balcony takes part only on lines shared directly with a bedroom
+    # (the bedroom wins); everywhere else it keeps the original
+    # first-solved rule.
+    involved = {t for t in [own_assignment] + others}
+    if "BALC" in involved and not involved <= {"BED", "BALC"}:
+        return None
+    winner = min(others + [own_assignment], key=_line_rank)
+    if _line_rank(winner) == _line_rank(own_assignment):
+        return None
+    return _candidate_ids_for_subgrid(tileset, winner)
+
+
+def _line_owner_ids(tileset, own_assignment, other_assignment):
+    """Shared row/column between a subgrid and a later neighbour."""
+    return _owner_ids(tileset, own_assignment, [other_assignment])
+
+
+def _corner_owner_ids(tileset, assignments):
+    """Corner cell shared by up to four subgrids; assignments[0] is the
+    subgrid being solved."""
+    return _owner_ids(tileset, assignments[0], assignments[1:])
 
 
 def solve_nwfc(tileset, A, B, C, backtrack_budget_per_subgrid=20000, max_exterior_backtracks=200,
@@ -318,8 +375,20 @@ def solve_nwfc(tileset, A, B, C, backtrack_budget_per_subgrid=20000, max_exterio
 
         candidate_tile_ids = None
         south_types = east_types = None
+        south_line = east_line = corner = None
         if room_plan is not None:
             candidate_tile_ids = _candidate_ids_for_subgrid(tileset, room_plan.get((a, b)))
+            if a < A - 1:
+                south_line = _line_owner_ids(tileset, room_plan.get((a, b)), room_plan.get((a + 1, b)))
+            if b < B - 1:
+                east_line = _line_owner_ids(tileset, room_plan.get((a, b)), room_plan.get((a, b + 1)))
+            if a < A - 1 and b < B - 1:
+                corner = _corner_owner_ids(tileset, [room_plan.get((a, b)), room_plan.get((a + 1, b)),
+                                                     room_plan.get((a, b + 1)), room_plan.get((a + 1, b + 1))])
+            elif a < A - 1:
+                corner = south_line  # east edge of the grid: only two subgrids meet here
+            elif b < B - 1:
+                corner = east_line  # south edge of the grid
             if enforce_layer2:
                 south_types = _tile_room_types_for_assignment(room_plan.get((a + 1, b)))
                 east_types = _tile_room_types_for_assignment(room_plan.get((a, b + 1)))
@@ -330,6 +399,7 @@ def solve_nwfc(tileset, A, B, C, backtrack_budget_per_subgrid=20000, max_exterio
                 enforce_layer2=enforce_layer2, context_scorer=context_scorer,
                 candidate_tile_ids=candidate_tile_ids,
                 south_neighbor_types=south_types, east_neighbor_types=east_types,
+                south_line_ids=south_line, east_line_ids=east_line, corner_ids=corner,
             )
             subgrids[(a, b)] = tile_grid
             restarts[(a, b)] = used_restarts

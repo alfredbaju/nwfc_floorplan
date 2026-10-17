@@ -56,6 +56,9 @@ class WFCGrid:
         candidate_tile_ids=None,
         south_neighbor_types=None,
         east_neighbor_types=None,
+        south_line_ids=None,
+        east_line_ids=None,
+        corner_ids=None,
     ):
         """boundary_sides controls which of the grid's four outer sides get
         the wall-only perimeter constraint applied. The baseline (single
@@ -103,6 +106,17 @@ class WFCGrid:
         # generation failures under layer-2 rules).
         self.south_neighbor_types = frozenset(south_neighbor_types) if south_neighbor_types else None
         self.east_neighbor_types = frozenset(east_neighbor_types) if east_neighbor_types else None
+        # Optional: when the NEIGHBOURING subgrid should own the shared
+        # last row / last column (e.g. a room owns its boundary lines
+        # against a corridor), these are the tile ids that row / column
+        # may use instead of this subgrid's own candidate set. The
+        # corner cell is left alone. This makes room sizes independent
+        # of which of the two subgrids happens to be solved first.
+        self.south_line_ids = frozenset(south_line_ids) if south_line_ids else None
+        self.east_line_ids = frozenset(east_line_ids) if east_line_ids else None
+        # Tile ids for the last-row/last-column corner cell when another
+        # of the four subgrids meeting there owns it (see nwfc._corner_owner_ids).
+        self.corner_ids = frozenset(corner_ids) if corner_ids else None
         self.context_scorer = context_scorer
         if candidate_tile_ids is not None:
             self._all_ids = frozenset(candidate_tile_ids)
@@ -115,6 +129,14 @@ class WFCGrid:
         """Return every cell to its full initial candidate set, then apply
         the perimeter (boundary) constraint on the configured sides."""
         self.cells = [[set(self._all_ids) for _ in range(self.cols)] for _ in range(self.rows)]
+        if self.south_line_ids:
+            for c in range(self.cols - 1):
+                self.cells[self.rows - 1][c] = set(self.south_line_ids)
+        if self.east_line_ids:
+            for r in range(self.rows - 1):
+                self.cells[r][self.cols - 1] = set(self.east_line_ids)
+        if self.corner_ids:
+            self.cells[self.rows - 1][self.cols - 1] = set(self.corner_ids)
         self._apply_boundary_constraints()
 
     def in_bounds(self, r, c):
