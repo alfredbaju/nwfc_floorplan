@@ -27,7 +27,7 @@ def test_generate_returns_ranked_valid_layouts(client):
                                        "candidates": 3, "top": 2, "seed": 5})
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["status"] == "success" and body["candidates_generated"] == 3
+    assert body["status"] == "success" and len(body["results"]) <= body["candidates_generated"] <= 3
     assert body["requested"] == {"BED": 3, "BATH": 2, "KIT": 1, "LIV": 1}
     assert len(body["results"]) == 2
     first = body["results"][0]
@@ -42,10 +42,29 @@ def test_generate_returns_ranked_valid_layouts(client):
 
 
 def test_same_request_same_answer(client):
-    payload = {"rooms": {"bedroom": 2, "bathroom": 1}, "floors": 1, "candidates": 2, "seed": 3}
+    payload = {"rooms": {"bedroom": 2, "bathroom": 1}, "floors": 1, "candidates": 2, "seed": 3,
+               "avoid_repeats": False}
     a = client.post("/generate", json=payload).json()["results"][0]
     b = client.post("/generate", json=payload).json()["results"][0]
     assert a["seed"] == b["seed"] and a["floors"][0]["room_types"] == b["floors"][0]["room_types"]
+
+
+def test_repeating_a_request_gives_new_layouts(client):
+    payload = {"rooms": {"bedroom": 3, "bathroom": 2}, "floors": 1, "candidates": 4, "top": 1, "seed": 40}
+    first = client.post("/generate", json=payload).json()
+    second = client.post("/generate", json=payload).json()
+    assert second["layouts_already_returned"] > first["layouts_already_returned"]
+    a, b = first["results"][0], second["results"][0]
+    assert a["floors"][0]["room_types"] != b["floors"][0]["room_types"]
+    assert b["distance_to_nearest_other"] >= payload.get("min_distance", 0.10)
+
+
+def test_returned_layouts_differ_from_each_other(client):
+    r = client.post("/generate", json={"rooms": {"bedroom": 3, "bathroom": 2}, "floors": 1, "candidates": 6,
+                                       "top": 3, "seed": 100, "avoid_repeats": False, "min_distance": 0.1})
+    results = r.json()["results"]
+    assert len(results) >= 2
+    assert all(x["distance_to_nearest_other"] >= 0.1 for x in results[1:])
 
 
 def test_render_returns_png(client):

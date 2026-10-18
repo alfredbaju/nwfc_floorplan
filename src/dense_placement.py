@@ -356,9 +356,9 @@ def suite_bath_dims(bed_size, bath_size, min_aspect_ratio=0.30):
     return max(1, math.ceil(bath_size / bed_h)), bed_h
 
 
-def reserve_suites(bed_count, bath_count, bed_size, bath_size,
+def _reserve_suites_upright(bed_count, bath_count, bed_size, bath_size,
                    min_buffer=1, min_aspect_ratio=0.30, top_left=(0, 0), avoid=None,
-                   max_width=None, max_height=None, rng=None):
+                   max_width=None, max_height=None, rng=None, vary=True):
     """Pack bedrooms with flush bathrooms ("suites") as rectangles.
 
     Every bathroom has the same dimensions (suite_bath_dims) and lines
@@ -441,14 +441,75 @@ def reserve_suites(bed_count, bath_count, bed_size, bath_size,
         total_area = sum(w * h for _, w, h in units)
         return pack(widest_unit + math.ceil(math.sqrt(total_area)))
 
-    best = None
+    fitting = []
     for tw in range(widest_unit, max(widest_unit, max_width - oy) + 1):
         beds, baths, th, tw_used = pack(tw)
         cells = [c for fp in beds + baths for c in fp]
         fits = (max_height is None or ox + th <= max_height) and oy + tw_used <= max_width \
             and not any(c in avoid for c in cells)
-        if fits and (best is None or th * tw_used < best[0]):
-            best = (th * tw_used, beds, baths, th, tw_used)
-    if best is not None:
-        return best[1], best[2], best[3], best[4]
+        if fits:
+            fitting.append((th * tw_used, beds, baths, th, tw_used))
+    if fitting:
+        fitting.sort(key=lambda f: f[0])
+        if rng is None or not vary:
+            chosen = fitting[0]
+        else:
+            # any packing within 35% of the most compact is acceptable: the
+            # block shape (and so the corridor layout around it) varies
+            near = [f for f in fitting if f[0] <= fitting[0][0] * 1.35]
+            chosen = rng.choice(near)
+            chosen = _shift_block(chosen, rng, avoid, ox, oy, max_width, max_height)
+        return chosen[1], chosen[2], chosen[3], chosen[4]
     return pack(max(widest_unit, max_width - oy))
+
+
+def _shift_block(packed, rng, avoid, ox, oy, max_width, max_height):
+    """Slide a packed suite block to another corner of the spare space.
+
+    The block moves rigidly, so every bathroom stays flush against its
+    bedroom and all dimensions are unchanged. Only shifts that stay inside
+    the grid and clear of `avoid` are used; with none, the block stays."""
+    _, beds, baths, th, tw = packed
+    if max_height is None:
+        return packed
+    options = []
+    # corners only: the block stays against the building edge, so the
+    # corridor still wraps it instead of leaving odd gaps
+    for dy in {0, max_height - (ox + th)}:
+        for dx in {0, max_width - (oy + tw)}:
+            if dy == 0 and dx == 0:
+                continue
+            if all((r + dy, c + dx) not in avoid for fp in beds + baths for r, c in fp):
+                options.append((dy, dx))
+    if not options or rng.random() < 0.25:
+        return packed
+    dy, dx = rng.choice(options)
+    move = lambda fps: [[(r + dy, c + dx) for r, c in fp] for fp in fps]
+    return (packed[0], move(beds), move(baths), th + dy, tw + dx)
+
+
+def reserve_suites(bed_count, bath_count, bed_size, bath_size,
+                   min_buffer=1, min_aspect_ratio=0.30, top_left=(0, 0), avoid=None,
+                   max_width=None, max_height=None, rng=None, vary=True):
+    """reserve_suites with an optional random 90-degree rotation.
+
+    With an rng, half the time the whole packing is done in a transposed
+    frame (rows and columns swapped) and mapped back: suites then stack
+    vertically, bathroom below or above its bedroom rather than beside it.
+    Flushness and the uniform bathroom size are preserved by the rotation.
+    If the rotated packing does not fit, the upright one is used."""
+    upright = lambda: _reserve_suites_upright(
+        bed_count, bath_count, bed_size, bath_size, min_buffer, min_aspect_ratio,
+        top_left, avoid, max_width, max_height, rng, vary)
+    if rng is None or not vary or max_width is None or max_height is None or rng.random() < 0.5:
+        return upright()
+    flip = lambda cells: {(c, r) for r, c in cells}
+    beds, baths, th, tw = _reserve_suites_upright(
+        bed_count, bath_count, bed_size, bath_size, min_buffer, min_aspect_ratio,
+        (top_left[1], top_left[0]), flip(avoid or set()), max_height, max_width, rng, vary)
+    back = lambda fps: [[(c, r) for r, c in fp] for fp in fps]
+    beds, baths = back(beds), back(baths)
+    cells = [c for fp in beds + baths for c in fp]
+    if any(not (0 <= r < max_height and 0 <= c < max_width) or (r, c) in (avoid or set()) for r, c in cells):
+        return upright()
+    return beds, baths, tw, th

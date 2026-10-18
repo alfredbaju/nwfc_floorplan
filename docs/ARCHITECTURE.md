@@ -71,6 +71,20 @@ a room. Staircases keep the old first-solved rule, and balconies do too except
 where a bedroom is involved (forcing ownership there made the solver backtrack
 a lot).
 
+## Layout variety and distinctness
+
+`dense_placement.reserve_suites` packs bedroom+bathroom suites. With an rng it picks among shelf widths
+within 35% of the most compact, may move the block to another corner of the spare space and may rotate it
+90 degrees. Moves are rigid, so every bathroom stays flush against its bedroom and all bathrooms keep the
+same size; the corridor cap and every other rule are checked on the result exactly as before. The macro
+search interleaves varied and plain-packed candidates and shortlists the best of each kind, so a tight grid
+always has proven candidates; grid choice and size adaptation use plain packing only (`plain_only`).
+Requests with more bathrooms than bedrooms (double suites) use plain packing throughout.
+
+`diversity.py` defines the distance between two buildings (share of differing cells, best of the four mirror
+images) and `LayoutHistory`. `service.generate_candidates(min_distance=..., known=...)` drops candidates too
+close to a better-ranked one or to a known layout and generates further batches until enough remain.
+
 ## Determinism
 
 `generate_multi_floor_building(seed=...)` seeds everything it uses, so the same

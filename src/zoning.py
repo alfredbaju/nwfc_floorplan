@@ -1003,7 +1003,8 @@ def _reserve_kitchen_with_corridor_ring(assignment, A, B, size, rng, avoid_top_l
 
 def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
                              room_sizes=None, corridor_target=None,
-                             second_entrance_near_kitchen=False, preferred_positions=None):
+                             second_entrance_near_kitchen=False, preferred_positions=None,
+                             suite_variety=True):
     """Assigns each of the A x B subgrids to a room type or "CORRIDOR".
 
     preferred_positions: optional {room_type: [(row, col), ...]} soft
@@ -1149,7 +1150,7 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
         occupied = {pos for pos, t in assignment.items() if t is not None}
         bed_fps, bath_fps, _, _ = dense_placement.reserve_suites(
             bed_n, bath_n, sizes.get("BED", 2), sizes.get("BATH", 1), min_buffer=1, avoid=occupied,
-            max_width=B, max_height=A, rng=rng,
+            max_width=B, max_height=A, rng=rng, vary=suite_variety,
         )
         out_of_bounds = any(not (0 <= r < A and 0 <= c < B) for fp in bed_fps + bath_fps for (r, c) in fp)
         already_occupied = any(assignment.get((r, c)) is not None
@@ -3159,7 +3160,7 @@ def _adapt_sizes_to_fit(A, B, room_counts, sizes, kwargs, probe_seeds=16, max_ro
         for i in range(probe_seeds):
             try:
                 plan = plan_subgrid_assignment(A, B, room_counts, seed=1234567 + i * 7919,
-                                               **{**kwargs, "room_sizes": cur})
+                                               **{**kwargs, "room_sizes": cur, "suite_variety": False})
             except ValueError:
                 continue
             shortfall_runs.append(_plan_shortfalls(plan, room_counts, cur))
@@ -3215,6 +3216,15 @@ def plan_subgrid_assignment_best(A: int, B: int, room_counts: Dict[str, int], se
     is sized for space the planner can really give it.
     """
     compat = kwargs.pop("compat", None)
+    # plain_only: the original search (plain packing only); grid choice uses it,
+    # so which grids count as feasible does not depend on the layout variety
+    plain_only = kwargs.pop("plain_only", False)
+    # More bathrooms than bedrooms means double suites (a bathroom each side of a
+    # bedroom): the widest units, and already tight against the corridor cap, so
+    # they keep the plain packing.
+    if room_counts.get("BATH", 0) > room_counts.get("BED", 0):
+        plain_only = True
+    mult = 1 if plain_only else 2
     base = seed if seed is not None else random.randint(0, 10_000_000)
     given_sizes = dict(kwargs.get("room_sizes") or ROOM_SIZE_SUBGRIDS)
     forced_key = tuple(sorted((k, tuple(v)) for k, v in (kwargs.get("forced_positions") or {}).items()))
@@ -3231,15 +3241,19 @@ def plan_subgrid_assignment_best(A: int, B: int, room_counts: Dict[str, int], se
     best_clean = False
     shortlist = []
     i = -1
+    # n_candidates plain-packed plans plus as many varied ones (interleaved).
     # Keep searching (up to 3x the usual candidates) while the best plan
     # so far still has a non-rectangular living room or a split corridor.
     while True:
         i += 1
-        if i >= n_candidates and (best_clean or i >= max_search_factor * n_candidates):
+        if i >= mult * n_candidates and (best_clean or i >= mult * max_search_factor * n_candidates):
             break
         s = (base * 1000003 + i * 7919) % 2_147_483_647
         try:
-            plan = plan_subgrid_assignment(A, B, room_counts, seed=s, **kwargs)
+            # every other candidate keeps the plain compact packing, and the
+            # extended search (no clean plan yet) uses only plain packing, so a
+            # tight grid always has proven candidates besides the varied ones
+            plan = plan_subgrid_assignment(A, B, room_counts, seed=s, suite_variety=(not plain_only and i % 2 == 0 and i < 2 * n_candidates), **kwargs)
         except ValueError as e:
             last_err = e
             continue
@@ -3269,7 +3283,12 @@ def plan_subgrid_assignment_best(A: int, B: int, room_counts: Dict[str, int], se
     # that trims best.
     shortlist.sort(key=lambda t: (not _plan_is_clean(t[2], A, B), t[0]))
     choices = []
-    for sc, _, plan in shortlist[:TRIM_SHORTLIST]:
+    # the best few of each kind (varied / plain packing), so one kind cannot
+    # crowd the other out of the shortlist
+    shown = shortlist[:TRIM_SHORTLIST] if plain_only else []
+    for kind in (() if plain_only else (0, 1)):
+        shown += [t for t in shortlist if t[1] % 2 == kind][:TRIM_SHORTLIST]
+    for sc, _, plan in shown:
         trimmed = trimmed_version(plan)
         choices.append((not _plan_is_clean(trimmed, A, B), round(estimated_tile_corridor_share(trimmed, A, B), 3), sc, trimmed))
     choices.sort(key=lambda t: t[:3])
@@ -3565,7 +3584,7 @@ GRID_SEARCH_TIME_BUDGET = 600.0  # a safety net only: the search is deterministi
 
 # Bump when the layout rules or planner change enough that earlier grid
 # choices may be wrong: the on-disk grid cache is keyed on it.
-GRID_CACHE_VERSION = "2026-10-18i"
+GRID_CACHE_VERSION = "2026-10-18k"
 _GRID_CACHE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "grid_cache.json")
 
 
@@ -3588,7 +3607,7 @@ def _grid_quality_floors(A, B, floor_counts, compat, tries=4):
                 kwargs["forced_positions"] = {"STAIR": [stairs[seed]]}
             try:
                 plan = plan_subgrid_assignment_best(
-                    A, B, dict(counts), seed=seed, compat=compat, n_candidates=40,
+                    A, B, dict(counts), seed=seed, compat=compat, n_candidates=40, plain_only=True,
                     room_sizes=room_sizes, corridor_target=corridor_target, **kwargs)
             except ValueError:
                 continue

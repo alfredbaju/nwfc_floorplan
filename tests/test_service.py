@@ -48,3 +48,23 @@ def test_to_dict_is_json_serialisable(candidates):
     d = candidates[0].to_dict()
     json.dumps(d)
     assert d["valid"] is True and d["floors"][0]["room_types"] and d["floors"][0]["rooms"]
+
+
+
+def test_distinct_candidates_are_far_apart_and_known_layouts_are_avoided(tileset):
+    import diversity
+    got = generate_candidates(tileset, COUNTS, num_floors=1, n_candidates=6, seed=10, workers=4, min_distance=0.1)
+    assert got
+    sigs = [c.signature for c in got]
+    for i, a in enumerate(sigs):
+        for b in sigs[i + 1:]:
+            assert diversity.layout_distance(a, b) >= 0.1
+    # asking again with those layouts as history returns none of them (or anything close)
+    again = generate_candidates(tileset, COUNTS, num_floors=1, n_candidates=6, seed=10, workers=4,
+                                min_distance=0.1, known=sigs, want=2)
+    for c in again:
+        assert diversity.nearest_distance(c.signature, sigs) >= 0.1
+
+
+def test_min_distance_zero_keeps_every_candidate(candidates):
+    assert len(candidates) == 6

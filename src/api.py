@@ -11,6 +11,11 @@ seed+candidates-1), re-checks each against every layout rule with the
 independent checker, and returns the best `top` ranked valid-first. Every
 result carries its seed, so it can be regenerated exactly.
 
+Returned layouts are distinct: each differs from the others by at least
+`min_distance` of the plan (default 0.10, mirror images count as the same),
+and, unless `avoid_repeats` is false, from every layout the server already
+returned for the same rooms and floors, so repeating a request gives new ones.
+
 Generation runs in a pool of worker processes started at application start-up
 (a threaded server cannot fork), each holding the tileset. The first request
 for a new combination of rooms also pays a one-off grid search of up to
@@ -29,6 +34,7 @@ from typing import Dict, List, Optional
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+import diversity
 import service
 from tileset import Tileset
 
@@ -51,14 +57,22 @@ class GenerateRequest(BaseModel):
     candidates: int = Field(4, ge=1, le=16, description="How many buildings to generate before ranking.")
     top: int = Field(1, ge=1, le=16, description="How many of the best to return.")
     render: bool = Field(False, description="Include a PNG (base64) of every floor.")
+    min_distance: float = Field(
+        diversity.DEFAULT_MIN_DISTANCE, ge=0.0, le=0.5,
+        description="Returned layouts differ from each other by at least this share of the plan "
+                    "(mirror images count as the same layout). 0 turns the check off.")
+    avoid_repeats: bool = Field(
+        True, description="Also differ from every layout this server already returned for the same "
+                          "rooms and floors, so repeating a request gives new layouts.")
 
 
 class GenerateResponse(BaseModel):
     status: str
     requested: Dict[str, int]
-    candidates_generated: int
+    candidates_generated: int   # distinct, valid-or-not candidates left after near-duplicates were dropped
     total_time_ms: int
     results: List[dict]
+    layouts_already_returned: int = 0
 
 
 def to_internal(req: GenerateRequest) -> Dict[str, int]:
@@ -95,6 +109,7 @@ def create_app(workers: Optional[int] = None, tileset_path: str = TILESET_PATH) 
             max_workers=n_workers, mp_context=mp.get_context("spawn"),
             initializer=service.init_worker, initargs=(tileset_path,))
         app.state.workers = n_workers
+        app.state.history = diversity.LayoutHistory()
         yield
         app.state.pool.shutdown(wait=False, cancel_futures=True)
 
@@ -112,9 +127,12 @@ def create_app(workers: Optional[int] = None, tileset_path: str = TILESET_PATH) 
             raise HTTPException(422, "top cannot exceed candidates")
         counts = to_internal(req)
         t0 = time.perf_counter()
+        history_key = (tuple(sorted(counts.items())), req.floors)
+        known = app.state.history.get(history_key) if req.avoid_repeats else []
         ranked = service.generate_candidates(
             app.state.tileset, counts, num_floors=req.floors, n_candidates=req.candidates,
-            seed=req.seed, executor=app.state.pool)
+            seed=req.seed, executor=app.state.pool,
+            min_distance=req.min_distance, known=known, want=req.top)
         if not ranked:
             raise HTTPException(503, "generation failed for every candidate; try different room counts")
         results = []
@@ -124,10 +142,12 @@ def create_app(workers: Optional[int] = None, tileset_path: str = TILESET_PATH) 
                 item["images"] = [_render_png(app.state.tileset, f.grid, f"Floor {f.floor_number}")
                                   for f in cand.floors]
             results.append(item)
+            app.state.history.add(history_key, cand.signature)
         return GenerateResponse(
             status="success" if results[0]["valid"] else "best_effort",
             requested=counts, candidates_generated=len(ranked),
-            total_time_ms=round(1000 * (time.perf_counter() - t0)), results=results)
+            total_time_ms=round(1000 * (time.perf_counter() - t0)), results=results,
+            layouts_already_returned=len(known))
 
     return app
 

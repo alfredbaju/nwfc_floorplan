@@ -57,6 +57,13 @@ curl -X POST 127.0.0.1:8000/generate -H 'content-type: application/json' \
 Returns the best candidates with their seeds, rule results, quality score and per-floor room grids
 (plus base64 PNGs if asked). `GET /health` for liveness.
 
+**Distinct layouts.** Returned layouts differ from each other by at least `min_distance` (default 0.10: a tenth
+of the plan's cells have another room type, mirror images counting as the same layout). Unless `avoid_repeats`
+is false, they also differ from every layout the server already returned for the same rooms and floors, so
+repeating a request gives new layouts. In Python: `service.generate_candidates(..., min_distance=0.1, known=...)`;
+the distance is `diversity.layout_distance`. A request that admits few different layouts may return fewer than
+asked.
+
 **Container.** `docker build -t nwfc-floorplan . && docker run --rm -p 8000:8000 nwfc-floorplan`
 (309 MB, non-root). Built and run with Podman here; deployment to a cloud service is not covered
 and not tested. The first request for a request the generator has not seen does a one-off grid
@@ -109,8 +116,11 @@ it could not show, is in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). The headline 
   (80% for two dense mixes).
 - On this tileset N-WFC is about 2x *slower* than baseline WFC; its advantage is constant memory.
 - On a tileset that is not subcomplete, N-WFC fails every time and the recorded contradictions show why.
-- Layout diversity is limited by the rules: 30 to 40% of seeds give a distinct layout up to mirroring
-  for single-floor requests.
+- Layout diversity is limited by the rules. The suite block (bedrooms with their flush bathrooms) is packed in
+  varied ways (shelf width, corner, 90-degree rotation) without touching any rule; in a 20-seed check the share of
+  layout pairs closer than 10% of the plan (up to mirroring) was 26% (2 bed), 32% (3 bed), 37% (4 bed) for
+  single-floor requests and 52% for a two-floor one (before: 24, 64, 66, 48%). The distinctness filter above
+  removes the rest. Requests with more bathrooms than bedrooms keep the plain packing.
 
 ## Configuration, logging, traces
 
