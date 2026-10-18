@@ -273,11 +273,13 @@ def _owner_ids(tileset, own_assignment, assignments):
         return None
     if own_assignment in _NO_OWNERSHIP or any(t in _NO_OWNERSHIP for t in others):
         return None
-    # A balcony takes part only on lines shared directly with a bedroom
-    # (the bedroom wins); everywhere else it keeps the original
+    # A balcony takes part only where a bedroom is also involved (the
+    # bedroom wins, even over the balcony and corridor together, so a
+    # bedroom keeps its corner); everywhere else it keeps the original
     # first-solved rule.
     involved = {t for t in [own_assignment] + others}
-    if "BALC" in involved and not involved <= {"BED", "BALC"}:
+    rooms_involved = involved - set(_CORRIDOR_ASSIGNMENTS)
+    if "BALC" in rooms_involved and not ("BED" in rooms_involved and rooms_involved <= {"BED", "BALC"}):
         return None
     winner = min(others + [own_assignment], key=_line_rank)
     if _line_rank(winner) == _line_rank(own_assignment):
