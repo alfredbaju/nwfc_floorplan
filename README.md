@@ -6,101 +6,142 @@ extended with a macro-level room planner so that room counts and layout rules
 can be controlled. Output is a concept layout only. It is **not** building-code
 compliant and makes no claim to be.
 
+What is in the box:
+
+* the generator (baseline WFC, N-WFC, macro planner, repair, multi-floor);
+* an **independent validator** (`floorplan.py`, `constraints.py`) that re-checks every layout rule on the finished plan and scores it;
+* **parallel ranked generation** (`service.py`) and a **REST API + container** (`api.py`, `Dockerfile`);
+* a **benchmark suite** with a written report ([docs/BENCHMARKS.md](docs/BENCHMARKS.md));
+* **generation traces and GIFs** of how WFC and N-WFC work, including contradictions;
+* a Streamlit UI (`app.py`).
+
 ## Quick start
 
 ```bash
 python -m venv venv && . venv/bin/activate
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.txt -r requirements-api.txt
 
-streamlit run app.py                    # interactive UI (tick "Control exact room counts")
-python -m pytest -m "not slow" -q       # fast tests (~10 s)
-python -m pytest -q                     # everything (~4 min, generation-heavy)
+streamlit run app.py                         # interactive UI (tick "Control exact room counts")
+uvicorn api:app --app-dir src --port 8000    # REST API
+python -m pytest -m "not slow" -q            # fast tests (~40 s)
+python -m pytest -q                          # everything (~3 min more)
 ```
 
 ```python
 import sys; sys.path.insert(0, "src")
 from tileset import Tileset
 from multi_floor import generate_multi_floor_building
+from floorplan import FloorPlan
+from constraints import validate_building
 from visualize import render_floor_plan
 
 tileset = Tileset.load("data/tileset_core.json")
-floors = generate_multi_floor_building(
-    tileset, num_floors=2, seed=7,
-    room_counts={"BED": 5, "BATH": 5, "KIT": 1, "LIV": 1, "BALC": 2},  # building-wide totals
-)
-for floor in floors:
-    render_floor_plan(floor.grid, tileset, title=f"Floor {floor.floor_number}").savefig(f"floor{floor.floor_number}.png")
+request = {"BED": 5, "BATH": 5, "KIT": 1, "LIV": 1, "BALC": 2}   # building-wide totals
+floors = generate_multi_floor_building(tileset, num_floors=2, room_counts=request, seed=7)
+
+report = validate_building([FloorPlan.from_grid(f.grid, tileset, f.floor_number) for f in floors], request)
+print(report.summary())          # valid or not, every violation, quality score /100
+render_floor_plan(floors[0].grid, tileset).savefig("floor1.png")
 ```
 
-The same seed always gives the same layout (tested in `tests/test_reproducibility.py`),
-with one caveat: the tile solver has a wall-clock cap per attempt, so a heavily
-loaded machine can cut an attempt short and change the outcome.
+**Best of N, in parallel.** `service.generate_best(tileset, request, num_floors=2, n_candidates=8, top_k=3)`
+generates N seeds on all cores, validates each, and returns them best first.
+
+**REST API.**
+
+```bash
+curl -X POST 127.0.0.1:8000/generate -H 'content-type: application/json' \
+  -d '{"rooms": {"bedroom": 3, "bathroom": 2}, "floors": 1, "candidates": 4, "render": true}'
+```
+
+Returns the best candidates with their seeds, rule results, quality score and per-floor room grids
+(plus base64 PNGs if asked). `GET /health` for liveness.
+
+**Container.** `docker build -t nwfc-floorplan . && docker run --rm -p 8000:8000 nwfc-floorplan`
+(309 MB, non-root). Built and run with Podman here; deployment to a cloud service is not covered
+and not tested. The first request for a request the generator has not seen does a one-off grid
+search (1 to 25 s) and caches it in `data/grid_cache.json`; mount `data/` as a volume to keep it.
+
+The same seed always gives the same layout (`tests/test_reproducibility.py`), with one caveat: the
+tile solver has a wall-clock cap per attempt, so a heavily loaded machine can cut an attempt short.
 
 ## How it works
 
-1. **Tileset** (`data/tileset_core.json`, 1968 tiles): each tile has four edge
-   types, a room type and a weight. A door-compatibility matrix decides which
-   room types may connect.
-2. **Grid choice** (`zoning.choose_shared_grid`): one grid for all floors,
-   the smallest on which every floor reliably gets plans that meet the layout
-   rules with the corridor under its cap. Results are cached in
-   `data/grid_cache.json`.
-3. **Macro planner** (`zoning.py`, `dense_placement.py`): assigns every
-   subgrid a room type. Many candidate plans are generated, repaired
-   (rectangular living room, pocket merging), scored against the layout rules,
-   and spare corridor is handed back to rooms (`_trim_corridor`).
-4. **N-WFC** (`nwfc.py`, `wfc_core.py`): fills each subgrid with tiles,
-   restricted to the planned room type, in diagonal order, with shared
-   boundary rows/columns and exterior backtracking. `wfc_core.solve` is the
-   standard WFC baseline.
-5. **Repair and validation** (`wall_cleanup.py`, `repair.py`, `room_connections.py`,
-   `validity.py`): wall cleanup, connectivity, entrance placement, reachability.
-6. **Multi-floor** (`multi_floor.py`): splits rooms across floors; the
-   staircase keeps the same position on every floor.
+Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). In short:
 
-### Layout rules the generator enforces
+1. **Tileset** (`data/tileset_core.json`, 1968 tiles): four edge types per tile, a room type and a
+   weight; a door-compatibility matrix says which room types may connect.
+2. **Grid choice** (`zoning.choose_shared_grid`): one grid for all floors, the smallest on which every
+   floor reliably gets plans that meet the layout rules with the corridor under its cap. Deterministic,
+   evaluated in parallel, cached.
+3. **Macro planner** (`zoning.py`, `dense_placement.py`): gives every subgrid a room type. Many candidate
+   plans are generated, repaired, scored against the layout rules, and spare corridor is handed back to rooms.
+4. **N-WFC** (`nwfc.py`, `wfc_core.py`): fills each subgrid with tiles restricted to the planned room
+   type, in diagonal order, with shared boundary rows/columns and exterior backtracking.
+   `wfc_core.solve` is the standard WFC baseline.
+5. **Repair and validation** (`wall_cleanup.py`, `repair.py`, `room_connections.py`, `validity.py`).
+6. **Multi-floor** (`multi_floor.py`): splits rooms across floors; the staircase stays in the same place.
 
-- Exact requested room counts; bedrooms, bathrooms, the kitchen, the living room
-  and balconies are solid rectangles.
-- The living room is a rectangle on the building edge and never touches a
-  bedroom, the kitchen or a balcony.
-- One connected corridor; the corridor stays at or under about 24% of the floor.
-- Staircases touch corridor only (on every floor).
-- Every bathroom is flush against a full side of a bedroom, and all bathrooms
-  on a floor are the same size.
-- The kitchen never touches a bedroom, bathroom or the living room.
-- Bathrooms touch only bedrooms, other bathrooms or corridor.
-- Balconies touch the exterior wall; placement keeps them off bathrooms, the
-  kitchen and the staircase.
+### Layout rules
 
-### Measured behaviour (current code)
+Enforced by the generator and re-checked independently by `constraints.py` on every layout:
 
-8 room mixes (1 to 3 floors, 1 to 7 bathrooms), 12 seeds each, 168 floors:
-0 generation failures, 0 wrong room counts, every rule above holds on every
-floor, 158 of 168 floors at or under 24% corridor (mean 15 to 21% per mix,
-worst 26.5%). Typical generation time is 1 to 10 s; the first request for a
-new room mix also pays a one-off grid search (up to about 15 s), cached after that.
+- Exact requested room counts; bedrooms, bathrooms, the kitchen and the living room are solid rectangles.
+- The living room is on the building edge and never touches a bedroom, the kitchen or a balcony.
+- One connected corridor, at most 24% of the floor.
+- Staircases touch corridor only, on every floor, in the same place.
+- Every bathroom is flush against a full side of a bedroom; all bathrooms on a floor are the same size.
+- Bathrooms touch only bedrooms, other bathrooms and corridor; the kitchen touches no bedroom, bathroom or living room.
+- Balconies touch the exterior wall; placement keeps them off bathrooms, the kitchen and the staircase.
+- Every room is reachable, none is isolated.
+
+Soft rules are scored, not enforced: one door per room (not implemented by the generator),
+room proportions, kitchen/living balance.
+
+### Measured behaviour
+
+From a sweep of 8 room mixes (1 to 3 floors, 1 to 7 bathrooms), 20 seeds each: 160 buildings, 280
+floors: no generation failures, correct room counts everywhere, and **272 of 280 floors pass every
+hard rule** (the rest are corridor overruns on the densest mixes). The full benchmark, including what
+it could not show, is in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). The headline results:
+
+- The shipped code passed the full rule check in 0% of buildings; the current code passes in 100%
+  (80% for two dense mixes).
+- On this tileset N-WFC is about 2x *slower* than baseline WFC; its advantage is constant memory.
+- On a tileset that is not subcomplete, N-WFC fails every time and the recorded contradictions show why.
+- Layout diversity is limited by the rules: 30 to 40% of seeds give a distinct layout up to mirroring
+  for single-floor requests.
+
+## Configuration, logging, traces
+
+```python
+from config import GenerationConfig, apply_config, setup_logging
+cfg = GenerationConfig.load("configs/default.json"); cfg.corridor_accept_share = 0.20; apply_config(cfg)
+setup_logging("INFO")                     # grid choices, fail-soft warnings
+```
+
+`python experiments/make_animation.py` renders GIFs of baseline WFC, N-WFC and an N-WFC run with
+contradictions and recovery into `docs/media/`; `generation_trace.py` produces the frames.
 
 ## Known limitations
 
-- Very dense requests (for example 6 bedrooms and 7 bathrooms) can end slightly
-  over the corridor cap.
+- Very dense requests (for example 6 bedrooms and 7 bathrooms) can end over the corridor cap.
+- The first request for a new multi-floor request takes up to about 25 s (one-off, cached).
 - Windows, furniture and building-code rules are out of scope (no window tiles exist).
-- `tests/test_new_features.py` has two stale tests (kitchen share and balcony
-  area ratio) that fail on the shipped code too; the rules they encode were
-  replaced and they await a decision on the intended rule.
-- Generation is pure Python: large requests are slow compared with compiled implementations.
+- `tests/test_new_features.py` has two stale tests (kitchen share, balcony area ratio) that fail on the
+  shipped code too; the rules they encode were replaced and they await a decision.
+- Pure Python: large requests are slow compared with compiled implementations.
 
 ## Data
 
-`data/resplan/` contains the ResPlan dataset's metadata, license (CC BY 4.0) and
-split file. The 300 MB `ResPlan.pkl` is not in the repository; see
-`data/resplan/README.md` for where to get it. It is only needed to retrain the
+`data/resplan/` contains the ResPlan dataset's metadata, license (CC BY 4.0) and split file. The 300 MB
+`ResPlan.pkl` is not in the repository; see `data/resplan/README.md`. It is only needed to retrain the
 optional selection heuristic.
 
-## Project documents
+## Documents
 
-- `PROJECT_HANDOVER.md`: detailed state of the project, written for a fresh contributor.
-- `experiments/`: benchmark scripts (time vs size, backtracking rate, solvability,
-  case studies, ablation). Their saved results in `data/generated/` predate the
-  macro planner and should be regenerated before being cited.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the pipeline, the representations, who checks what.
+- [docs/BENCHMARKS.md](docs/BENCHMARKS.md): experiments A to E and the version comparison.
+- `PROJECT_HANDOVER.md`: the earlier state-of-the-project notes (partly superseded).
+- `experiments/e1`-`e5`: the original benchmark scripts, superseded by `experiments/benchmarks.py`;
+  their saved results in `data/generated/` predate the macro planner.
