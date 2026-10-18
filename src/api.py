@@ -1,0 +1,135 @@
+"""REST API for the floor-plan generator.
+
+    pip install -r requirements-api.txt
+    uvicorn api:app --app-dir src --port 8000
+
+    curl -X POST localhost:8000/generate -H 'content-type: application/json' \\
+      -d '{"rooms": {"bedroom": 3, "bathroom": 2}, "floors": 1, "candidates": 4}'
+
+POST /generate generates `candidates` buildings in parallel (seeds seed ..
+seed+candidates-1), re-checks each against every layout rule with the
+independent checker, and returns the best `top` ranked valid-first. Every
+result carries its seed, so it can be regenerated exactly.
+
+Generation runs in a pool of worker processes started at application start-up
+(a threaded server cannot fork), each holding the tileset. The first request
+for a new combination of rooms also pays a one-off grid search of up to
+about 15 seconds; it is cached on disk afterwards.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import os
+import time
+from contextlib import asynccontextmanager
+from typing import Dict, List, Optional
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+import service
+from tileset import Tileset
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TILESET_PATH = os.environ.get("NWFC_TILESET", os.path.join(ROOT, "data", "tileset_core.json"))
+VERSION = "0.1.0"
+
+
+class Rooms(BaseModel):
+    bedroom: int = Field(..., ge=1, le=8)
+    bathroom: int = Field(..., ge=0, le=10)
+    kitchen: int = Field(1, ge=0, le=2)
+    balcony: int = Field(0, ge=0, le=6, description="Balconies go on upper floors only; needs floors >= 2.")
+
+
+class GenerateRequest(BaseModel):
+    rooms: Rooms
+    floors: int = Field(1, ge=1, le=3)
+    seed: int = Field(0, ge=0, le=2**31 - 1)
+    candidates: int = Field(4, ge=1, le=16, description="How many buildings to generate before ranking.")
+    top: int = Field(1, ge=1, le=16, description="How many of the best to return.")
+    render: bool = Field(False, description="Include a PNG (base64) of every floor.")
+
+
+class GenerateResponse(BaseModel):
+    status: str
+    requested: Dict[str, int]
+    candidates_generated: int
+    total_time_ms: int
+    results: List[dict]
+
+
+def to_internal(req: GenerateRequest) -> Dict[str, int]:
+    """API room names -> the generator's. One living room per floor is implicit."""
+    counts = {"BED": req.rooms.bedroom, "BATH": req.rooms.bathroom, "KIT": req.rooms.kitchen, "LIV": 1}
+    if req.rooms.balcony:
+        counts["BALC"] = req.rooms.balcony
+    return {k: v for k, v in counts.items() if v > 0}
+
+
+def _render_png(tileset, grid, title) -> str:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from visualize import render_floor_plan
+
+    fig = render_floor_plan(grid, tileset, title=title)
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=60, bbox_inches="tight")
+    plt.close(fig)
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def create_app(workers: Optional[int] = None, tileset_path: str = TILESET_PATH) -> FastAPI:
+    n_workers = workers or int(os.environ.get("NWFC_API_WORKERS", max(1, min(4, os.cpu_count() or 1))))
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        import concurrent.futures as cf
+        import multiprocessing as mp
+
+        app.state.tileset = Tileset.load(tileset_path)
+        app.state.pool = cf.ProcessPoolExecutor(
+            max_workers=n_workers, mp_context=mp.get_context("spawn"),
+            initializer=service.init_worker, initargs=(tileset_path,))
+        app.state.workers = n_workers
+        yield
+        app.state.pool.shutdown(wait=False, cancel_futures=True)
+
+    app = FastAPI(title="N-WFC floor-plan generator", version=VERSION, lifespan=lifespan)
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok", "version": VERSION, "workers": getattr(app.state, "workers", 0)}
+
+    @app.post("/generate", response_model=GenerateResponse)
+    def generate(req: GenerateRequest):
+        if req.rooms.balcony and req.floors < 2:
+            raise HTTPException(422, "balconies are only placed on upper floors: use floors >= 2")
+        if req.top > req.candidates:
+            raise HTTPException(422, "top cannot exceed candidates")
+        counts = to_internal(req)
+        t0 = time.perf_counter()
+        ranked = service.generate_candidates(
+            app.state.tileset, counts, num_floors=req.floors, n_candidates=req.candidates,
+            seed=req.seed, executor=app.state.pool)
+        if not ranked:
+            raise HTTPException(503, "generation failed for every candidate; try different room counts")
+        results = []
+        for cand in ranked[:req.top]:
+            item = cand.to_dict()
+            if req.render:
+                item["images"] = [_render_png(app.state.tileset, f.grid, f"Floor {f.floor_number}")
+                                  for f in cand.floors]
+            results.append(item)
+        return GenerateResponse(
+            status="success" if results[0]["valid"] else "best_effort",
+            requested=counts, candidates_generated=len(ranked),
+            total_time_ms=round(1000 * (time.perf_counter() - t0)), results=results)
+
+    return app
+
+
+app = create_app()

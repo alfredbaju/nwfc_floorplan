@@ -119,6 +119,21 @@ def distribute_rooms_across_floors(room_counts, num_floors):
     return per_floor
 
 
+def plan_shared_grid(tileset, num_floors, room_counts):
+    """The (A, B) subgrid grid a building of these floors and room counts is
+    generated on. The first call for a new request does a grid search
+    (seconds); the result is cached in memory and in data/grid_cache.json, so
+    call this once before fanning generation out to worker processes."""
+    per_floor_counts = distribute_rooms_across_floors(room_counts, num_floors)
+    floor_counts_list = []
+    for floor_counts in per_floor_counts:
+        candidate_counts = dict(floor_counts)
+        if num_floors > 1:
+            candidate_counts["STAIR"] = 1
+        floor_counts_list.append(candidate_counts)
+    return choose_shared_grid(floor_counts_list, compat=tileset.is_room_compatible)
+
+
 def generate_multi_floor_building(tileset, num_floors, room_counts, C=4,
                                    enforce_layer2=True, context_scorer=None,
                                    max_attempts_per_floor=30, seed=None,
@@ -173,13 +188,7 @@ def generate_multi_floor_building(tileset, num_floors, room_counts, C=4,
     # severe slowdown for THAT floor (237s, worse than the original
     # problem this was meant to fix). Maxing each dimension keeps both
     # floors closer to a grid shaped like their own actual needs.
-    floor_counts_list = []
-    for floor_counts in per_floor_counts:
-        candidate_counts = dict(floor_counts)
-        if num_floors > 1:
-            candidate_counts["STAIR"] = 1
-        floor_counts_list.append(candidate_counts)
-    A, B = choose_shared_grid(floor_counts_list, compat=tileset.is_room_compatible)
+    A, B = plan_shared_grid(tileset, num_floors, room_counts)
 
     floors = []
     stair_positions = None

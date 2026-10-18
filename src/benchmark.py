@@ -35,6 +35,8 @@ import time
 import tracemalloc
 from typing import Callable, Dict, Iterable, List, Optional, Sequence
 
+from parallel import run_parallel  # noqa: F401  (re-exported: experiments import it from here)
+
 # ---------------------------------------------------------------- utilities
 
 
@@ -128,28 +130,6 @@ def _mirror_variants(grid):
 
 def room_type_grid(tile_id_grid, tileset) -> List[List[str]]:
     return [[tileset.tiles[t].room_type for t in row] for row in tile_id_grid]
-
-
-# ---------------------------------------------------------------- parallel
-
-
-def run_parallel(fn: Callable, jobs: Sequence[tuple], workers: int = 1) -> List:
-    """Apply `fn(*job)` to every job, in order, optionally across fork
-    workers. Falls back to sequential when forking is unavailable or unsafe
-    (multi-threaded host)."""
-    jobs = list(jobs)
-    if workers > 1 and len(jobs) > 1:
-        try:
-            import concurrent.futures as cf
-            import multiprocessing as mp
-            import threading
-            if "fork" in mp.get_all_start_methods() and threading.active_count() == 1:
-                with cf.ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("fork")) as pool:
-                    futures = [pool.submit(fn, *job) for job in jobs]
-                    return [f.result() for f in futures]
-        except Exception:
-            pass
-    return [fn(*job) for job in jobs]
 
 
 # ------------------------------------------------------------------ trials
