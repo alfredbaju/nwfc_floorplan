@@ -247,7 +247,7 @@ _CORRIDOR_ASSIGNMENTS = ("CORRIDOR", "CORRIDOR_ENTRANCE")
 # list. Corridor always loses to a room. This makes room sizes
 # independent of solve order (identical bathrooms come out identical)
 # and keeps the living room a clean rectangle.
-_LINE_PRIORITY = ("LIV", "KIT", "BED", "BALC", "BATH")
+_LINE_PRIORITY = ("LIV", "KIT", "BATH", "BED", "BALC")
 # Staircases and balconies keep the original rule (whichever subgrid is
 # solved first keeps the line): forcing ownership made the exterior solver
 # backtrack a lot (measured: 9.6s vs 6.0s average, and occasional failures,

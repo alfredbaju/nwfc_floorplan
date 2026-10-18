@@ -11,8 +11,10 @@ _candidate_ids_for_subgrid for the actual restriction mechanism this
 plan feeds into.
 """
 
-import random
+import json
 import math
+import os
+import random
 
 # Target share of total floor area per room type, derived from the
 # provided area-ratio table. Only applied to room types this project
@@ -545,11 +547,19 @@ def _try_claim_rectangle(anchor, width, height, available):
     every cell in some such placement is available, else None."""
     ar, ac = anchor
     for dr in range(height):
+        top_r = ar - dr
         for dc in range(width):
-            top_r, top_c = ar - dr, ac - dc
-            cells = [(top_r + i, top_c + j) for i in range(height) for j in range(width)]
-            if all(cell in available for cell in cells):
-                return cells
+            top_c = ac - dc
+            for i in range(height):
+                row = top_r + i
+                for j in range(width):
+                    if (row, top_c + j) not in available:
+                        break
+                else:
+                    continue
+                break
+            else:
+                return [(top_r + i, top_c + j) for i in range(height) for j in range(width)]
     return None
 
 
@@ -2512,6 +2522,8 @@ def score_macro_plan(plan, A, B, room_counts, room_sizes, target_corridor_share=
     #    connected network.
     corridor = cells_by_type.get("CORRIDOR", set()) | cells_by_type.get("CORRIDOR_ENTRANCE", set())
     penalty += 25.0 * abs(len(corridor) / total_cells - target_corridor_share)
+    # Spare corridor beyond what the trim can later give back to rooms.
+    penalty += 120.0 * max(0.0, len(corridor) / total_cells - 0.18)
     penalty += 25.0 * max(0, len(_macro_components(corridor)) - 1)
 
     # 6b. The living room must be one solid rectangle, not wrapped
@@ -2606,6 +2618,14 @@ def _plan_is_clean(plan, A=None, B=None):
     beds = _macro_components({p for p, t in plan.items() if t == "BED"})
     if not all(_bbox_is_full(c) for c in beds):
         return False
+    # A bedroom may only touch bathrooms that line up with a full side of
+    # it. A bathroom touching it any other way (e.g. along its top) would
+    # take that boundary row from it and break the flush suite.
+    for bed in beds:
+        bed_box = _macro_bbox(bed)
+        for bath in baths:
+            if any(n in bath for q in bed for n in nb4(q)) and not _macro_flush(bed_box, _macro_bbox(bath)):
+                return False
     if baths:
         boxes = [_macro_bbox(c) for c in baths]
         dims = {tuple(sorted((b[1] - b[0] + 1, b[3] - b[2] + 1))) for b in boxes}
@@ -2898,6 +2918,187 @@ def _living_candidate_cost(plan, A, B, old_comp, rect, target, short, nb4, compa
     return cost
 
 
+# Corridor cap, as a share of the finished TILE grid (not the macro plan:
+# rooms take the shared boundary lines in tiles, so the tile share is
+# noticeably lower than the plan share). Spare corridor beyond it is given
+# to rooms by _trim_corridor.
+CORRIDOR_TRIM_TARGET = 0.18
+
+# A floor's plan is accepted by the generator only if its estimated tile-level
+# corridor share is at most this (the real figure runs 0-3 points higher, so
+# this keeps real floors at or under the 24% cap).
+CORRIDOR_ACCEPT_SHARE = 0.20
+
+# How many of the best-scoring plans are trimmed (the lowest-corridor one wins).
+TRIM_SHORTLIST = 12
+
+# The trim lets the kitchen grow to at most this multiple of the living room.
+KITCHEN_TO_LIVING_MAX = 0.9
+# ...and, only when the corridor is still over the target, to this multiple.
+KITCHEN_TO_LIVING_STRETCH = 2.0
+
+
+def estimated_tile_corridor_share(plan, A, B, C=4):
+    """Share of the finished tile grid that will be corridor, estimated
+    from a macro plan by applying the tile-boundary ownership rules (see
+    nwfc._LINE_PRIORITY): a tile on a shared boundary line goes to the
+    highest-priority zone among the subgrids that touch it, and corridor
+    always loses to a room."""
+    step = C - 1
+    priority = ("LIV", "KIT", "BATH", "BED", "BALC", "STAIR")
+    rank = {t: i for i, t in enumerate(priority)}
+    rank["CORRIDOR"] = rank["CORRIDOR_ENTRANCE"] = len(priority) + 1
+    n_rows, n_cols = A * step + 1, B * step + 1
+    corridor = 0
+    for r in range(n_rows):
+        a_lo, a_hi = (r // step, r // step) if r % step else (max(0, r // step - 1), min(A - 1, r // step))
+        for c in range(n_cols):
+            b_lo, b_hi = (c // step, c // step) if c % step else (max(0, c // step - 1), min(B - 1, c // step))
+            best = None
+            for a in range(a_lo, a_hi + 1):
+                for b in range(b_lo, b_hi + 1):
+                    t = plan.get((a, b))
+                    if t is not None and (best is None or rank.get(t, 9) < rank.get(best, 9)):
+                        best = t
+            if best in ("CORRIDOR", "CORRIDOR_ENTRANCE"):
+                corridor += 1
+    return corridor / float(n_rows * n_cols)
+
+
+def _trim_corridor(plan, A, B, target_share=None, kitchen_ratio=None):
+    """Return a copy of `plan` where spare corridor cells are given to
+    rooms until the corridor is at most `target_share` of the floor.
+
+    Rooms grow by whole strips (so they stay solid rectangles): the
+    kitchen up to about the living room's size, the living room up to 30%
+    of the floor, balconies along the edge, and bedrooms widening away
+    from their bathroom (so the bathroom stays flush). A strip is only
+    taken when every layout rule still holds afterwards (_plan_is_clean),
+    every bedroom/kitchen/staircase still has corridor access, no room
+    merges with or splits from another, and the living room still touches
+    the corridor. A plan that is not clean to begin with is left alone.
+    """
+    target_share = CORRIDOR_TRIM_TARGET if target_share is None else target_share
+    kitchen_ratio = KITCHEN_TO_LIVING_MAX if kitchen_ratio is None else kitchen_ratio
+    total = A * B
+    cor_types = ("CORRIDOR", "CORRIDOR_ENTRANCE")
+    if estimated_tile_corridor_share(plan, A, B) <= target_share or not _plan_is_clean(plan, A, B):
+        return plan
+    plan = dict(plan)
+    nb4 = lambda p: ((p[0] - 1, p[1]), (p[0] + 1, p[1]), (p[0], p[1] - 1), (p[0], p[1] + 1))
+    types = ("BED", "BATH", "KIT", "LIV", "BALC")
+
+    def comp_counts():
+        return {rt: len(_macro_components({q for q, t in plan.items() if t == rt})) for rt in types}
+
+    base_counts = comp_counts()
+    has_balcony = base_counts.get("BALC", 0) > 0
+
+    def cells_of(rt):
+        return sum(1 for t in plan.values() if t == rt)
+
+    def size_ok(rt, comp, strip):
+        new_n = len(comp) + len(strip)
+        r0, r1, c0, c1 = _macro_bbox(comp | set(strip))
+        h, w = r1 - r0 + 1, c1 - c0 + 1
+        aspect = min(h, w) / max(h, w)
+        if rt == "LIV":
+            # 30% on floors with balconies (balconies + living share the
+            # outer rooms), 36% elsewhere.
+            cap = 0.30 if has_balcony else 0.36
+            return new_n <= int(cap * total) and aspect >= 0.3
+        if rt == "KIT":
+            liv = cells_of("LIV")
+            return new_n <= max(2, int(kitchen_ratio * liv) if liv else int(0.15 * total)) and aspect >= 0.3
+        if rt == "BALC":
+            return new_n <= int(0.16 * total)
+        return new_n <= max(16, int(0.30 * total)) and aspect >= 0.4  # BED
+
+    def strips_of(comp):
+        r0, r1, c0, c1 = _macro_bbox(comp)
+        return [
+            [(r0 - 1, c) for c in range(c0, c1 + 1)],
+            [(r1 + 1, c) for c in range(c0, c1 + 1)],
+            [(r, c0 - 1) for r in range(r0, r1 + 1)],
+            [(r, c1 + 1) for r in range(r0, r1 + 1)],
+        ]
+
+    def valid_after():
+        if comp_counts() != base_counts:
+            return False
+        if not _plan_is_clean(plan, A, B) or not _rooms_have_access(plan):
+            return False
+        liv = {q for q, t in plan.items() if t == "LIV"}
+        cor = {q for q, t in plan.items() if t in cor_types}
+        return not liv or any(n in cor for q in liv for n in nb4(q))
+
+    def suite_move():
+        """Grow every bedroom+bathroom suite by one row (all together, so
+        all bathrooms stay the same size). Returns True if one was taken."""
+        beds = _macro_components({q for q, t in plan.items() if t == "BED"})
+        baths = _macro_components({q for q, t in plan.items() if t == "BATH"})
+        suites = []
+        for bed in beds:
+            mine = [b for b in baths if any(n in bed for q in b for n in nb4(q))]
+            if mine:
+                suites.append(bed.union(*mine))
+        if not suites:
+            return False
+        for direction in (-1, 1):
+            strips = []
+            for suite in suites:
+                r0, r1, c0, c1 = _macro_bbox(suite)
+                row = r0 - 1 if direction < 0 else r1 + 1
+                strips.append([(row, c) for c in range(c0, c1 + 1)])
+            flat = [c for st in strips for c in st]
+            if len(set(flat)) != len(flat) or any(plan.get(c) != "CORRIDOR" for c in flat):
+                continue
+            saved = {}
+            for suite, st in zip(suites, strips):
+                for c in st:
+                    # bed cells vs bath cells: take the type of the room above/below
+                    below = (c[0] + 1, c[1]) if direction < 0 else (c[0] - 1, c[1])
+                    saved[c] = plan[c]
+                    plan[c] = plan[below]
+            if valid_after() and all(
+                    sum(1 for q, t in plan.items() if t == "BED") <= max(16 * len(beds), int(0.5 * total))
+                    for _ in (0,)):
+                return True
+            plan.update(saved)
+        return False
+
+    for _ in range(80):
+        moved = False
+        if suite_move():
+            moved = True
+            if estimated_tile_corridor_share(plan, A, B) <= target_share:
+                return plan
+        for rt in ("KIT", "LIV", "BALC", "BED"):
+            best = None
+            for comp in _macro_components({q for q, t in plan.items() if t == rt}):
+                for strip in strips_of(comp):
+                    if not strip or any(plan.get(c) != "CORRIDOR" for c in strip):
+                        continue
+                    if not size_ok(rt, comp, strip):
+                        continue
+                    for c in strip:
+                        plan[c] = rt
+                    ok = valid_after()
+                    for c in strip:
+                        plan[c] = "CORRIDOR"
+                    if ok and (best is None or len(strip) > len(best[1])):
+                        best = (rt, strip)
+            if best is not None:
+                for c in best[1]:
+                    plan[c] = best[0]
+                moved = True
+                if estimated_tile_corridor_share(plan, A, B) <= target_share:
+                    return plan
+        if not moved:
+            break
+    return plan
+
+
 _ADAPTED_SIZE_CACHE = {}
 
 
@@ -2983,7 +3184,7 @@ def _adapt_sizes_to_fit(A, B, room_counts, sizes, kwargs, probe_seeds=16, max_ro
     return cur
 
 
-def plan_subgrid_assignment_best(A, B, room_counts, seed=None, n_candidates=40, **kwargs):
+def plan_subgrid_assignment_best(A, B, room_counts, seed=None, n_candidates=40, max_search_factor=3, **kwargs):
     """Generate several macro plans from derived seeds and return the
     best-scoring one (see score_macro_plan). Macro planning is cheap
     (a few ms per plan), so searching dozens of candidates costs far
@@ -3008,12 +3209,13 @@ def plan_subgrid_assignment_best(A, B, room_counts, seed=None, n_candidates=40, 
     target_share = (corridor_target / (A * B)) if corridor_target else 0.10
     best, best_score, last_err = None, None, None
     best_clean = False
+    shortlist = []
     i = -1
     # Keep searching (up to 3x the usual candidates) while the best plan
     # so far still has a non-rectangular living room or a split corridor.
     while True:
         i += 1
-        if i >= n_candidates and (best_clean or i >= 3 * n_candidates):
+        if i >= n_candidates and (best_clean or i >= max_search_factor * n_candidates):
             break
         s = (base * 1000003 + i * 7919) % 2_147_483_647
         try:
@@ -3026,12 +3228,32 @@ def plan_subgrid_assignment_best(A, B, room_counts, seed=None, n_candidates=40, 
         plan = _expand_living_into_surplus(plan, A, B)
         sc = score_macro_plan(plan, A, B, room_counts, sizes, target_corridor_share=max(0.10, target_share),
                               compat=compat)
+        shortlist.append((sc, i, plan))
         if best is None or sc < best_score:
             best, best_score = plan, sc
             best_clean = _plan_is_clean(plan, A, B)
     if best is None:
         raise last_err if last_err else ValueError("No feasible macro plan found")
-    return best
+    def trimmed_version(plan):
+        trimmed = _trim_corridor(plan, A, B)
+        if estimated_tile_corridor_share(trimmed, A, B) > CORRIDOR_TRIM_TARGET:
+            # Still over the corridor target: the corridor cap outranks the
+            # kitchen-about-the-size-of-the-living-room preference, so let
+            # the kitchen grow past the living room (up to 2x) to use the
+            # space.
+            trimmed = _trim_corridor(trimmed, A, B, kitchen_ratio=KITCHEN_TO_LIVING_STRETCH)
+        return trimmed
+
+    # Trim the few best-scoring plans (clean ones first) and keep the one
+    # with the least corridor: the best-scoring plan is not always the one
+    # that trims best.
+    shortlist.sort(key=lambda t: (not _plan_is_clean(t[2], A, B), t[0]))
+    choices = []
+    for sc, _, plan in shortlist[:TRIM_SHORTLIST]:
+        trimmed = trimmed_version(plan)
+        choices.append((not _plan_is_clean(trimmed, A, B), round(estimated_tile_corridor_share(trimmed, A, B), 3), sc, trimmed))
+    choices.sort(key=lambda t: t[:3])
+    return choices[0][3]
 
 
 def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30,
@@ -3078,6 +3300,7 @@ def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30
     best_matched_score = -1
     search_start = _time.time()
     clean_plans_unreachable = False
+    share_search_failed = False
     for attempt in range(max_attempts):
         attempt_seed = _random.randint(0, 10_000_000)
         try:
@@ -3086,28 +3309,56 @@ def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30
             # on the edge, one connected corridor) and re-plan, rather than
             # spending a full solve on them. Keep the last one if no
             # clean plan turns up.
-            # If no clean plan exists on this grid (it can be too small
-            # for the layout rules), do that search once, then stop
-            # insisting on one and accept the best valid result instead
+            # Macro plans are cheap (~0.1-0.3s) next to a tile solve (~1s),
+            # so throw away plans that are not clean (see _plan_is_clean) or
+            # that would leave more corridor than CORRIDOR_ACCEPT_SHARE of
+            # the tile grid, and re-plan. If no such plan turns up, use the
+            # best one seen (clean first, then least corridor). If no clean
+            # plan exists on this grid at all (it can be too small for the
+            # layout rules), stop insisting after the first search instead
             # of burning the whole time budget.
-            for _replan in range(0 if clean_plans_unreachable else 3):
+            choice = None
+            clean_seen = False
+            for _replan in range(0 if clean_plans_unreachable else (2 if share_search_failed else 8)):
                 plan = plan_subgrid_assignment_best(A, B, room_counts, seed=attempt_seed, forced_positions=forced_positions,
                                                 compat=tileset.is_room_compatible,
                                                 room_sizes=room_sizes, corridor_target=corridor_target,
                                                 second_entrance_near_kitchen=second_entrance_near_kitchen,
                                                 preferred_positions=preferred_positions)
-                if _plan_is_clean(plan, A, B):
+                is_clean = _plan_is_clean(plan, A, B)
+                share = estimated_tile_corridor_share(plan, A, B)
+                rank = (not is_clean, share > CORRIDOR_ACCEPT_SHARE, share)
+                if choice is None or rank < choice[0]:
+                    choice = (rank, plan)
+                if is_clean and share <= CORRIDOR_ACCEPT_SHARE:
+                    break
+                clean_seen = clean_seen or is_clean
+                if not clean_seen and _replan >= 1:
+                    # two plans (120 candidates each), none clean: this grid does not give clean
+                    # plans, so stop looking (the extra re-plans are only
+                    # for clean plans that carry too much corridor)
+                    clean_plans_unreachable = True
                     break
                 attempt_seed = _random.randint(0, 10_000_000)
             else:
-                if not clean_plans_unreachable:
+                if not clean_plans_unreachable and (choice is None or choice[0][0]):
                     clean_plans_unreachable = True
-            if clean_plans_unreachable:
+                elif choice is not None and choice[0][1]:
+                    # clean plans exist but none under the corridor cap:
+                    # later attempts search less before taking the best
+                    share_search_failed = True
+            if choice is not None and not clean_plans_unreachable:
+                plan = choice[1]
+            elif clean_plans_unreachable and choice is not None and attempt == 0:
+                plan = choice[1]  # first attempt: reuse the best plan from the search just done
+            else:
+                # Fail-soft mode (no clean plan on this grid): skip the extended search.
                 plan = plan_subgrid_assignment_best(A, B, room_counts, seed=attempt_seed, forced_positions=forced_positions,
                                                 compat=tileset.is_room_compatible,
                                                 room_sizes=room_sizes, corridor_target=corridor_target,
                                                 second_entrance_near_kitchen=second_entrance_near_kitchen,
-                                                preferred_positions=preferred_positions)
+                                                preferred_positions=preferred_positions,
+                                                n_candidates=40, max_search_factor=1)
             # No macro-connectivity gate here: the spine is reserved as
             # one connected piece by construction, and rejecting/retrying
             # on the (cheap but imprecise) macro check wasted attempts
@@ -3235,70 +3486,197 @@ def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30
     return last_grid, last_plan, max_attempts, False
 
 
-_CLEAN_PLAN_PROBE_CACHE = {}
+_GRID_CHOICE_CACHE = {}
+_GRID_QUALITY_CACHE = {}
 
 
-def _clean_plan_exists(A, B, counts, compat, tries=2):
-    """True if the macro planner can produce a clean plan (rectangular
-    living room on the edge, one connected corridor, staircase touching
-    corridor only) on an A x B grid for these room counts."""
-    key = (A, B, tuple(sorted(counts.items())))
-    if key in _CLEAN_PLAN_PROBE_CACHE:
-        return _CLEAN_PLAN_PROBE_CACHE[key]
-    result = _probe_clean_plan(A, B, counts, compat, tries)
-    _CLEAN_PLAN_PROBE_CACHE[key] = result
-    return result
+# Bump when the layout rules or planner change enough that earlier grid
+# choices may be wrong: the on-disk grid cache is keyed on it.
+GRID_CACHE_VERSION = "2026-10-18a"
+_GRID_CACHE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "grid_cache.json")
 
 
-def _probe_clean_plan(A, B, counts, compat, tries):
+def _grid_quality(A, B, counts, compat, tries=4):
+    """(clean plans found out of `tries`, typical (median) estimated
+    tile-corridor share among them) for an A x B grid. Plans come from the
+    planner, which already trims spare corridor."""
     room_sizes, corridor_target = compute_room_sizes_and_grid(counts)[2:]
     room_sizes, corridor_target = _recheck_corridor_for_actual_grid(counts, room_sizes, A, B)
+    clean, shares = 0, []
     for seed in range(tries):
         try:
             plan = plan_subgrid_assignment_best(
-                A, B, dict(counts), seed=seed, compat=compat, n_candidates=24,
+                A, B, dict(counts), seed=seed, compat=compat, n_candidates=40,
                 room_sizes=room_sizes, corridor_target=corridor_target)
         except ValueError:
             continue
         living_cells = sum(1 for t in plan.values() if t == "LIV")
-        if (_plan_is_clean(plan, A, B) and _stairs_touch_only_corridor(plan)
+        if (_plan_is_clean(plan, A, B)
                 and (counts.get("LIV", 0) == 0 or living_cells >= max(4, int(0.10 * A * B)))):
-            return True
-    return False
+            clean += 1
+            shares.append(estimated_tile_corridor_share(plan, A, B))
+    # median, not best: the planner does not always return its best case
+    typical = sorted(shares)[len(shares) // 2] if shares else None
+    return clean, typical
 
 
-def grow_grid_for_layout_rules(A, B, counts, sizes, compat=None, max_growth=6):
-    """Grow (A, B) until this floor's bedroom+bathroom suites (every
-    bathroom flush against a full side of its bedroom, all bathrooms the
-    same size) fit with enough space left over for the kitchen, living
-    room and a corridor. The base sizing assumed looser room placement and
-    can be a row or two too small for the rectangular suites."""
+class _CompatTable:
+    """Picklable stand-in for Tileset.is_room_compatible (so grid
+    candidates can be evaluated in worker processes)."""
+
+    def __init__(self, table, threshold=0.5):
+        self.table = table
+        self.threshold = threshold
+
+    def __call__(self, room_a, room_b):
+        return float(self.table.get(room_a, {}).get(room_b, False)) >= self.threshold
+
+
+def _grid_cache_key(floor_counts):
+    return GRID_CACHE_VERSION + "|" + json.dumps(
+        sorted(sorted(c.items()) for c in floor_counts), separators=(",", ":"))
+
+
+def _load_grid_cache():
+    try:
+        with open(_GRID_CACHE_FILE) as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def _store_grid_choice(key, grid):
+    try:
+        cache = _load_grid_cache()
+        cache[key] = list(grid)
+        os.makedirs(os.path.dirname(_GRID_CACHE_FILE), exist_ok=True)
+        tmp = _GRID_CACHE_FILE + ".tmp"
+        with open(tmp, "w") as fh:
+            json.dump(cache, fh, indent=0, sort_keys=True)
+        os.replace(tmp, _GRID_CACHE_FILE)
+    except OSError:
+        pass  # the cache is only an optimisation
+
+
+def _evaluate_grid_candidate(args):
+    """Worker: (a, b, floor_counts, compat) -> (a, b, ok, worst median
+    corridor share). ok means every floor got clean plans reliably."""
+    a, b, floor_counts, compat = args
+    if any(_grid_quality(a, b, c, compat, tries=2)[0] < 1 for c in floor_counts):
+        return a, b, False, None
+    results = [_grid_quality(a, b, c, compat, tries=4) for c in floor_counts]
+    if any(r[0] < 3 or r[1] is None for r in results):
+        return a, b, False, None
+    return a, b, True, max(r[1] for r in results)
+
+
+def choose_shared_grid(floor_counts, compat=None, max_growth=5, time_budget=30.0, workers=None):
+    """Pick ONE grid for all floors of a building: the smallest-area grid
+    near the base size on which EVERY floor reliably gets plans that meet
+    the layout rules, with every floor's corridor within
+    CORRIDOR_TRIM_TARGET of its tile grid; if none meets the cap, the
+    feasible grid with the lowest worst-floor corridor share. A grid
+    picked per floor and then maxed leaves the smaller floors with lots of
+    spare corridor, so the floors have to be chosen for together.
+
+    Candidates are evaluated in parallel (worker processes) in batches,
+    smallest area first, and the choice is cached in memory and on disk
+    (data/grid_cache.json) per room mix.
+    """
+    import time as _time
     import dense_placement
-    bed_n, bath_n = counts.get("BED", 0), counts.get("BATH", 0)
-    for _ in range(max_growth + 1):
-        if bed_n <= 0 or bath_n <= 0:
-            if _clean_plan_exists(A, B, counts, compat):
-                return A, B
-            if A <= B:
-                A += 1
+    floor_counts = [dict(c) for c in floor_counts]
+    key = _grid_cache_key(floor_counts)
+    if key in _GRID_CHOICE_CACHE:
+        return _GRID_CHOICE_CACHE[key]
+    on_disk = _load_grid_cache().get(key)
+    if on_disk:
+        _GRID_CHOICE_CACHE[key] = tuple(on_disk)
+        return _GRID_CHOICE_CACHE[key]
+
+    bases = [compute_room_sizes_and_grid(c) for c in floor_counts]
+    A0, B0 = max(b[0] for b in bases), max(b[1] for b in bases)
+
+    def plausible(a, b):
+        for counts, base in zip(floor_counts, bases):
+            sizes = base[2]
+            bed_n, bath_n = counts.get("BED", 0), counts.get("BATH", 0)
+            if bed_n > 0 and bath_n > 0:
+                beds, baths, _, _ = dense_placement.reserve_suites(
+                    bed_n, bath_n, sizes.get("BED", 2), sizes.get("BATH", 1), min_buffer=1,
+                    max_width=b, max_height=a)
+                cells = [c for fp in beds + baths for c in fp]
+                if not all(0 <= r < a and 0 <= c < b for r, c in cells):
+                    return False
+                loose = bath_n - len(baths)
+                need_other = (sizes.get("KIT", 0) * counts.get("KIT", 0)
+                              + min(sizes.get("LIV", 0), int(0.2 * a * b)) * counts.get("LIV", 0)
+                              + loose * sizes.get("BATH", 1) + counts.get("STAIR", 0))
+                if a * b - len(cells) < need_other + math.ceil(0.15 * a * b):
+                    return False
+        return True
+
+    candidates = sorted(
+        {(a, b) for a in range(max(3, A0 - 1), A0 + max_growth + 1) for b in range(max(3, B0 - 1), B0 + max_growth + 1)
+         if max(a, b) <= 1.5 * min(a, b) and plausible(a, b)},
+        key=lambda ab: (ab[0] * ab[1], abs(ab[0] - ab[1])))[:32]
+
+    table = getattr(getattr(compat, "__self__", None), "adjacency_compatibility", None)
+    compat_obj = _CompatTable(table) if table is not None else compat
+    n_workers = workers if workers is not None else int(os.environ.get("NWFC_WORKERS", max(1, min(8, os.cpu_count() or 1))))
+
+    best = None  # (worst share, area, grid)
+    started = _time.time()
+    accept = CORRIDOR_TRIM_TARGET + 0.03
+    pool = None
+    if n_workers > 1:
+        # Plain "fork" workers: they do not re-import (and so re-run) the
+        # calling script the way "spawn"/"forkserver" do, which matters
+        # for scripts without a main guard. Forking is only safe from a
+        # single-threaded process, so in a threaded host (e.g. Streamlit)
+        # the search simply runs sequentially.
+        try:
+            import concurrent.futures as _cf
+            import multiprocessing as _mp
+            import threading as _threading
+            if "fork" in _mp.get_all_start_methods() and _threading.active_count() == 1:
+                pool = _cf.ProcessPoolExecutor(max_workers=n_workers, mp_context=_mp.get_context("fork"))
+        except Exception:
+            pool = None
+    try:
+        for start in range(0, len(candidates), n_workers):
+            if _time.time() - started > time_budget and best is not None:
+                break
+            batch = candidates[start:start + n_workers]
+            jobs = [(a, b, floor_counts, compat_obj) for a, b in batch]
+            if pool is not None:
+                try:
+                    results = list(pool.map(_evaluate_grid_candidate, jobs))
+                except Exception:
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    pool = None
+                    results = [_evaluate_grid_candidate(j) for j in jobs]
             else:
-                B += 1
-            continue
-        beds, baths, _, _ = dense_placement.reserve_suites(
-            bed_n, bath_n, sizes.get("BED", 2), sizes.get("BATH", 1), min_buffer=1,
-            max_width=B, max_height=A,
-        )
-        cells = [c for fp in beds + baths for c in fp]
-        inside = all(0 <= r < A and 0 <= c < B for r, c in cells)
-        loose = bath_n - len(baths)
-        need_other = (sizes.get("KIT", 0) * counts.get("KIT", 0)
-                      + min(sizes.get("LIV", 0), int(0.2 * A * B)) * counts.get("LIV", 0)
-                      + loose * sizes.get("BATH", 1) + counts.get("STAIR", 0))
-        if inside and A * B - len(cells) >= need_other + math.ceil(0.2 * A * B) \
-                and _clean_plan_exists(A, B, counts, compat):
-            return A, B
-        if A <= B:
-            A += 1
-        else:
-            B += 1
-    return A, B
+                results = [_evaluate_grid_candidate(j) for j in jobs]
+            for a, b, ok, worst in results:  # ascending area
+                if not ok:
+                    continue
+                if worst <= accept:
+                    _GRID_CHOICE_CACHE[key] = (a, b)
+                    _store_grid_choice(key, (a, b))
+                    return a, b
+                if best is None or worst < best[0]:
+                    best = (worst, a * b, (a, b))
+    finally:
+        if pool is not None:
+            pool.shutdown(wait=False, cancel_futures=True)
+    result = best[2] if best else (A0 + 3, B0 + 3)
+    _GRID_CHOICE_CACHE[key] = result
+    _store_grid_choice(key, result)
+    return result
+
+
+def grow_grid_for_layout_rules(A, B, counts, sizes, compat=None, max_growth=5):
+    """Single-floor version of choose_shared_grid (kept for callers that
+    size one floor at a time, e.g. the app)."""
+    return choose_shared_grid([counts], compat=compat, max_growth=max_growth)

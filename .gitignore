@@ -15,3 +15,6 @@ Floor_Plan_*.pdf
 
 # ResPlan dataset (300 MB, CC BY 4.0) - download separately, see data/resplan/README.md
 data/resplan/ResPlan.pkl
+
+# Cached grid choices (computed on first use per room mix)
+data/grid_cache.json

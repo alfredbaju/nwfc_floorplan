@@ -15,6 +15,7 @@ from tileset import Tileset  # noqa: E402
 from zoning import (  # noqa: E402
     solve_zoned_with_exact_counts,
     compute_room_sizes_and_grid,
+    compute_grid_size_for_rooms,
     ensure_entrance_on_border,
     count_actual_room_instances,
 )
@@ -455,7 +456,10 @@ class TestTimeBudget:
         search for."""
         import time
         room_counts = {"BED": 3, "BATH": 2, "KIT": 1, "LIV": 1}
-        A, B, sizes, corridor_target = compute_room_sizes_and_grid(room_counts)
+        # The supported way to size the grid (what the app uses): it grows the
+        # base sizing until the layout rules can be met. Computed outside the
+        # timed section (it is cached per room mix).
+        A, B = compute_grid_size_for_rooms(room_counts)
         random.seed(1)
         t0 = time.time()
         grid, plan, attempts, matched = solve_zoned_with_exact_counts(

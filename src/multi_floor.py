@@ -27,7 +27,7 @@ from zoning import (  # noqa: E402
     ensure_entrance_on_border,
     compute_grid_size_for_rooms,
     compute_room_sizes_and_grid,
-    grow_grid_for_layout_rules,
+    choose_shared_grid,
 )
 from wall_cleanup import cleanup_cross_room_edges  # noqa: E402
 from entrance_cap import cap_entrance_count  # noqa: E402
@@ -171,15 +171,13 @@ def generate_multi_floor_building(tileset, num_floors, room_counts, C=4,
     # severe slowdown for THAT floor (237s, worse than the original
     # problem this was meant to fix). Maxing each dimension keeps both
     # floors closer to a grid shaped like their own actual needs.
-    A, B = 1, 1
+    floor_counts_list = []
     for floor_counts in per_floor_counts:
         candidate_counts = dict(floor_counts)
         if num_floors > 1:
             candidate_counts["STAIR"] = 1
-        cand_A, cand_B, cand_sizes, _ = compute_room_sizes_and_grid(candidate_counts)
-        cand_A, cand_B = grow_grid_for_layout_rules(cand_A, cand_B, candidate_counts, cand_sizes,
-                                                    compat=tileset.is_room_compatible)
-        A, B = max(A, cand_A), max(B, cand_B)
+        floor_counts_list.append(candidate_counts)
+    A, B = choose_shared_grid(floor_counts_list, compat=tileset.is_room_compatible)
 
     floors = []
     stair_positions = None
