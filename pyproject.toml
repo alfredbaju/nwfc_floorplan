@@ -1,0 +1,13 @@
+[project]
+name = "nwfc-floorplan"
+version = "0.1.0"
+description = "Nested Wave Function Collapse (N-WFC) schematic floor-plan generator"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.0", "matplotlib>=3.9", "streamlit>=1.40"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "slow: generation-heavy tests (minutes); deselect with -m 'not slow'",
+]

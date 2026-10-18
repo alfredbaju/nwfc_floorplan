@@ -62,6 +62,9 @@ def _run_full_pipeline(tileset, room_counts, seed, second_entrance_near_kitchen=
 
 # --- Balcony tests ---
 
+
+pytestmark = pytest.mark.slow
+
 class TestBalcony:
     def test_balcony_tiles_are_subcomplete(self, tileset):
         """BALC must satisfy the same subcompleteness property as every
