@@ -2924,10 +2924,10 @@ def _living_candidate_cost(plan, A, B, old_comp, rect, target, short, nb4, compa
 # to rooms by _trim_corridor.
 CORRIDOR_TRIM_TARGET = 0.18
 
-# A floor's plan is accepted by the generator only if its estimated tile-level
-# corridor share is at most this (the real figure runs 0-3 points higher, so
-# this keeps real floors at or under the 24% cap).
-CORRIDOR_ACCEPT_SHARE = 0.20
+# A floor's plan is accepted by the generator only if its tile-level corridor
+# share is at most this. estimated_tile_corridor_share is exact (it applies the
+# solver's own boundary-ownership rules), so this is the real cap: 24%.
+CORRIDOR_ACCEPT_SHARE = 0.239
 
 # How many of the best-scoring plans are trimmed (the lowest-corridor one wins).
 TRIM_SHORTLIST = 12
@@ -2940,27 +2940,27 @@ KITCHEN_TO_LIVING_STRETCH = 2.0
 
 def estimated_tile_corridor_share(plan, A, B, C=4):
     """Share of the finished tile grid that will be corridor, estimated
-    from a macro plan by applying the tile-boundary ownership rules (see
-    nwfc._LINE_PRIORITY): a tile on a shared boundary line goes to the
-    highest-priority zone among the subgrids that touch it, and corridor
-    always loses to a room."""
+    from a macro plan by applying exactly the solver's tile-boundary
+    ownership (nwfc._owner_assignment): a tile on a shared boundary line or
+    corner belongs to the highest-priority zone where the rules say so, and
+    otherwise to the subgrid solved first (the top-left-most one). The plan
+    must be in the orientation it will be solved in."""
+    from nwfc import _owner_assignment
+
     step = C - 1
-    priority = ("LIV", "KIT", "BATH", "BED", "BALC", "STAIR")
-    rank = {t: i for i, t in enumerate(priority)}
-    rank["CORRIDOR"] = rank["CORRIDOR_ENTRANCE"] = len(priority) + 1
     n_rows, n_cols = A * step + 1, B * step + 1
+    memo = {}
     corridor = 0
     for r in range(n_rows):
         a_lo, a_hi = (r // step, r // step) if r % step else (max(0, r // step - 1), min(A - 1, r // step))
         for c in range(n_cols):
             b_lo, b_hi = (c // step, c // step) if c % step else (max(0, c // step - 1), min(B - 1, c // step))
-            best = None
-            for a in range(a_lo, a_hi + 1):
-                for b in range(b_lo, b_hi + 1):
-                    t = plan.get((a, b))
-                    if t is not None and (best is None or rank.get(t, 9) < rank.get(best, 9)):
-                        best = t
-            if best in ("CORRIDOR", "CORRIDOR_ENTRANCE"):
+            covering = [plan.get((a, b)) for a in range(a_lo, a_hi + 1) for b in range(b_lo, b_hi + 1)]
+            key = tuple(covering)
+            owner = memo.get(key)
+            if owner is None:
+                owner = memo[key] = _owner_assignment(covering[0], covering[1:])
+            if owner in ("CORRIDOR", "CORRIDOR_ENTRANCE"):
                 corridor += 1
     return corridor / float(n_rows * n_cols)
 
@@ -3351,7 +3351,7 @@ def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30
             # of burning the whole time budget.
             choice = None
             clean_seen = False
-            for _replan in range(0 if clean_plans_unreachable else (2 if share_search_failed else 8)):
+            for _replan in range(0 if clean_plans_unreachable else (2 if share_search_failed else 24)):
                 plan = plan_subgrid_assignment_best(A, B, room_counts, seed=attempt_seed, forced_positions=forced_positions,
                                                 compat=tileset.is_room_compatible,
                                                 room_sizes=room_sizes, corridor_target=corridor_target,
@@ -3529,7 +3529,7 @@ ENFORCE_LAYOUT_RULES = True
 
 # Bump when the layout rules or planner change enough that earlier grid
 # choices may be wrong: the on-disk grid cache is keyed on it.
-GRID_CACHE_VERSION = "2026-10-18a"
+GRID_CACHE_VERSION = "2026-10-18c"
 _GRID_CACHE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "grid_cache.json")
 
 
@@ -3669,7 +3669,9 @@ def choose_shared_grid(floor_counts, compat=None, max_growth=5, time_budget=30.0
 
     best = None  # (worst share, area, grid)
     started = _time.time()
-    accept = CORRIDOR_TRIM_TARGET + 0.03
+    # Typical (median) plans must sit a little under the acceptance cap so
+    # most of a seed's plans pass it.
+    accept = CORRIDOR_ACCEPT_SHARE - 0.02
     pool = None
     if n_workers > 1:
         # Plain "fork" workers: they do not re-import (and so re-run) the

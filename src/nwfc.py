@@ -264,15 +264,16 @@ def _line_rank(assignment):
     return len(_LINE_PRIORITY)
 
 
-def _owner_ids(tileset, own_assignment, assignments):
-    """Tile ids to use for a shared line/corner when the owner among
-    `assignments` is not the subgrid being solved (`own_assignment`),
-    else None. Unplanned (None) subgrids are ignored."""
+def _owner_assignment(own_assignment, assignments):
+    """The planned type that owns a shared line/corner among `assignments`
+    plus the subgrid being solved (`own_assignment`, the earliest in solve
+    order). Returns `own_assignment` when nothing overrides the original
+    first-solved rule. Unplanned (None) subgrids are ignored."""
     others = [t for t in assignments if t is not None]
     if own_assignment is None or not others:
-        return None
+        return own_assignment
     if own_assignment in _NO_OWNERSHIP or any(t in _NO_OWNERSHIP for t in others):
-        return None
+        return own_assignment
     # A balcony takes part only where a bedroom is also involved (the
     # bedroom wins, even over the balcony and corridor together, so a
     # bedroom keeps its corner); everywhere else it keeps the original
@@ -280,9 +281,19 @@ def _owner_ids(tileset, own_assignment, assignments):
     involved = {t for t in [own_assignment] + others}
     rooms_involved = involved - set(_CORRIDOR_ASSIGNMENTS)
     if "BALC" in rooms_involved and not ("BED" in rooms_involved and rooms_involved <= {"BED", "BALC"}):
-        return None
+        return own_assignment
     winner = min(others + [own_assignment], key=_line_rank)
     if _line_rank(winner) == _line_rank(own_assignment):
+        return own_assignment
+    return winner
+
+
+def _owner_ids(tileset, own_assignment, assignments):
+    """Tile ids to use for a shared line/corner when the owner among
+    `assignments` is not the subgrid being solved (`own_assignment`),
+    else None."""
+    winner = _owner_assignment(own_assignment, assignments)
+    if winner is None or winner == own_assignment:
         return None
     return _candidate_ids_for_subgrid(tileset, winner)
 
