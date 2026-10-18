@@ -346,9 +346,15 @@ def _corner_owner_ids(tileset, assignments):
 
 
 def solve_nwfc(tileset, A, B, C, backtrack_budget_per_subgrid=20000, max_exterior_backtracks=200,
-                enforce_layer2=False, context_scorer=None, room_plan=None, max_time_seconds=None):
+                enforce_layer2=False, context_scorer=None, room_plan=None, max_time_seconds=None,
+                progress=None):
     """Run the full N-WFC exterior process: A x B subgrids of size C x C,
     solved in diagonal order and stitched into one M x N grid.
+
+    progress: optional callback `progress(kind, subgrid, subgrids)` called after
+    every subgrid is solved (kind "solved") and after every exterior backtrack
+    (kind "backtrack"; `subgrid` is the one that failed); `subgrids` is the live
+    dict of solved subgrids. Used by trace.py to animate the process.
 
     max_time_seconds: an optional wall-clock ceiling checked on every
     iteration of the exterior backtracking loop (not just once per
@@ -455,6 +461,8 @@ def solve_nwfc(tileset, A, B, C, backtrack_budget_per_subgrid=20000, max_exterio
             subgrids[(a, b)] = tile_grid
             restarts[(a, b)] = used_restarts
             i += 1
+            if progress is not None:
+                progress("solved", (a, b), subgrids)
         except RuntimeError as exc:
             # Exterior backtracking: the immediate cause is whichever
             # already-solved neighbor produced this subgrid's bad
@@ -482,6 +490,8 @@ def solve_nwfc(tileset, A, B, C, backtrack_budget_per_subgrid=20000, max_exterio
                 subgrids.pop(ab, None)
                 restarts.pop(ab, None)
             i = redo_index
+            if progress is not None:
+                progress("backtrack", (a, b), subgrids)
 
     M = A * (C - 1) + 1
     N = B * (C - 1) + 1
