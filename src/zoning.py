@@ -1142,7 +1142,7 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
         occupied = {pos for pos, t in assignment.items() if t is not None}
         bed_fps, bath_fps, _, _ = dense_placement.reserve_suites(
             bed_n, bath_n, sizes.get("BED", 2), sizes.get("BATH", 1), min_buffer=1, avoid=occupied,
-            max_width=B, max_height=A,
+            max_width=B, max_height=A, rng=rng,
         )
         out_of_bounds = any(not (0 <= r < A and 0 <= c < B) for fp in bed_fps + bath_fps for (r, c) in fp)
         already_occupied = any(assignment.get((r, c)) is not None
@@ -3253,14 +3253,26 @@ def plan_subgrid_assignment_best(A, B, room_counts, seed=None, n_candidates=40, 
         trimmed = trimmed_version(plan)
         choices.append((not _plan_is_clean(trimmed, A, B), round(estimated_tile_corridor_share(trimmed, A, B), 3), sc, trimmed))
     choices.sort(key=lambda t: t[:3])
-    return choices[0][3]
+    # Pick at random (by seed) among the plans that are as clean as the best
+    # and within a point of its corridor share: otherwise the same request
+    # always ends on the same layout.
+    best_unclean, best_share = choices[0][0], choices[0][1]
+    near_best = [c for c in choices if c[0] == best_unclean and c[1] <= best_share + 0.01]
+    return random.Random(base).choice(near_best)[3]
+
+
+_plan_best_unflipped = plan_subgrid_assignment_best
+
+
+def _flip_cell(p, A, B, flip):
+    return (A - 1 - p[0] if flip[0] else p[0], B - 1 - p[1] if flip[1] else p[1])
 
 
 def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30,
                                    enforce_layer2=True, context_scorer=None,
                                    max_exterior_backtracks=50, forced_positions=None,
                                    second_entrance_near_kitchen=False, quality_search_time_budget=6.0,
-                                   verbose=False, preferred_positions=None):
+                                   verbose=False, preferred_positions=None, flip=None):
     """The recommended entry point for room-count-controlled generation.
 
     A single zoned generation attempt can occasionally miss the exact
@@ -3284,6 +3296,26 @@ def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30
     import time as _time
     from nwfc import solve_nwfc
 
+    # `flip` = (mirror rows, mirror columns): plan in the canonical
+    # orientation, then mirror the plan. Passing the same flip for every
+    # floor of a building (multi_floor does) keeps the staircase aligned,
+    # and gives each seed a different-looking layout of the same plan.
+    flip = tuple(flip) if flip else (False, False)
+    _real_best = _plan_best_unflipped
+
+    def plan_subgrid_assignment_best(A_, B_, rc_, seed=None, forced_positions=None,
+                                     preferred_positions=None, **kw):
+        # (always defined: this name is local to the function)
+        if flip == (False, False):
+            return _real_best(A_, B_, rc_, seed=seed, forced_positions=forced_positions,
+                              preferred_positions=preferred_positions, **kw)
+
+        def mirror_positions(d):
+            return {k: [_flip_cell(p, A_, B_, flip) for p in v] for k, v in d.items()} if d else d
+        plan_ = _real_best(A_, B_, rc_, seed=seed, forced_positions=mirror_positions(forced_positions),
+                           preferred_positions=mirror_positions(preferred_positions), **kw)
+        return {_flip_cell(p, A_, B_, flip): t for p, t in plan_.items()}
+
     _, _, room_sizes, corridor_target = compute_room_sizes_and_grid(room_counts)
     # Re-validate against the ACTUAL (A, B) this function is being
     # called with -- compute_room_sizes_and_grid's corridor guarantee
@@ -3299,7 +3331,7 @@ def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30
     best_matched_grid, best_matched_plan, best_matched_attempt = None, None, None
     best_matched_score = -1
     search_start = _time.time()
-    clean_plans_unreachable = False
+    clean_plans_unreachable = not ENFORCE_LAYOUT_RULES  # rules off: accept any valid plan
     share_search_failed = False
     for attempt in range(max_attempts):
         attempt_seed = _random.randint(0, 10_000_000)
@@ -3490,6 +3522,11 @@ _GRID_CHOICE_CACHE = {}
 _GRID_QUALITY_CACHE = {}
 
 
+# Master switch for the layout-rule layer: grid growth for the rules and the
+# generator's acceptance checks (clean plan, corridor cap). Left on in normal
+# use; experiments turn it off to measure what the layer costs and buys.
+ENFORCE_LAYOUT_RULES = True
+
 # Bump when the layout rules or planner change enough that earlier grid
 # choices may be wrong: the on-disk grid cache is keyed on it.
 GRID_CACHE_VERSION = "2026-10-18a"
@@ -3586,6 +3623,9 @@ def choose_shared_grid(floor_counts, compat=None, max_growth=5, time_budget=30.0
     import time as _time
     import dense_placement
     floor_counts = [dict(c) for c in floor_counts]
+    if not ENFORCE_LAYOUT_RULES:
+        bases = [compute_room_sizes_and_grid(c) for c in floor_counts]
+        return max(b[0] for b in bases), max(b[1] for b in bases)
     key = _grid_cache_key(floor_counts)
     if key in _GRID_CHOICE_CACHE:
         return _GRID_CHOICE_CACHE[key]
@@ -3596,6 +3636,8 @@ def choose_shared_grid(floor_counts, compat=None, max_growth=5, time_budget=30.0
 
     bases = [compute_room_sizes_and_grid(c) for c in floor_counts]
     A0, B0 = max(b[0] for b in bases), max(b[1] for b in bases)
+    if not ENFORCE_LAYOUT_RULES:
+        return A0, B0  # the base sizing, no growth for the rules
 
     def plausible(a, b):
         for counts, base in zip(floor_counts, bases):

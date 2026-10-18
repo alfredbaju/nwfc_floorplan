@@ -358,7 +358,7 @@ def suite_bath_dims(bed_size, bath_size, min_aspect_ratio=0.30):
 
 def reserve_suites(bed_count, bath_count, bed_size, bath_size,
                    min_buffer=1, min_aspect_ratio=0.30, top_left=(0, 0), avoid=None,
-                   max_width=None, max_height=None):
+                   max_width=None, max_height=None, rng=None):
     """Pack bedrooms with flush bathrooms ("suites") as rectangles.
 
     Every bathroom has the same dimensions (suite_bath_dims) and lines
@@ -372,6 +372,9 @@ def reserve_suites(bed_count, bath_count, bed_size, bath_size,
     the bounds and clear of `avoid` cells is used; if none fits, the
     packing for the widest allowed shelf is returned and the caller's
     bounds check rejects it.
+
+    rng: optional random.Random; shuffles the order of the units so layouts
+    differ from seed to seed.
 
     Returns (bed_footprints, bath_footprints, total_height, total_width),
     like reserve_bed_bath_layout_paired.
@@ -392,7 +395,9 @@ def reserve_suites(bed_count, bath_count, bed_size, bath_size,
             units.append(("SUITE", bed_w + bath_w, bed_h))
         else:
             units.append(("BED", bed_w, bed_h))
-    units.sort(key=lambda u: -u[2])
+    if rng is not None:
+        rng.shuffle(units)  # which bedroom gets which bathroom layout varies with the seed
+    units.sort(key=lambda u: -u[2])  # stable: equal-height units keep the shuffled order
 
     ox, oy = top_left
     widest_unit = max(w for _, w, h in units)

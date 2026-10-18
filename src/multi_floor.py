@@ -152,6 +152,8 @@ def generate_multi_floor_building(tileset, num_floors, room_counts, C=4,
         raise ValueError("num_floors must be between 1 and 3")
 
     rng = random.Random(seed)
+    # One mirror (rows, columns) for the whole building so staircases stay aligned.
+    flip = (rng.random() < 0.5, rng.random() < 0.5)
     per_floor_counts = distribute_rooms_across_floors(room_counts, num_floors)
 
     # Grid size must accommodate whichever floor needs the most actual
@@ -226,7 +228,7 @@ def generate_multi_floor_building(tileset, num_floors, room_counts, C=4,
             max_attempts=floor_max_attempts, max_exterior_backtracks=exterior_backtrack_budget,
             forced_positions=forced, verbose=verbose,
             second_entrance_near_kitchen=(second_entrance_near_kitchen and is_ground),
-            quality_search_time_budget=floor_time_budget, preferred_positions=preferred,
+            quality_search_time_budget=floor_time_budget, preferred_positions=preferred, flip=flip,
         )
         if grid is None:
             raise RuntimeError(
