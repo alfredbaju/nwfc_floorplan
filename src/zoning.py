@@ -1871,40 +1871,20 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
     second_entrance_slot = None
     if second_entrance_near_kitchen and (room_counts.get("KIT", 0) > 0 or kitchen_reserved):
         kit_cells = {p for p, rt in assignment.items() if rt == "KIT"}
-        # Carve the entrance directly out of one of kitchen's own
-        # border-facing cells FIRST -- this guarantees cell-level
-        # adjacency by construction (the entrance cell IS one of
-        # kitchen's own former cells, directly touching the rest of
-        # kitchen's footprint), unlike reserving a separate nearby
-        # corridor cell, which only guarantees the two macro SUBGRIDS
-        # touch -- the actual WFC tile-level solve still has freedom in
-        # exactly where within that subgrid it places the entrance
-        # tile, and verified directly, it very often lands elsewhere in
-        # the subgrid, nowhere near the kitchen-facing edge (0 of 13
-        # raw entrance candidates were actually cell-adjacent to
-        # kitchen in one traced failure, despite the macro reservation
-        # having succeeded). Architecturally this also reads as a
-        # normal, real layout -- a back door built into the kitchen
-        # wall itself, arguably more realistic than a separate hallway
-        # nook.
-        kit_border_cells = [p for p in kit_cells if is_border(p)]
-        if kit_border_cells:
-            second_entrance_slot = rng.choice(kit_border_cells)
+        # The entrance goes on a border corridor cell next to the kitchen (the
+        # kitchen's corridor ring supplies them). It is NOT carved out of a
+        # kitchen cell: a kitchen is only a few cells, so that made it an
+        # L-shape (or removed it), the plan was never clean, the room count
+        # never matched and the solver spent every attempt failing. The tile
+        # solve decides where in that subgrid the entrance tile lands.
+        kit_adjacent_border_cor = [
+            p for p in all_positions
+            if assignment[p] == "CORRIDOR" and is_border(p)
+            and any((p[0] + da, p[1] + db) in kit_cells for da, db in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+        ]
+        if kit_adjacent_border_cor:
+            second_entrance_slot = rng.choice(kit_adjacent_border_cor)
             assignment[second_entrance_slot] = "CORRIDOR_ENTRANCE"
-        else:
-            # No kitchen cell is directly on the border at all -- fall
-            # back to a separate corridor cell macro-adjacent to
-            # kitchen. Cell-level adjacency isn't guaranteed here, but
-            # it's the best available option when kitchen itself never
-            # touches the border.
-            kit_adjacent_border_cor = [
-                p for p in all_positions
-                if assignment[p] == "CORRIDOR" and is_border(p)
-                and any((p[0] + da, p[1] + db) in kit_cells for da, db in ((-1, 0), (1, 0), (0, -1), (0, 1)))
-            ]
-            if kit_adjacent_border_cor:
-                second_entrance_slot = rng.choice(kit_adjacent_border_cor)
-                assignment[second_entrance_slot] = "CORRIDOR_ENTRANCE"
 
     # Fallback: if LIV was requested but no valid entrance+LIV pairing
     # was ever found in Step 1+2 (e.g. an extremely dense/oddly-shaped
@@ -3497,7 +3477,13 @@ def solve_zoned_with_exact_counts(tileset, A: int, B: int, C: int, room_counts: 
         # corridor are always required of the plan.
         quality_checks = [] if clean_plans_unreachable else [_plan_is_clean(plan, A, B)]
         if second_entrance_near_kitchen:
-            quality_checks.append(sum(1 for rt in plan.values() if rt == "CORRIDOR_ENTRANCE") >= 2)
+            # a second entrance is required only where one can be placed: a border
+            # corridor cell next to the kitchen
+            kit_cells_ = {p for p, rt in plan.items() if rt == "KIT"}
+            can_place = any(rt == "CORRIDOR" and (a in (0, A - 1) or b in (0, B - 1))
+                            and any((a + da, b + db) in kit_cells_ for da, db in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+                            for (a, b), rt in plan.items())
+            quality_checks.append(sum(1 for rt in plan.values() if rt == "CORRIDOR_ENTRANCE") >= 2 or not can_place)
         if room_counts.get("BALC", 0) > 0:
             # Each balcony must touch the building's exterior wall (it
             # may be more than one subgrid deep).
