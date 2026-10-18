@@ -49,7 +49,7 @@ class GenerationConfig:
     enforce_layout_rules: bool = True      # False: skip grid growth and acceptance checks (experiments)
     forbid_living_balcony_contact: bool = True
     per_attempt_time_cap: float = 4.0      # seconds per tile-solve attempt
-    grid_search_time_budget: float = 30.0  # seconds for the one-off grid search
+    grid_search_time_budget: float = 600.0 # safety cap (seconds) on the one-off grid search
 
     def validate(self) -> "GenerationConfig":
         if not 0.05 <= self.corridor_accept_share <= 0.6:

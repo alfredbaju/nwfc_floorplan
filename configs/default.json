@@ -7,5 +7,5 @@
   "enforce_layout_rules": true,
   "forbid_living_balcony_contact": true,
   "per_attempt_time_cap": 4.0,
-  "grid_search_time_budget": 30.0
+  "grid_search_time_budget": 600.0
 }
