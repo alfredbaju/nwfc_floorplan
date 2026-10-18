@@ -3262,12 +3262,17 @@ def plan_subgrid_assignment_best(A: int, B: int, room_counts: Dict[str, int], se
         trimmed = trimmed_version(plan)
         choices.append((not _plan_is_clean(trimmed, A, B), round(estimated_tile_corridor_share(trimmed, A, B), 3), sc, trimmed))
     choices.sort(key=lambda t: t[:3])
-    # Pick at random (by seed) among the plans that are as clean as the best
-    # and within a point of its corridor share: otherwise the same request
-    # always ends on the same layout.
+    # Pick at random (by seed) so the same request does not always end on the
+    # same layout: among every plan that is clean and under the corridor cap
+    # (the cap is the requirement, not "as little corridor as possible"), or,
+    # when none is, among those as clean as the best and within a point of its
+    # corridor share.
     best_unclean, best_share = choices[0][0], choices[0][1]
-    near_best = [c for c in choices if c[0] == best_unclean and c[1] <= best_share + 0.01]
-    return random.Random(base).choice(near_best)[3]
+    if not best_unclean and best_share <= CORRIDOR_ACCEPT_SHARE:
+        eligible = [c for c in choices if not c[0] and c[1] <= CORRIDOR_ACCEPT_SHARE]
+    else:
+        eligible = [c for c in choices if c[0] == best_unclean and c[1] <= best_share + 0.01]
+    return random.Random(base).choice(eligible)[3]
 
 
 _plan_best_unflipped = plan_subgrid_assignment_best
@@ -3549,7 +3554,7 @@ GRID_SEARCH_TIME_BUDGET = 30.0
 
 # Bump when the layout rules or planner change enough that earlier grid
 # choices may be wrong: the on-disk grid cache is keyed on it.
-GRID_CACHE_VERSION = "2026-10-18c"
+GRID_CACHE_VERSION = "2026-10-18d"
 _GRID_CACHE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "grid_cache.json")
 
 

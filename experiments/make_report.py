@@ -70,9 +70,9 @@ def section_b():
     if not rows:
         return ""
     return "### B. Full pipeline scalability\n\n" + table(
-        ["request", "floors", "success", "passes every hard rule", "time s (mean ± sd)", "p95 s", "corridor max (mean)", "quality /100", "tile grid"],
+        ["request", "floors", "success", "passes every hard rule", "time s (mean ± sd)", "p95 s", "first-request grid search s", "corridor max (mean)", "quality /100", "tile grid"],
         [[r["request"], r["floors"], ci(r), pct(r, "valid_mean"), f"{f(r, 'time_s_mean', 1)} ± {f(r, 'time_s_std', 1)}",
-          f(r, "time_s_p95", 1), pct(r, "corridor_max_mean"), f(r, "quality_mean", 0),
+          f(r, "time_s_p95", 1), f(r, "grid_search_s", 1), pct(r, "corridor_max_mean"), f(r, "quality_mean", 0),
           f"{f(r, 'grid_rows_mean', 0)}x{f(r, 'grid_cols_mean', 0)}"] for r in rows]) + "\n"
 
 

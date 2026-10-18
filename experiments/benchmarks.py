@@ -56,6 +56,25 @@ REQUESTS = {
 }
 
 
+def warm_grid(ts, floors, counts, cold=False):
+    """Do the one-off grid search for a request before fanning trials out to
+    workers (otherwise every worker starts its own search, oversubscribing the
+    machine and inflating the first trials' times). With cold=True the cached
+    choice is dropped first, so the returned seconds are the true cold-start
+    cost of a never-seen request."""
+    import zoning
+    from multi_floor import plan_shared_grid
+    if cold:
+        zoning._GRID_CHOICE_CACHE.clear()
+        try:
+            os.remove(zoning._GRID_CACHE_FILE)
+        except OSError:
+            pass
+    t0 = time.perf_counter()
+    plan_shared_grid(ts, floors, counts)
+    return time.perf_counter() - t0
+
+
 def save(name, trial_rows, summary_rows):
     bm.write_csv(os.path.join(RESULTS, f"{name}_trials.csv"), bm.strip_private(trial_rows))
     bm.write_csv(os.path.join(RESULTS, f"{name}.csv"), summary_rows)
@@ -134,11 +153,13 @@ def exp_b(args):
     trial_rows, summary = [], []
     for name in names:
         floors, counts = REQUESTS[name]
+        cold_s = warm_grid(ts, floors, counts, cold=True)
         jobs = [(ts, counts, floors, seed) for seed in range(trials_n)]
         trials = bm.run_parallel(bm.zoned_trial, jobs, workers=args.workers)
         for t in trials:
             t["request_name"] = name
-        row = {"request": name, "floors": floors, "rooms": sum(v for k, v in counts.items() if k != "LIV") + floors}
+        row = {"request": name, "floors": floors, "rooms": sum(v for k, v in counts.items() if k != "LIV") + floors,
+               "grid_search_s": cold_s}
         row.update(bm.aggregate(trials, ["time_s", "valid", "hard_violations", "quality", "corridor_max",
                                          "corridor_mean", "counts_ok", "grid_rows", "grid_cols"]))
         summary.append(row)
@@ -204,6 +225,8 @@ def exp_c(args):
         for level in levels:
             if floors > 1 and level in ("L0 tiles only", "L1 + room compatibility"):
                 continue  # tile-only levels have no notion of floors
+            if level == "L3 all layout rules":
+                warm_grid(ts, floors, counts)
             jobs = [(ts, level, counts, floors, seed) for seed in range(trials_n)]
             trials = bm.run_parallel(_level_trial, jobs, workers=1 if level.startswith(("L0", "L1")) else args.workers)
             for t in trials:
@@ -277,6 +300,7 @@ def exp_e(args):
     trial_rows, summary = [], []
     for name in requests:
         floors, counts = REQUESTS[name]
+        warm_grid(ts, floors, counts)
         first = bm.run_parallel(bm.zoned_trial, [(ts, counts, floors, s) for s in range(seeds)], workers=args.workers)
         second = bm.run_parallel(bm.zoned_trial, [(ts, counts, floors, s) for s in range(seeds)], workers=args.workers)
         same = sum(1 for a, b in zip(first, second) if a.get("_grid") == b.get("_grid") and a.get("success") and b.get("success"))
