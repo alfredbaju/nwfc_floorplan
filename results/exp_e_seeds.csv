@@ -1,0 +1,6 @@
+request,seeds,reproduced,reproducible_share,success_rate,diversity_unique_share,diversity_unique_share_up_to_mirror,diversity_mean_distance
+small 1f,20,20,1.0,1.0,0.65,0.4,0.5687977839335182
+medium 1f,20,20,1.0,1.0,0.65,0.4,0.5524863294600137
+large 1f,20,20,1.0,1.0,0.6,0.3,0.5729046941678525
+medium 2f,20,20,1.0,1.0,0.75,0.75,0.574718045112781
+raw N-WFC 25x25,20,20,1.0,1.0,1.0,1.0,0.7519663157894733
