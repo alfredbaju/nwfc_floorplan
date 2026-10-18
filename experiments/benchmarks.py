@@ -253,6 +253,13 @@ def exp_d(args):
                 trials.append(t)
             row = {"tileset": label, "tiles": trials[0]["tiles"], "generator": gen}
             row.update(bm.aggregate(trials, ["time_s", "contradictions"]))
+            if gen == "nwfc":
+                failed = [t for t in trials if not t.get("success")]
+                row["failed_trials"] = len(failed)
+                row["failed_by_preconstraint_share"] = (
+                    sum(1 for t in failed if t.get("preconstraint_failures", 0) > 0) / len(failed) if failed else float("nan"))
+                spots = {t["failed_at"] for t in failed if t.get("failed_at")}
+                row["failed_at_subgrids"] = ";".join(sorted(spots))
             summary.append(row)
             trial_rows += trials
             print(f"  D {label:<28} {gen:>4} success {row['success_rate']:.2f} (CI {row['success_ci_low']:.2f}-{row['success_ci_high']:.2f}) "

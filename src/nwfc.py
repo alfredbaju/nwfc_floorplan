@@ -21,6 +21,7 @@ M and N are *derived* from A, B, C (not chosen independently), following
 the base paper's formula: M = A*(C-1) + 1, N = B*(C-1) + 1.
 """
 
+import logging
 import sys
 import os
 import random
@@ -30,17 +31,50 @@ sys.path.insert(0, os.path.dirname(__file__))
 from wfc_core import WFCGrid, Contradiction  # noqa: E402
 
 
+class NWFCError(RuntimeError):
+    """N-WFC gave up (exterior backtrack budget or time budget exhausted).
+
+    A RuntimeError, so callers that already retry on RuntimeError are
+    unaffected. `events` lists every exterior backtrack up to the failure
+    (see NWFCResult.events); `at` is the subgrid that could not be solved."""
+
+    def __init__(self, message, events=(), at=None, exterior_backtracks=0):
+        super().__init__(message)
+        self.events = list(events)
+        self.at = at
+        self.exterior_backtracks = exterior_backtracks
+
+
 class NWFCResult:
     """Container for a finished N-WFC run: the stitched global grid, the
     individual subgrids (useful for debugging/visualizing the diagonal
     process), and bookkeeping on how much I-WFC backtracking occurred."""
 
-    def __init__(self, global_grid, subgrids, subgrid_restarts, A, B, C, exterior_backtracks=0):
+    def __init__(self, global_grid, subgrids, subgrid_restarts, A, B, C, exterior_backtracks=0, events=None):
         self.global_grid = global_grid  # 2-D list of tile ids, size M x N
         self.subgrids = subgrids  # dict (a, b) -> 2-D list of tile ids, size C x C
         self.subgrid_restarts = subgrid_restarts  # dict (a, b) -> int restarts used
         self.A, self.B, self.C = A, B, C
         self.exterior_backtracks = exterior_backtracks  # count of subgrids that had to be redone
+        # One dict per exterior backtrack: which subgrid failed ("at"), which
+        # earlier one was redone ("redo"), how many subgrids were discarded
+        # and the I-WFC error that triggered it.
+        self.events = events or []
+
+    def contradiction_report(self, top=5):
+        """Where the solver struggled: counts, the subgrids that failed most
+        often, and whether it recovered (it did: this result exists)."""
+        failures = {}
+        for ev in self.events:
+            failures[ev["at"]] = failures.get(ev["at"], 0) + 1
+        hotspots = sorted(failures.items(), key=lambda kv: -kv[1])[:top]
+        return {
+            "exterior_backtracks": self.exterior_backtracks,
+            "subgrid_restarts": self.total_restarts,
+            "discarded_subgrids": sum(ev["discarded"] for ev in self.events),
+            "hotspots": [{"subgrid": at, "failures": n} for at, n in hotspots],
+            "recovered": True,
+        }
 
     @property
     def total_restarts(self):
@@ -240,6 +274,8 @@ def _candidate_ids_for_subgrid(tileset, assigned_room_type):
     return {tid for tid, t in tileset.tiles.items() if t.room_type in allowed_types}
 
 
+logger = logging.getLogger(__name__)
+
 _CORRIDOR_ASSIGNMENTS = ("CORRIDOR", "CORRIDOR_ENTRANCE")
 
 # Who keeps a shared boundary line (and the corner where lines cross)
@@ -344,6 +380,7 @@ def solve_nwfc(tileset, A, B, C, backtrack_budget_per_subgrid=20000, max_exterio
     """
     import time as _nwfc_time
     _start_time = _nwfc_time.time()
+    events = []
 
     order = list(_diagonal_order(A, B))
     position = {ab: i for i, ab in enumerate(order)}
@@ -355,9 +392,10 @@ def solve_nwfc(tileset, A, B, C, backtrack_budget_per_subgrid=20000, max_exterio
     i = 0
     while i < len(order):
         if max_time_seconds is not None and _nwfc_time.time() - _start_time > max_time_seconds:
-            raise RuntimeError(
+            raise NWFCError(
                 f"N-WFC exceeded its {max_time_seconds}s time budget "
-                f"(after {exterior_backtracks} exterior backtracks)"
+                f"(after {exterior_backtracks} exterior backtracks)",
+                events, order[i], exterior_backtracks,
             )
         a, b = order[i]
         top_row_tiles = None
@@ -417,7 +455,7 @@ def solve_nwfc(tileset, A, B, C, backtrack_budget_per_subgrid=20000, max_exterio
             subgrids[(a, b)] = tile_grid
             restarts[(a, b)] = used_restarts
             i += 1
-        except RuntimeError:
+        except RuntimeError as exc:
             # Exterior backtracking: the immediate cause is whichever
             # already-solved neighbor produced this subgrid's bad
             # preconstraint. Redo the most recently solved of (a-1,b) and
@@ -425,15 +463,20 @@ def solve_nwfc(tileset, A, B, C, backtrack_budget_per_subgrid=20000, max_exterio
             # order -- by discarding it and everything after it, so the
             # next attempt explores a different solution for it.
             if exterior_backtracks >= max_exterior_backtracks:
-                raise RuntimeError(
+                raise NWFCError(
                     f"N-WFC exceeded {max_exterior_backtracks} exterior backtracks "
-                    f"attempting to resolve a conflict at subgrid ({a},{b})"
+                    f"attempting to resolve a conflict at subgrid ({a},{b})",
+                    events, (a, b), exterior_backtracks,
                 )
             exterior_backtracks += 1
 
             candidates = [ab for ab in ((a - 1, b), (a, b - 1)) if ab in subgrids]
             redo_target = max(candidates, key=lambda ab: position[ab])
             redo_index = position[redo_target]
+            events.append({"kind": "exterior_backtrack", "at": (a, b), "redo": redo_target,
+                           "discarded": i + 1 - redo_index, "error": str(exc)[:120]})
+            logger.debug("exterior backtrack #%d at subgrid %s: redo %s (%d subgrids discarded)",
+                         exterior_backtracks, (a, b), redo_target, i + 1 - redo_index)
 
             for ab in order[redo_index:i + 1]:
                 subgrids.pop(ab, None)
@@ -450,7 +493,7 @@ def solve_nwfc(tileset, A, B, C, backtrack_budget_per_subgrid=20000, max_exterio
             for c in range(C):
                 global_grid[row_off + r][col_off + c] = tile_grid[r][c]
 
-    return NWFCResult(global_grid, subgrids, restarts, A, B, C, exterior_backtracks)
+    return NWFCResult(global_grid, subgrids, restarts, A, B, C, exterior_backtracks, events)
 
 
 def validate_global_edge_consistency(tileset, result: NWFCResult) -> bool:

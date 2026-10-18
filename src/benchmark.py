@@ -176,7 +176,7 @@ def nwfc_trial(tileset, A: int, B: int, C: int, seed: int, enforce_layer2: bool 
                max_exterior_backtracks: int = 200, max_time_seconds: Optional[float] = 60.0,
                measure_memory: bool = False) -> Dict[str, object]:
     """N-WFC on an A x B arrangement of C x C subgrids (no macro plan)."""
-    from nwfc import solve_nwfc
+    from nwfc import NWFCError, solve_nwfc
 
     random.seed(seed)
     rows, cols = A * (C - 1) + 1, B * (C - 1) + 1
@@ -189,10 +189,17 @@ def nwfc_trial(tileset, A: int, B: int, C: int, seed: int, enforce_layer2: bool 
         result = solve_nwfc(tileset, A=A, B=B, C=C, enforce_layer2=enforce_layer2,
                             max_exterior_backtracks=max_exterior_backtracks, max_time_seconds=max_time_seconds)
         out.update(success=1, contradictions=result.total_restarts + result.exterior_backtracks,
-                   subgrid_restarts=result.total_restarts, exterior_backtracks=result.exterior_backtracks)
+                   subgrid_restarts=result.total_restarts, exterior_backtracks=result.exterior_backtracks,
+                   preconstraint_failures=_preconstraint_failures(result.events))
         out.update(_validity_fields(result.global_grid, tileset))
         out["_grid"] = room_type_grid(result.global_grid, tileset)
         out["_tiles"] = result.global_grid
+    except NWFCError as exc:
+        # where and why it gave up, from the recorded contradiction history
+        out.update(success=0, contradictions=float("nan"), exterior_backtracks=exc.exterior_backtracks,
+                   failed_at=f"{exc.at[0]},{exc.at[1]}" if exc.at else "",
+                   failure_kind="time" if "time budget" in str(exc) else "backtrack_budget",
+                   preconstraint_failures=_preconstraint_failures(exc.events))
     except RuntimeError:
         out.update(success=0, contradictions=float("nan"))
     out["time_s"] = time.perf_counter() - t0
@@ -200,6 +207,13 @@ def nwfc_trial(tileset, A: int, B: int, C: int, seed: int, enforce_layer2: bool 
         out["peak_kb"] = tracemalloc.get_traced_memory()[1] / 1024.0
         tracemalloc.stop()
     return out
+
+
+def _preconstraint_failures(events) -> int:
+    """How many backtracks were because a subgrid's inherited edges were
+    already contradictory before it made any choice (the symptom of a tileset
+    that is not subcomplete)."""
+    return sum("before any collapse" in ev.get("error", "") for ev in events)
 
 
 def zoned_trial(tileset, room_counts: Dict[str, int], num_floors: int, seed: int) -> Dict[str, object]:

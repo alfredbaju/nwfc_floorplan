@@ -40,7 +40,16 @@ DEFAULT_BOUNDARY_EDGES = frozenset({"W", "W_EXT"})
 
 class Contradiction(Exception):
     """Raised when a cell's candidate set is reduced to empty during
-    propagation — i.e. no tile can satisfy the accumulated constraints."""
+    propagation — i.e. no tile can satisfy the accumulated constraints.
+
+    `cell` is the (row, col) that ran out of candidates and `cause` is
+    "propagation" (a neighbour's choice removed its last candidate) or
+    "no_candidates" (it was already empty when asked to collapse)."""
+
+    def __init__(self, message="", cell=None, cause=None):
+        super().__init__(message)
+        self.cell = cell
+        self.cause = cause
 
 
 class WFCGrid:
@@ -287,7 +296,8 @@ class WFCGrid:
         output regardless of how semantically rare they should be."""
         candidates = sorted(self.cells[r][c])
         if not candidates:
-            raise Contradiction(f"Cell ({r},{c}) has no candidates left to collapse")
+            raise Contradiction(f"Cell ({r},{c}) has no candidates left to collapse",
+                                cell=(r, c), cause="no_candidates")
         weights = [self.effective_weight(r, c, tid) for tid in candidates]
         chosen = random.choices(candidates, weights=weights, k=1)[0]
         self.cells[r][c] = {chosen}
@@ -357,7 +367,8 @@ class WFCGrid:
                     neighbor_candidates -= to_remove
                     if not neighbor_candidates:
                         raise Contradiction(
-                            f"Cell ({nr},{nc}) reduced to empty during propagation"
+                            f"Cell ({nr},{nc}) reduced to empty during propagation",
+                            cell=(nr, nc), cause="propagation",
                         )
                     queue.append((nr, nc))
 
@@ -376,11 +387,15 @@ class WFCGrid:
         return out
 
 
-def solve(grid: WFCGrid, max_restarts: int = 50):
+def solve(grid: WFCGrid, max_restarts: int = 50, events=None):
     """Run the WFC loop to an accepted result. On contradiction, the whole
     grid resets and tries again from scratch — standard baseline-WFC
     backtracking (Section III-B5 of the base paper). Returns
     (tile_id_grid, number_of_restarts_used).
+
+    events: optional list; every contradiction appends
+    {"kind": "restart", "attempt": n, "cell": (r, c), "cause": ...} so a
+    caller can see where and why the grid kept failing.
     """
     for attempt in range(max_restarts):
         try:
@@ -392,7 +407,9 @@ def solve(grid: WFCGrid, max_restarts: int = 50):
                 grid.collapse(r, c)
                 grid.propagate(r, c)
             return grid.as_tile_ids(), attempt
-        except Contradiction:
+        except Contradiction as exc:
+            if events is not None:
+                events.append({"kind": "restart", "attempt": attempt, "cell": exc.cell, "cause": exc.cause})
             grid.reset()
     raise RuntimeError(f"Failed to find an accepted solution after {max_restarts} restarts")
 
