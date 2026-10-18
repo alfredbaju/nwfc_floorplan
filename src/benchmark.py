@@ -33,7 +33,7 @@ import statistics
 import subprocess
 import time
 import tracemalloc
-from typing import Callable, Dict, Iterable, List, Optional, Sequence
+from typing import Dict, Iterable, List, Optional, Sequence
 
 from parallel import run_parallel  # noqa: F401  (re-exported: experiments import it from here)
 
@@ -79,16 +79,6 @@ def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple:
     centre = (p + z * z / (2 * n)) / denom
     half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
     return (max(0.0, centre - half), min(1.0, centre + half))
-
-
-def peak_memory_kb(fn: Callable[[], object]) -> float:
-    """Peak Python-allocated memory (KiB) while running `fn` (tracemalloc)."""
-    tracemalloc.start()
-    try:
-        fn()
-        return tracemalloc.get_traced_memory()[1] / 1024.0
-    finally:
-        tracemalloc.stop()
 
 
 def diversity(grids: Sequence[Sequence[Sequence[str]]]) -> Dict[str, float]:

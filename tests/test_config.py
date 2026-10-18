@@ -57,6 +57,7 @@ def test_grid_cache_key_depends_on_the_settings():
 
 def test_logging_reports_the_grid_choice(tmp_path, monkeypatch):
     monkeypatch.setattr(zoning, "_GRID_CACHE_FILE", str(tmp_path / "cache.json"))
+    monkeypatch.setenv("NWFC_NO_PREBUILT", "1")   # the log line comes from a real search
     zoning._GRID_CHOICE_CACHE.clear()
     stream = io.StringIO()
     setup_logging("INFO", stream)

@@ -12,7 +12,7 @@ COPY requirements.txt requirements-api.txt ./
 RUN pip install --no-cache-dir numpy matplotlib fastapi uvicorn
 
 COPY src ./src
-COPY data/tileset_core.json ./data/tileset_core.json
+COPY data/tileset_core.json data/grid_cache_prebuilt.json ./data/
 
 # data/ must be writable: the grid cache (data/grid_cache.json) is created on first use
 RUN useradd --create-home app && chown -R app /app

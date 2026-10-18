@@ -21,7 +21,7 @@ What is in the box:
 python -m venv venv && . venv/bin/activate
 pip install -r requirements-dev.txt -r requirements-api.txt
 
-streamlit run app.py                         # interactive UI (tick "Control exact room counts")
+streamlit run app.py                         # interactive UI (tick "Control exact room counts"); restart it after code changes
 uvicorn api:app --app-dir src --port 8000    # REST API
 python -m pytest -m "not slow" -q            # fast tests (~40 s)
 python -m pytest -q                          # everything (~3 min more)
@@ -66,8 +66,10 @@ asked.
 
 **Container.** `docker build -t nwfc-floorplan . && docker run --rm -p 8000:8000 nwfc-floorplan`
 (309 MB, non-root). Built and run with Podman here; deployment to a cloud service is not covered
-and not tested. The first request for a request the generator has not seen does a one-off grid
-search (1 to 25 s) and caches it in `data/grid_cache.json`; mount `data/` as a volume to keep it.
+and not tested. Grid choices for the common requests (1-3 floors, 1-6 bedrooms, up to 7 bathrooms,
+0-2 balconies) ship in `data/grid_cache_prebuilt.json`, so their first request needs no search; any other
+request does a one-off search (about 10 s with 8 cores in the cases timed) and caches it in
+`data/grid_cache.json`; mount `data/` as a volume to keep it.
 
 The same seed always gives the same layout (`tests/test_reproducibility.py`), with one caveat: the
 tile solver has a wall-clock cap per attempt, so a heavily loaded machine can cut an attempt short.
@@ -119,8 +121,9 @@ it could not show, is in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). The headline 
 - Layout diversity is limited by the rules. The suite block (bedrooms with their flush bathrooms) is packed in
   varied ways (shelf width, corner, 90-degree rotation) without touching any rule; in a 20-seed check the share of
   layout pairs closer than 10% of the plan (up to mirroring) was 26% (2 bed), 32% (3 bed), 37% (4 bed) for
-  single-floor requests and 52% for a two-floor one (before: 24, 64, 66, 48%). The distinctness filter above
-  removes the rest. Requests with more bathrooms than bedrooms keep the plain packing.
+  single-floor requests and 52% for a two-floor one (before: 24, 64, 66, 48%); a second mode scatters the suites in
+  two groups in different corners (a later 16-seed check: 15, 29, 8, 48%). The distinctness filter above removes
+  the rest. Requests with more bathrooms than bedrooms keep the plain packing.
 
 ## Configuration, logging, traces
 
@@ -136,7 +139,8 @@ contradictions and recovery into `docs/media/`; `generation_trace.py` produces t
 ## Known limitations
 
 - Very dense requests (for example 6 bedrooms and 7 bathrooms) can end over the corridor cap.
-- The first request for a new multi-floor request takes up to about 25 s (one-off, cached).
+- A request outside the prebuilt grid choices pays a one-off grid search (about 10 s on 8 cores, cached
+  afterwards); with fewer cores it takes proportionally longer.
 - Windows, furniture and building-code rules are out of scope (no window tiles exist).
 - `tests/test_new_features.py` has two stale tests (kitchen share, balcony area ratio) that fail on the
   shipped code too; the rules they encode were replaced and they await a decision.

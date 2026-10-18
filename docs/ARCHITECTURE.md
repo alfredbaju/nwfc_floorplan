@@ -79,11 +79,25 @@ within 35% of the most compact, may move the block to another corner of the spar
 same size; the corridor cap and every other rule are checked on the result exactly as before. The macro
 search interleaves varied and plain-packed candidates and shortlists the best of each kind, so a tight grid
 always has proven candidates; grid choice and size adaptation use plain packing only (`plain_only`).
-Requests with more bathrooms than bedrooms (double suites) use plain packing throughout.
+Requests with more bathrooms than bedrooms (double suites) use plain packing throughout. A scatter mode
+(`_scatter_suites`) packs the suites as two groups in different corners, each group flush and uniform as
+before, with a corridor gap between the groups.
 
 `diversity.py` defines the distance between two buildings (share of differing cells, best of the four mirror
 images) and `LayoutHistory`. `service.generate_candidates(min_distance=..., known=...)` drops candidates too
 close to a better-ranked one or to a known layout and generates further batches until enough remain.
+
+## Grid search cost
+
+The grid search is the slow part of a first request. It evaluates candidate grids in forked worker
+processes, and forking is only safe from a single-threaded process. In a threaded host (Streamlit, an API
+server) `choose_shared_grid` therefore runs `grid_search_cli.py` as a child process instead of searching
+sequentially on one core. Results are cached in `data/grid_cache.json`; `data/grid_cache_prebuilt.json`
+(built by `experiments/prebuild_grids.py`) covers the common requests so most never search at all.
+Rebuild it whenever `zoning.GRID_CACHE_VERSION` changes.
+
+The second entrance near the kitchen goes on a border corridor cell beside the kitchen. Carving it out of a
+kitchen cell (the first implementation) left an L-shaped or missing kitchen and made every attempt fail.
 
 ## Determinism
 

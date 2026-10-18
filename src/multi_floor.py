@@ -27,8 +27,6 @@ from zoning import (  # noqa: E402
     solve_zoned_with_exact_counts,
     count_actual_room_instances,
     ensure_entrance_on_border,
-    compute_grid_size_for_rooms,
-    compute_room_sizes_and_grid,
     choose_shared_grid,
 )
 from wall_cleanup import cleanup_cross_room_edges  # noqa: E402

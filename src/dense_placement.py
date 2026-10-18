@@ -335,19 +335,6 @@ def reserve_bed_bath_layout_packed(bed_count, bath_count, bed_size, bath_size,
     return bed_footprints, bath_footprints, total_height, total_width
 
 
-def verify_separation(footprints, min_buffer=1):
-    """Check that no two footprints in the list are within min_buffer
-    cells (Manhattan distance) of each other."""
-    for i, fp_a in enumerate(footprints):
-        for j, fp_b in enumerate(footprints):
-            if i >= j:
-                continue
-            for (r1, c1) in fp_a:
-                for (r2, c2) in fp_b:
-                    if abs(r1 - r2) + abs(c1 - c2) <= min_buffer:
-                        return False
-    return True
-
 def suite_bath_dims(bed_size, bath_size, min_aspect_ratio=0.30):
     """(width, height) of every bathroom in a suite layout: exactly as
     tall as the bedroom it sits against, so the bathroom's full length
@@ -488,28 +475,69 @@ def _shift_block(packed, rng, avoid, ox, oy, max_width, max_height):
     return (packed[0], move(beds), move(baths), th + dy, tw + dx)
 
 
+def _scatter_suites(bed_count, bath_count, bed_size, bath_size, min_buffer, min_aspect_ratio,
+                    top_left, avoid, max_width, max_height, rng):
+    """Two groups of suites in different corners of the grid, or None.
+
+    Each group is packed by _reserve_suites_upright (so every bathroom is
+    flush against its bedroom and the bathrooms are all the same size); the
+    second group is packed in a mirrored frame so it lands in another corner.
+    The groups must not touch, leaving room for corridor between them."""
+    avoid = set(avoid or ())
+    n1 = (bed_count + 1) // 2
+    n2 = bed_count - n1
+    m1 = min(n1, bath_count)
+    m2 = bath_count - m1
+    if n2 < 1 or m2 > n2:
+        return None
+    fr, fc = rng.choice(((1, 0), (0, 1), (1, 1)))
+    flip = lambda cells: {(max_height - 1 - r if fr else r, max_width - 1 - c if fc else c) for r, c in cells}
+    in_grid = lambda cells: all(0 <= r < max_height and 0 <= c < max_width for r, c in cells)
+    beds1, baths1, _, _ = _reserve_suites_upright(n1, m1, bed_size, bath_size, min_buffer, min_aspect_ratio,
+                                                  top_left, avoid, max_width, max_height, rng)
+    cells1 = {c for fp in beds1 + baths1 for c in fp}
+    if not in_grid(cells1) or cells1 & avoid:
+        return None
+    beds2, baths2, _, _ = _reserve_suites_upright(n2, m2, bed_size, bath_size, min_buffer, min_aspect_ratio,
+                                                  (0, 0), flip(avoid | cells1), max_width, max_height, rng)
+    unflip = lambda fps: [sorted(flip(fp)) for fp in fps]
+    beds2, baths2 = unflip(beds2), unflip(baths2)
+    cells2 = {c for fp in beds2 + baths2 for c in fp}
+    near = {(r + dr, c + dc) for r, c in cells1 for dr in (-1, 0, 1) for dc in (-1, 0, 1)}
+    if not in_grid(cells2) or cells2 & (avoid | near):
+        return None
+    return beds1 + beds2, baths1 + baths2, max_height, max_width
+
+
 def reserve_suites(bed_count, bath_count, bed_size, bath_size,
                    min_buffer=1, min_aspect_ratio=0.30, top_left=(0, 0), avoid=None,
                    max_width=None, max_height=None, rng=None, vary=True):
-    """reserve_suites with an optional random 90-degree rotation.
+    """reserve_suites with optional random variety (rng given and vary true).
 
-    With an rng, half the time the whole packing is done in a transposed
-    frame (rows and columns swapped) and mapped back: suites then stack
-    vertically, bathroom below or above its bedroom rather than beside it.
-    Flushness and the uniform bathroom size are preserved by the rotation.
-    If the rotated packing does not fit, the upright one is used."""
-    upright = lambda: _reserve_suites_upright(
-        bed_count, bath_count, bed_size, bath_size, min_buffer, min_aspect_ratio,
-        top_left, avoid, max_width, max_height, rng, vary)
-    if rng is None or not vary or max_width is None or max_height is None or rng.random() < 0.5:
-        return upright()
+    Varied layouts: half the time (when there is no bathroom surplus) the
+    suites are scattered in two groups in different corners; otherwise the
+    whole packing is done in a transposed frame (rows and columns swapped)
+    and mapped back, so suites stack vertically instead of side by side.
+    Flushness and the uniform bathroom size survive both. When the varied
+    packing does not fit, the upright one is used."""
+    args = (bed_count, bath_count, bed_size, bath_size, min_buffer, min_aspect_ratio, top_left, avoid,
+            max_width, max_height)
+    if rng is None or not vary or max_width is None or max_height is None:
+        return _reserve_suites_upright(*args, rng, vary)
+    avoid = set(avoid or ())
+    if bed_count >= 2 and bath_count <= bed_count and rng.random() < 0.5:
+        scattered = _scatter_suites(*args, rng)
+        if scattered is not None:
+            return scattered
+    if rng.random() < 0.5:
+        return _reserve_suites_upright(*args, rng, vary)
     flip = lambda cells: {(c, r) for r, c in cells}
     beds, baths, th, tw = _reserve_suites_upright(
         bed_count, bath_count, bed_size, bath_size, min_buffer, min_aspect_ratio,
-        (top_left[1], top_left[0]), flip(avoid or set()), max_height, max_width, rng, vary)
+        (top_left[1], top_left[0]), flip(avoid), max_height, max_width, rng, vary)
     back = lambda fps: [[(c, r) for r, c in fp] for fp in fps]
     beds, baths = back(beds), back(baths)
     cells = [c for fp in beds + baths for c in fp]
-    if any(not (0 <= r < max_height and 0 <= c < max_width) or (r, c) in (avoid or set()) for r, c in cells):
-        return upright()
+    if any(not (0 <= r < max_height and 0 <= c < max_width) or (r, c) in avoid for r, c in cells):
+        return _reserve_suites_upright(*args, rng, vary)
     return beds, baths, tw, th

@@ -66,58 +66,6 @@ def _connected_components(tile_id_grid, tileset, exterior_room_type="EXT"):
     return components
 
 
-def enforce_corridor_only_doors(tile_id_grid, tileset, verbose=False):
-    """Convert any direct room-to-room door (a D edge where NEITHER side
-    is COR) into a wall. Every room's access must be mediated by a
-    corridor -- no direct bedroom-to-bathroom doors, no direct
-    entrance-to-living-room doors, etc. Uses the same edge-preserving
-    substitution technique as repair.py. Never mutates the input grid.
-
-    This intentionally runs BEFORE repair_connectivity in the pipeline:
-    removing direct doors can disconnect rooms that were only reachable
-    through them, and repair_connectivity (called with
-    prefer_corridor=True) is what re-establishes reachability the
-    correct way, via a corridor-mediated door instead of undoing this
-    rule.
-    """
-    grid = [row[:] for row in tile_id_grid]
-    rows, cols = len(grid), len(grid[0])
-    fixes = 0
-
-    for r in range(rows):
-        for c in range(cols):
-            tile = tileset.tiles[grid[r][c]]
-            for direction, (dr, dc) in DIRS.items():
-                nr, nc = r + dr, c + dc
-                if not (0 <= nr < rows and 0 <= nc < cols):
-                    continue
-                neighbor = tileset.tiles[grid[nr][nc]]
-                if tile.room_type == neighbor.room_type:
-                    continue
-                if tile.edge(direction) != "D":
-                    continue
-                if "COR" in (tile.room_type, neighbor.room_type):
-                    continue  # fine -- one side is a corridor
-                if (nr, nc) < (r, c):
-                    continue  # process each boundary once
-
-                opp = OPPOSITE[direction]
-                new_self = _find_edge_substitute(tileset, grid[r][c], direction, "W")
-                new_neighbor = _find_edge_substitute(tileset, grid[nr][nc], opp, "W")
-                if new_self is not None and new_neighbor is not None:
-                    grid[r][c] = new_self
-                    grid[nr][nc] = new_neighbor
-                    fixes += 1
-                    if verbose:
-                        print(f"  Closed direct {tile.room_type}-{neighbor.room_type} door "
-                              f"at ({r},{c})-{direction}->({nr},{nc}).")
-                elif verbose:
-                    print(f"  Could not close direct {tile.room_type}-{neighbor.room_type} "
-                          f"door at ({r},{c}); no wall substitute found.")
-
-    return grid, fixes
-
-
 def _find_wall_pairs_between(tile_id_grid, tileset, comp_a, comp_b):
     """All (r1, c1, direction, r2, c2) where (r1,c1) in comp_a and
     (r2,c2) in comp_b are orthogonally adjacent with a wall between them."""
@@ -302,7 +250,6 @@ def enforce_internal_room_connectivity(tile_id_grid, tileset, verbose=False):
     Returns (grid, fixes_made).
     """
     grid = [row[:] for row in tile_id_grid]
-    rows, cols = len(grid), len(grid[0])
     traversable = {"D", "O", "C"}
     fixes_made = 0
 

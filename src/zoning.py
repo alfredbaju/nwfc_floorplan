@@ -486,42 +486,6 @@ def _grow_connected_region(A, B, size, seed_pos, rng, forbidden=frozenset()):
     return region
 
 
-def _nearest_good_size(target, max_size, min_size=1):
-    """Find the size closest to `target` (within [min_size, max_size])
-    that has a genuine near-square factor pair (both factors >= 2) --
-    avoiding sizes like 5 or 7 (prime, or otherwise only factorable as
-    1xN) that force EVERY room of that size into a long, thin strip
-    with no alternative shape at all. Searches outward from target,
-    preferring the larger neighbor first when tied, and falls back to
-    target itself if nothing in range qualifies (some very small sizes
-    genuinely have no alternative).
-
-    This is the actual fix for a whole floor plan looking like uniform,
-    repetitive vertical/horizontal strips: shuffling among a room's
-    shape OPTIONS (see _rectangle_factor_pairs) only helps when
-    genuinely different options exist -- for a prime size, every
-    "option" is the same degenerate strip just transposed, so no amount
-    of shuffling introduces real variety. Landing on a good size in the
-    first place is what actually gives rooms a chance at varied,
-    natural proportions.
-    """
-    def has_good_pair(n):
-        for w in range(2, int(math.isqrt(n)) + 1):
-            if n % w == 0 and n // w >= 2:
-                return True
-        return False
-
-    if has_good_pair(target):
-        return target
-    for offset in range(1, max_size):
-        up, down = target + offset, target - offset
-        if up <= max_size and has_good_pair(up):
-            return up
-        if down >= min_size and has_good_pair(down):
-            return down
-    return target
-
-
 def _rectangle_factor_pairs(size, rng=None):
     """All (width, height) integer factor pairs of size, width*height ==
     size, ordered by how close to square they are (most square first) --
@@ -1176,7 +1140,6 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
 
     placed_by_type = {}
     used_bedrooms_for_bath = set()
-    used_preferred_bath = set()
     reserved_entrance_slot = None
 
     # --- Step 0.5: reserve the kitchen as a clean rectangle in a corner
@@ -1231,7 +1194,6 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
             seeds = [p for p in free_now if any(nb in bed_cells_now for nb in _n4(p))]
             rng.shuffle(seeds)
             placed_fp = None
-            import dense_placement
             sb_w, sb_h = dense_placement.suite_bath_dims(sizes.get("BED", 2), bath_sz)
             for seed_cell in seeds[:40]:
                 fp = (_try_claim_rectangle(seed_cell, sb_w, sb_h, free_set)
@@ -1961,7 +1923,6 @@ def ensure_entrance_on_border(tile_id_grid, tileset, verbose=False):
     import os
     sys.path.insert(0, os.path.dirname(__file__))
     from validity import find_entrance_cells
-    from wall_cleanup import _find_edge_substitute
 
     grid = [row[:] for row in tile_id_grid]
     rows, cols = len(grid), len(grid[0])
@@ -2672,9 +2633,10 @@ def _regularize_living_room(plan, A, B, sizes, compat=None):
         target = min(sizes.get("LIV", len(comp)), max(4, int(0.30 * A * B)))
         lo, hi = max(2, (target * 2) // 5), target + 3
         best, best_cost = None, None
+        ctx = _living_context(plan)
         if _bbox_is_full(comp) and len(comp) <= hi:
             best = set(comp)
-            best_cost = _living_candidate_cost(plan, A, B, comp, best, target, short, nb4, compat)
+            best_cost = _living_candidate_cost(plan, A, B, comp, best, target, short, nb4, compat, ctx)
         for min_aspect in (0.3, 0.2, 0.1):
             for r0 in range(A):
                 for c0 in range(B):
@@ -2694,7 +2656,7 @@ def _regularize_living_room(plan, A, B, sizes, compat=None):
                             rect = {(r0 + i, c0 + j) for i in range(h) for j in range(w)}
                             if not (rect & comp):
                                 continue
-                            cost = _living_candidate_cost(plan, A, B, comp, rect, target, short, nb4, compat)
+                            cost = _living_candidate_cost(plan, A, B, comp, rect, target, short, nb4, compat, ctx, best_cost)
                             if best_cost is None or cost < best_cost:
                                 best, best_cost = rect, cost
             if best is not None:
@@ -2741,7 +2703,6 @@ def _rooms_have_access(plan):
     every staircase touches the corridor or living room."""
     nb4 = lambda p: ((p[0] - 1, p[1]), (p[0] + 1, p[1]), (p[0], p[1] - 1), (p[0], p[1] + 1))
     cor = {p for p, t in plan.items() if t in ("CORRIDOR", "CORRIDOR_ENTRANCE")}
-    liv = {p for p, t in plan.items() if t == "LIV"}
     for rt in ("BED", "KIT"):
         for comp in _macro_components({p for p, t in plan.items() if t == rt}):
             if not any(n in cor for p in comp for n in nb4(p)):
@@ -2870,45 +2831,54 @@ def _absorb_corridor_pockets(plan, A, B):
     return plan
 
 
-def _living_candidate_cost(plan, A, B, old_comp, rect, target, short, nb4, compat):
+def _living_context(plan):
+    """Parts of `plan` that do not change between living-room candidates."""
+    cells = lambda *ts: {p for p, t in plan.items() if t in ts}
+    return {
+        "cor": cells("CORRIDOR", "CORRIDOR_ENTRANCE"), "liv": cells("LIV"),
+        "ent": [p for p, t in plan.items() if t == "CORRIDOR_ENTRANCE"][:1],
+        "groups": [(rt, _macro_components(cells(rt))) for rt in ("BED", "KIT", "STAIR")],
+        "stairs": cells("STAIR"),
+    }
+
+
+def _living_candidate_cost(plan, A, B, old_comp, rect, target, short, nb4, compat, ctx=None, bound=None):
     """Cost (lower is better) of replacing living footprint `old_comp`
-    with the solid rectangle `rect`; see _regularize_living_room."""
-    new = dict(plan)
-    for p in old_comp:
-        new[p] = "CORRIDOR"
-    for p in rect:
-        new[p] = "LIV"
-    cor = {p for p, t in new.items() if t in ("CORRIDOR", "CORRIDOR_ENTRANCE")}
-    liv = {p for p, t in new.items() if t == "LIV"}
+    with the solid rectangle `rect`; see _regularize_living_room.
+
+    `ctx` is _living_context(plan). With `bound`, returns early (some value
+    >= bound) once the cost cannot beat it."""
+    ctx = ctx or _living_context(plan)
     cost = 3.0 * abs(len(rect) - target)
+    if bound is not None and cost >= bound:
+        return cost
+    # the plan with old_comp turned to corridor and rect to living, without copying it
+    kind = lambda p: "LIV" if p in rect else ("CORRIDOR" if p in old_comp else plan.get(p))
+    cor = (ctx["cor"] | old_comp) - rect
+    liv = (ctx["liv"] - old_comp) | rect
     cost += 40.0 * max(0, len(_macro_components(cor)) - 1)
-    ents = [p for p, t in new.items() if t == "CORRIDOR_ENTRANCE"]
     # The living room belongs on the building edge. If the entrance does
     # not touch it, the corridor (kept in one piece above) links them.
     if not any(p[0] in (0, A - 1) or p[1] in (0, B - 1) for p in rect):
         cost += 25.0
-    for e in ents[:1]:
+    for e in ctx["ent"]:
         if not any(n in liv for n in nb4(e)):
             cost += 2.0
     if not any(n in cor for p in rect for n in nb4(p)):
         cost += 20.0
-    for rt in ("BED", "KIT"):
-        for comp in _macro_components({p for p, t in new.items() if t == rt}):
+    for rt, comps in ctx["groups"]:
+        for comp in comps:
             if not any(n in cor for p in comp for n in nb4(p)):
                 cost += 6.0
-    for comp in _macro_components({p for p, t in new.items() if t == "STAIR"}):
-        if not any(n in cor for p in comp for n in nb4(p)):
-            cost += 6.0
-    if not _stairs_touch_only_corridor(new):
+    if any(kind(n) not in ("STAIR", "CORRIDOR", "CORRIDOR_ENTRANCE")
+           for p in ctx["stairs"] for n in nb4(p) if n in plan):
         cost += 80.0
     for p in rect:
         for n in nb4(p):
-            t = new.get(n)
+            t = kind(n)
             if t is None or t == "LIV":
                 continue
-            if t == "KIT":
-                cost += 40.0
-            elif t in ("BATH", "BED"):
+            if t in ("KIT", "BATH", "BED"):
                 cost += 40.0
             elif compat is not None:
                 a, b = short.get(t, t), "LIV"
@@ -2947,20 +2917,28 @@ def estimated_tile_corridor_share(plan: Dict[Tuple[int, int], str], A: int, B: i
     from nwfc import _owner_assignment
 
     step = C - 1
+    w = step - 1                       # tiles along a subgrid's side that are not on a shared line
     n_rows, n_cols = A * step + 1, B * step + 1
     memo = {}
-    corridor = 0
-    for r in range(n_rows):
-        a_lo, a_hi = (r // step, r // step) if r % step else (max(0, r // step - 1), min(A - 1, r // step))
-        for c in range(n_cols):
-            b_lo, b_hi = (c // step, c // step) if c % step else (max(0, c // step - 1), min(B - 1, c // step))
-            covering = [plan.get((a, b)) for a in range(a_lo, a_hi + 1) for b in range(b_lo, b_hi + 1)]
-            key = tuple(covering)
-            owner = memo.get(key)
-            if owner is None:
-                owner = memo[key] = _owner_assignment(covering[0], covering[1:])
-            if owner in ("CORRIDOR", "CORRIDOR_ENTRANCE"):
-                corridor += 1
+
+    def owns_corridor(covering):
+        owner = memo.get(covering)
+        if owner is None:
+            owner = memo[covering] = _owner_assignment(covering[0], covering[1:])
+        return owner in ("CORRIDOR", "CORRIDOR_ENTRANCE")
+
+    span = lambda i, n: range(max(0, i - 1), min(n - 1, i) + 1)   # subgrids meeting at line i
+    # interiors belong to their own subgrid
+    corridor = w * w * sum(1 for t in plan.values() if t in ("CORRIDOR", "CORRIDOR_ENTRANCE"))
+    for i in range(A + 1):             # horizontal lines
+        for b in range(B):
+            corridor += w * owns_corridor(tuple(plan.get((a, b)) for a in span(i, A)))
+    for j in range(B + 1):             # vertical lines
+        for a in range(A):
+            corridor += w * owns_corridor(tuple(plan.get((a, b)) for b in span(j, B)))
+    for i in range(A + 1):             # corners
+        for j in range(B + 1):
+            corridor += owns_corridor(tuple(plan.get((a, b)) for a in span(i, A) for b in span(j, B)))
     return corridor / float(n_rows * n_cols)
 
 
@@ -3574,46 +3552,47 @@ GRID_CACHE_VERSION = "2026-10-18k"
 _GRID_CACHE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "grid_cache.json")
 
 
-def _grid_quality_floors(A, B, floor_counts, compat, tries=4):
+def _grid_quality_floors(A, B, floor_counts, compat, tries=4, memo=None):
     """Per floor: (clean plans out of `tries`, typical (median) and best
     estimated tile-corridor share among them) on an A x B grid. Mirrors a
     real build: the ground floor is planned first and its staircase position
     is forced onto the floors above (plan i of an upper floor uses the stair
     of ground-floor plan i), because that constraint is what makes upper
-    floors harder."""
+    floors harder. `memo` keeps finished plans, so a second call with more
+    tries only plans the new seeds."""
+    memo = {} if memo is None else memo
     stairs = {}
     out = []
     for floor_index, counts in enumerate(floor_counts):
         room_sizes, corridor_target = compute_room_sizes_and_grid(counts)[2:]
         room_sizes, corridor_target = _recheck_corridor_for_actual_grid(counts, room_sizes, A, B)
-        clean, shares = 0, []
+        shares = []
         for seed in range(tries):
-            kwargs = {}
-            if floor_index > 0 and seed in stairs:
-                kwargs["forced_positions"] = {"STAIR": [stairs[seed]]}
-            try:
-                plan = plan_subgrid_assignment_best(
-                    A, B, dict(counts), seed=seed, compat=compat, n_candidates=40, plain_only=True,
-                    room_sizes=room_sizes, corridor_target=corridor_target, **kwargs)
-            except ValueError:
-                continue
-            living_cells = sum(1 for t in plan.values() if t == "LIV")
-            if (_plan_is_clean(plan, A, B) and _plan_counts_match(plan, counts)
-                    and (counts.get("LIV", 0) == 0 or living_cells >= max(4, int(0.10 * A * B)))):
-                clean += 1
-                shares.append(estimated_tile_corridor_share(plan, A, B))
-                if floor_index == 0:
+            if (floor_index, seed) not in memo:
+                kwargs = {}
+                if floor_index > 0 and seed in stairs:
+                    kwargs["forced_positions"] = {"STAIR": [stairs[seed]]}
+                memo[floor_index, seed] = (False, None, None)
+                try:
+                    plan = plan_subgrid_assignment_best(
+                        A, B, dict(counts), seed=seed, compat=compat, n_candidates=40, plain_only=True,
+                        room_sizes=room_sizes, corridor_target=corridor_target, **kwargs)
+                except ValueError:
+                    continue
+                living_cells = sum(1 for t in plan.values() if t == "LIV")
+                if (_plan_is_clean(plan, A, B) and _plan_counts_match(plan, counts)
+                        and (counts.get("LIV", 0) == 0 or living_cells >= max(4, int(0.10 * A * B)))):
                     stair_cells = sorted(p for p, t in plan.items() if t == "STAIR")
-                    if stair_cells:
-                        stairs[seed] = stair_cells[0]
+                    memo[floor_index, seed] = (True, estimated_tile_corridor_share(plan, A, B),
+                                               stair_cells[0] if stair_cells else None)
+            ok, share, stair = memo[floor_index, seed]
+            if ok:
+                shares.append(share)
+                if floor_index == 0 and stair:
+                    stairs[seed] = stair
         typical = sorted(shares)[len(shares) // 2] if shares else None
-        out.append((clean, typical, min(shares) if shares else None))
+        out.append((len(shares), typical, min(shares) if shares else None))
     return out
-
-
-def _grid_quality(A, B, counts, compat, tries=4):
-    """Single-floor form of _grid_quality_floors."""
-    return _grid_quality_floors(A, B, [counts], compat, tries)[0]
 
 
 class _CompatTable:
@@ -3636,12 +3615,21 @@ def _grid_cache_key(floor_counts):
         sorted(sorted(c.items()) for c in floor_counts), separators=(",", ":"))
 
 
+# Grid choices for the common requests, shipped with the code (built by
+# experiments/prebuild_grids.py), so their first request needs no search. The
+# local cache file overrides it; NWFC_NO_PREBUILT=1 ignores it.
+_PREBUILT_GRID_FILE = os.path.join(os.path.dirname(_GRID_CACHE_FILE), "grid_cache_prebuilt.json")
+
+
 def _load_grid_cache():
-    try:
-        with open(_GRID_CACHE_FILE) as fh:
-            return json.load(fh)
-    except (OSError, ValueError):
-        return {}
+    merged = {}
+    for path in (() if os.environ.get("NWFC_NO_PREBUILT") else (_PREBUILT_GRID_FILE,)) + (_GRID_CACHE_FILE,):
+        try:
+            with open(path) as fh:
+                merged.update(json.load(fh))
+        except (OSError, ValueError):
+            pass
+    return merged
 
 
 def _store_grid_choice(key, grid):
@@ -3662,12 +3650,27 @@ def _evaluate_grid_candidate(args):
     corridor share, worst best-case share). ok means every floor got clean
     plans reliably."""
     a, b, floor_counts, compat = args
-    if any(r[0] < 1 for r in _grid_quality_floors(a, b, floor_counts, compat, tries=2)):
+    memo = {}
+    if any(r[0] < 1 for r in _grid_quality_floors(a, b, floor_counts, compat, tries=2, memo=memo)):
         return a, b, False, None, None
-    results = _grid_quality_floors(a, b, floor_counts, compat, tries=4)
+    results = _grid_quality_floors(a, b, floor_counts, compat, tries=4, memo=memo)
     if any(r[0] < 3 or r[1] is None for r in results):
         return a, b, False, None, None
     return a, b, True, max(r[1] for r in results), max(r[2] for r in results)
+
+
+def _search_in_child_process(floor_counts, table, n_workers, time_budget):
+    """choose_shared_grid in a fresh process (grid_search_cli.py); None if that fails."""
+    import subprocess
+    import sys
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "grid_search_cli.py")
+    job = json.dumps({"floor_counts": floor_counts, "table": table, "cache_file": _GRID_CACHE_FILE})
+    try:
+        done = subprocess.run([sys.executable, script], input=job, capture_output=True, text=True,
+                              timeout=time_budget + 120, env={**os.environ, "NWFC_WORKERS": str(n_workers)})
+        return tuple(json.loads(done.stdout.strip().splitlines()[-1])) if done.returncode == 0 else None
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        return None
 
 
 def choose_shared_grid(floor_counts: Sequence[Dict[str, int]], compat=None, max_growth: int = 5,
@@ -3702,8 +3705,6 @@ def choose_shared_grid(floor_counts: Sequence[Dict[str, int]], compat=None, max_
 
     bases = [compute_room_sizes_and_grid(c) for c in floor_counts]
     A0, B0 = max(b[0] for b in bases), max(b[1] for b in bases)
-    if not ENFORCE_LAYOUT_RULES:
-        return A0, B0  # the base sizing, no growth for the rules
 
     def plausible(a, b):
         for counts, base in zip(floor_counts, bases):
@@ -3732,6 +3733,14 @@ def choose_shared_grid(floor_counts: Sequence[Dict[str, int]], compat=None, max_
     table = getattr(getattr(compat, "__self__", None), "adjacency_compatibility", None)
     compat_obj = _CompatTable(table) if table is not None else compat
     n_workers = workers if workers is not None else int(os.environ.get("NWFC_WORKERS", max(1, min(8, os.cpu_count() or 1))))
+
+    import threading as _threading
+    if n_workers > 1 and _threading.active_count() > 1 and table is not None:
+        # a threaded host cannot fork workers: search in a fresh child process instead
+        found = _search_in_child_process(floor_counts, table, n_workers, time_budget)
+        if found:
+            _GRID_CHOICE_CACHE[key] = found
+            return found
 
     feasible = []  # (worst typical corridor share, area, grid) for grids with reliably clean plans
     started = _time.time()
