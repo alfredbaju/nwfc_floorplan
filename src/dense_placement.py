@@ -475,38 +475,61 @@ def _shift_block(packed, rng, avoid, ox, oy, max_width, max_height):
     return (packed[0], move(beds), move(baths), th + dy, tw + dx)
 
 
-def _scatter_suites(bed_count, bath_count, bed_size, bath_size, min_buffer, min_aspect_ratio,
-                    top_left, avoid, max_width, max_height, rng):
-    """Two groups of suites in different corners of the grid, or None.
+def _edge_suites(bed_count, bath_count, bed_size, bath_size, min_aspect_ratio, avoid, max_width, max_height, rng,
+                 max_per_edge=2):
+    """Suites against the grid edges, never more than `max_per_edge` along one
+    edge, or None if they do not fit.
 
-    Each group is packed by _reserve_suites_upright (so every bathroom is
-    flush against its bedroom and the bathrooms are all the same size); the
-    second group is packed in a mirrored frame so it lands in another corner.
-    The groups must not touch, leaving room for corridor between them."""
+    Each suite is a bedroom with a flush bathroom (every bathroom the same
+    size, as in _reserve_suites_upright) placed against an edge at a corner,
+    at the far end, or beside the previous suite on that edge, with a gap of
+    one cell between suites so corridor can pass. Needs no more bathrooms
+    than bedrooms."""
+    if bath_count > bed_count:
+        return None
     avoid = set(avoid or ())
-    n1 = (bed_count + 1) // 2
-    n2 = bed_count - n1
-    m1 = min(n1, bath_count)
-    m2 = bath_count - m1
-    if n2 < 1 or m2 > n2:
-        return None
-    fr, fc = rng.choice(((1, 0), (0, 1), (1, 1)))
-    flip = lambda cells: {(max_height - 1 - r if fr else r, max_width - 1 - c if fc else c) for r, c in cells}
-    in_grid = lambda cells: all(0 <= r < max_height and 0 <= c < max_width for r, c in cells)
-    beds1, baths1, _, _ = _reserve_suites_upright(n1, m1, bed_size, bath_size, min_buffer, min_aspect_ratio,
-                                                  top_left, avoid, max_width, max_height, rng)
-    cells1 = {c for fp in beds1 + baths1 for c in fp}
-    if not in_grid(cells1) or cells1 & avoid:
-        return None
-    beds2, baths2, _, _ = _reserve_suites_upright(n2, m2, bed_size, bath_size, min_buffer, min_aspect_ratio,
-                                                  (0, 0), flip(avoid | cells1), max_width, max_height, rng)
-    unflip = lambda fps: [sorted(flip(fp)) for fp in fps]
-    beds2, baths2 = unflip(beds2), unflip(baths2)
-    cells2 = {c for fp in beds2 + baths2 for c in fp}
-    near = {(r + dr, c + dc) for r, c in cells1 for dr in (-1, 0, 1) for dc in (-1, 0, 1)}
-    if not in_grid(cells2) or cells2 & (avoid | near):
-        return None
-    return beds1 + beds2, baths1 + baths2, max_height, max_width
+    W, H = max_width, max_height
+    bed_w, bed_h = _room_dims_for_size(bed_size, min_aspect_ratio)
+    bath_w, _ = suite_bath_dims(bed_size, bath_size, min_aspect_ratio)
+    with_bath = [True] * bath_count + [False] * (bed_count - bath_count)
+    rng.shuffle(with_bath)
+    count = {"T": 0, "B": 0, "L": 0, "R": 0}
+    last = {}                       # edge -> (x, y, w, h) of the latest suite there
+    taken, beds, baths = set(), [], []
+
+    def edges_touched(x, y, w, h):
+        return [e for e, hit in (("T", y == 0), ("B", y + h == H), ("L", x == 0), ("R", x + w == W)) if hit]
+
+    for has_bath in with_bath:
+        w = bed_w + (bath_w if has_bath else 0)
+        options = []
+        for edge in "TBLR":
+            ends = ((0, H - bed_h) if edge in "LR" else (0, W - w))
+            along = list(ends)
+            if edge in last:
+                lx, ly, lw, lh = last[edge]
+                along += ([ly + lh + 1, ly - 1 - bed_h] if edge in "LR" else [lx + lw + 1, lx - 1 - w])
+            for t in along:
+                x, y = {"T": (t, 0), "B": (t, H - bed_h), "L": (0, t), "R": (W - w, t)}[edge]
+                cells = {(y + i, x + j) for i in range(bed_h) for j in range(w)}
+                near = {(r + dr, c + dc) for r, c in cells for dr in (-1, 0, 1) for dc in (-1, 0, 1)}
+                if (x >= 0 and y >= 0 and x + w <= W and y + bed_h <= H and not cells & avoid and not near & taken
+                        and all(count[e] < max_per_edge for e in edges_touched(x, y, w, bed_h))):
+                    options.append((edge, x, y, cells))
+        if not options:
+            return None
+        edge, x, y, cells = rng.choice(options)
+        for e in edges_touched(x, y, w, bed_h):
+            count[e] += 1
+        last[edge] = (x, y, w, bed_h)
+        taken |= cells
+        bath_left = rng.random() < 0.5
+        bed_x = x + (bath_w if has_bath and bath_left else 0)
+        beds.append([(y + i, bed_x + j) for i in range(bed_h) for j in range(bed_w)])
+        if has_bath:
+            bath_x = x if bath_left else x + bed_w
+            baths.append([(y + i, bath_x + j) for i in range(bed_h) for j in range(bath_w)])
+    return beds, baths, H, W
 
 
 def reserve_suites(bed_count, bath_count, bed_size, bath_size,
@@ -514,10 +537,10 @@ def reserve_suites(bed_count, bath_count, bed_size, bath_size,
                    max_width=None, max_height=None, rng=None, vary=True):
     """reserve_suites with optional random variety (rng given and vary true).
 
-    Varied layouts: half the time (when there is no bathroom surplus) the
-    suites are scattered in two groups in different corners; otherwise the
-    whole packing is done in a transposed frame (rows and columns swapped)
-    and mapped back, so suites stack vertically instead of side by side.
+    Varied layouts: most of the time the suites are placed against the grid
+    edges, at most two per edge (_edge_suites); otherwise the whole packing is
+    done in a transposed frame (rows and columns swapped) and mapped back, so
+    suites stack vertically instead of side by side.
     Flushness and the uniform bathroom size survive both. When the varied
     packing does not fit, the upright one is used."""
     args = (bed_count, bath_count, bed_size, bath_size, min_buffer, min_aspect_ratio, top_left, avoid,
@@ -525,10 +548,10 @@ def reserve_suites(bed_count, bath_count, bed_size, bath_size,
     if rng is None or not vary or max_width is None or max_height is None:
         return _reserve_suites_upright(*args, rng, vary)
     avoid = set(avoid or ())
-    if bed_count >= 2 and bath_count <= bed_count and rng.random() < 0.5:
-        scattered = _scatter_suites(*args, rng)
-        if scattered is not None:
-            return scattered
+    if rng.random() < 0.7:
+        placed = _edge_suites(bed_count, bath_count, bed_size, bath_size, min_aspect_ratio, avoid, max_width, max_height, rng)
+        if placed is not None:
+            return placed
     if rng.random() < 0.5:
         return _reserve_suites_upright(*args, rng, vary)
     flip = lambda cells: {(c, r) for r, c in cells}

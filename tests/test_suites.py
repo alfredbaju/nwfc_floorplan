@@ -24,7 +24,6 @@ def flush(a, b):
 
 @pytest.mark.parametrize("beds, baths", [(2, 2), (3, 3), (4, 4), (3, 2), (5, 3)])
 def test_every_variant_keeps_bathrooms_flush_uniform_and_inside(beds, baths):
-    scattered = 0
     for seed in range(150):
         rng = random.Random(seed)
         avoid = {(0, 0), (0, 1), (1, 0)}
@@ -40,11 +39,42 @@ def test_every_variant_keeps_bathrooms_flush_uniform_and_inside(beds, baths):
         assert len({tuple(sorted((box(f)[1] - box(f)[0], box(f)[3] - box(f)[2]))) for f in bath_fps}) == 1
         bed_boxes = [box(f) for f in bed_fps]
         assert all(any(flush(box(b), bb) for bb in bed_boxes) for b in bath_fps)
-        scattered += any(box(f)[0] > H // 2 for f in bed_fps) and any(box(f)[1] < H // 2 for f in bed_fps)
-    if beds >= 2 and baths <= beds:
-        assert scattered > 0   # the scatter mode does occur
 
 
 def test_without_rng_packing_is_the_plain_deterministic_one():
     a = dp.reserve_suites(3, 2, 6, 2, max_width=W, max_height=H)
     assert a == dp.reserve_suites(3, 2, 6, 2, max_width=W, max_height=H)
+
+
+# (six suites at two per edge do not fit this grid; the planner then uses the plain packing)
+@pytest.mark.parametrize("beds, baths", [(2, 1), (3, 3), (4, 4), (5, 3)])
+def test_edge_placement_puts_at_most_two_suites_on_an_edge_and_stays_flush(beds, baths):
+    fitted = 0
+    for seed in range(60):
+        placed = dp._edge_suites(beds, baths, 6, 2, 0.30, {(0, 0), (0, 1), (1, 0)}, W, H, random.Random(seed))
+        if placed is None:
+            continue
+        fitted += 1
+        bed_fps, bath_fps, _, _ = placed
+        assert len(bed_fps) == beds and len(bath_fps) == baths
+        cells = [c for fp in bed_fps + bath_fps for c in fp]
+        assert len(cells) == len(set(cells)) and not set(cells) & {(0, 0), (0, 1), (1, 0)}
+        assert all(0 <= r < H and 0 <= c < W for r, c in cells)
+        assert len({tuple(sorted((box(f)[1] - box(f)[0], box(f)[3] - box(f)[2]))) for f in bath_fps}) == 1
+        bed_boxes = [box(f) for f in bed_fps]
+        assert all(any(flush(box(b), bb) for bb in bed_boxes) for b in bath_fps)
+        per_edge = dict.fromkeys("TBLR", 0)
+        for bed in bed_fps:
+            zone = set(bed)
+            for bath in bath_fps:
+                if any((r + dr, c + dc) in bath for r, c in bed for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    zone |= set(bath)
+            for edge, hit in (("T", any(r == 0 for r, _ in zone)), ("B", any(r == H - 1 for r, _ in zone)),
+                              ("L", any(c == 0 for _, c in zone)), ("R", any(c == W - 1 for _, c in zone))):
+                per_edge[edge] += hit
+        assert max(per_edge.values()) <= 2
+    assert fitted > 0
+
+
+def test_edge_placement_declines_when_there_are_more_bathrooms_than_bedrooms():
+    assert dp._edge_suites(2, 3, 6, 2, 0.30, set(), W, H, random.Random(0)) is None

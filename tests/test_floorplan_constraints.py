@@ -91,7 +91,7 @@ def test_to_dict_is_json_serialisable():
 
 def test_good_plan_has_no_hard_violations():
     report = validate_floorplan(GOOD, Requirements(room_counts={"BED": 2, "BATH": 2, "KIT": 1, "LIV": 1},
-                                                    corridor_cap=0.4))
+                                                    corridor_cap=0.4, min_bedroom_share=0.2))   # hand-drawn: 8 of 35 cells are bedroom
     assert report.valid, report.summary()
 
 
@@ -201,7 +201,7 @@ def test_every_constraint_is_documented_and_unique():
 
 
 def test_building_rules():
-    loose = Requirements(corridor_cap=1.0)
+    loose = Requirements(corridor_cap=1.0, min_bedroom_share=0.0, max_kitchen_share=1.0)   # tiny hand-drawn plans
     a = plan("S..", "..b", floor=1)
     b = plan("S..", "..b", floor=2)
     ok = validate_building([a, b], {"BED": 2}, loose)
@@ -237,3 +237,32 @@ def test_generated_floor_passes_every_hard_rule():
     report = validate_floorplan(p, Requirements(room_counts=counts))
     assert p.has_connections and p.connections
     assert report.valid, report.summary()
+
+
+def test_kitchen_and_bedroom_share_rules():
+    big_kitchen = plan("KKKKb", "KKKKb", "....L")             # kitchen 8 of 15 cells
+    assert "kitchen_share" in failed(big_kitchen)
+    assert "kitchen_share" not in failed(big_kitchen, max_kitchen_share=0.6)
+    small_bedroom = plan("b....", ".....", "..LL.")           # bedroom 1 of 15 cells
+    assert "bedroom_share" in failed(small_bedroom)
+    assert "bedroom_share" not in failed(small_bedroom, min_bedroom_share=0.05)
+    assert "bedroom_share" not in failed(plan("LL.."))        # no bedroom, nothing to check
+    assert "kitchen_share" not in failed(plan("bbbb", "bbbb", "LL.."))
+
+
+def test_suites_per_edge_is_a_soft_rule():
+    three_on_top = plan("bbtbbtbbt", "....L....")
+    assert "suites_per_edge" in failed(three_on_top)
+    report = validate_floorplan(three_on_top, Requirements(corridor_cap=1.0))
+    assert all(v.severity is Severity.SOFT for v in report.violations if v.constraint == "suites_per_edge")
+    assert "suites_per_edge" not in failed(three_on_top, max_suites_per_edge=3)
+    assert "suites_per_edge" not in failed(plan("bbtbbt", "..L..."))             # two on an edge are fine
+    assert "suites_per_edge" not in failed(plan("bbt..", ".....", "bbt.L"))      # two edges, one suite each
+
+
+def test_building_validation_passes_new_thresholds_to_every_floor():
+    big_kitchen = plan("KKKKb", "KKKKb", "....L")
+    strict = validate_building([big_kitchen], None, Requirements(max_kitchen_share=0.1))
+    relaxed = validate_building([big_kitchen], None, Requirements(max_kitchen_share=0.9))
+    assert any(v.constraint == "kitchen_share" for v in strict.floors[0].violations)
+    assert not any(v.constraint == "kitchen_share" for v in relaxed.floors[0].violations)

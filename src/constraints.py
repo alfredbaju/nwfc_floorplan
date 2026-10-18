@@ -20,7 +20,7 @@ measured, benchmarked and regression-tested.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -55,6 +55,9 @@ class Requirements:
     room_counts: Optional[Dict[str, int]] = None  # for this floor
     corridor_cap: float = 0.24  # max corridor share of the grid
     max_living_share: float = 0.30
+    max_kitchen_share: float = 0.20
+    min_bedroom_share: float = 0.25
+    max_suites_per_edge: int = 2
     min_aspect_ratio: float = 0.30
 
 
@@ -148,6 +151,32 @@ class CorridorShare(Constraint):
         if share <= req.corridor_cap:
             return []
         return [self._v(f"corridor is {100 * share:.1f}% of the floor (cap {100 * req.corridor_cap:.0f}%)")]
+
+
+@register
+class KitchenShare(Constraint):
+    name = "kitchen_share"
+    description = "The kitchen is at most the configured share of the floor (default 20%)."
+
+    def check(self, plan, req):
+        share = plan.share_of("KIT")
+        if share <= req.max_kitchen_share:
+            return []
+        return [self._v(f"kitchen is {100 * share:.1f}% of the floor (cap {100 * req.max_kitchen_share:.0f}%)")]
+
+
+@register
+class BedroomShare(Constraint):
+    name = "bedroom_share"
+    description = "The bedrooms together are at least the configured share of the floor (default 25%)."
+
+    def check(self, plan, req):
+        if not plan.rooms_of_type("BED"):
+            return []
+        share = plan.share_of("BED")
+        if share >= req.min_bedroom_share:
+            return []
+        return [self._v(f"bedrooms are {100 * share:.1f}% of the floor (minimum {100 * req.min_bedroom_share:.0f}%)")]
 
 
 @register
@@ -368,6 +397,33 @@ class LivingShare(Constraint):
                         penalty=min(1.0, (share - req.max_living_share) / 0.2))]
 
 
+@register
+class SuitesPerEdge(Constraint):
+    name = "suites_per_edge"
+    severity = Severity.SOFT
+    weight = 1.0
+    description = "No more than two bedroom-bathroom suites along any one building edge (default 2)."
+
+    def check(self, plan, req):
+        beds = plan.rooms_of_type("BED")
+        baths = plan.rooms_of_type("BATH")
+        per_edge = {"top": 0, "bottom": 0, "left": 0, "right": 0}
+        for bed in beds:
+            cells = set(bed.cells)
+            for bath in baths:   # a suite is a bedroom with the bathrooms touching it
+                if any((r + dr, c + dc) in bath.cells for r, c in bed.cells for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    cells |= bath.cells
+            for edge, hit in (("top", any(r == 0 for r, _ in cells)), ("bottom", any(r == plan.rows - 1 for r, _ in cells)),
+                              ("left", any(c == 0 for _, c in cells)), ("right", any(c == plan.cols - 1 for _, c in cells))):
+                per_edge[edge] += hit
+        worst = max(per_edge.values())
+        if worst <= req.max_suites_per_edge:
+            return []
+        edge = max(per_edge, key=per_edge.get)
+        return [self._v(f"{worst} suites along the {edge} edge (at most {req.max_suites_per_edge})",
+                        penalty=min(1.0, (worst - req.max_suites_per_edge) / 2))]
+
+
 # ------------------------------------------------------------------ reports
 
 
@@ -457,8 +513,7 @@ def validate_building(plans: Sequence[FloorPlan], total_room_counts: Optional[Di
     counts, the staircase at the same cells on every floor, no balcony on
     the ground floor."""
     base = requirements or Requirements()
-    floors = [validate_floorplan(p, Requirements(None, base.corridor_cap, base.max_living_share,
-                                                 base.min_aspect_ratio)) for p in plans]
+    floors = [validate_floorplan(p, replace(base, room_counts=None)) for p in plans]
     out: List[Violation] = []
 
     def hard(name: str, message: str) -> Violation:

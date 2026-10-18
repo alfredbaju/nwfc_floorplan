@@ -101,30 +101,36 @@ Enforced by the generator and re-checked independently by `constraints.py` on ev
 - Staircases touch corridor only, on every floor, in the same place.
 - Every bathroom is flush against a full side of a bedroom; all bathrooms on a floor are the same size.
 - Bathrooms touch only bedrooms, other bathrooms and corridor; the kitchen touches no bedroom, bathroom or living room.
+- The kitchen is at most 20% of the floor; the bedrooms together are at least 25% (the planner aims at 27%).
 - Balconies touch the exterior wall; placement keeps them off bathrooms, the kitchen and the staircase.
 - Every room is reachable, none is isolated.
 
-Soft rules are scored, not enforced: one door per room (not implemented by the generator),
-room proportions, kitchen/living balance.
+Soft rules are scored, not enforced: at most two bedroom-bathroom suites along any one building edge (the
+generator prefers plans that meet it; requests with more bathrooms than bedrooms cannot always), one door per
+room (not implemented by the generator), room proportions, kitchen/living balance.
 
 ### Measured behaviour
 
-From a sweep of 8 room mixes (1 to 3 floors, 1 to 7 bathrooms), 20 seeds each: 160 buildings, 280
-floors: no generation failures, correct room counts everywhere, and **272 of 280 floors pass every
-hard rule** (the rest are corridor overruns on the densest mixes). The full benchmark, including what
-it could not show, is in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). The headline results:
+Latest check (my own validation runs, not yet in the benchmark report): 9 room mixes (1 to 3 floors, up to 7
+bathrooms), 24 seeds each, with the second entrance on for half of them. All 216 buildings passed every hard
+rule, including the kitchen (at most 18% in those runs) and bedroom (25% or more) shares; mean generation
+time was 1 to 4 s per building, the slowest 4.7 s. The experiments in [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
+(tables and the version comparison) were run before the share rules and the grid-size floor existed and
+are not yet regenerated. The headline results there:
 
-- The shipped code passed the full rule check in 0% of buildings; the current code passes in 100%
+- The shipped code passed the full rule check in 0% of buildings; the then-current code passed in 100%
   (80% for two dense mixes).
 - On this tileset N-WFC is about 2x *slower* than baseline WFC; its advantage is constant memory.
 - On a tileset that is not subcomplete, N-WFC fails every time and the recorded contradictions show why.
-- Layout diversity is limited by the rules. The suite block (bedrooms with their flush bathrooms) is packed in
-  varied ways (shelf width, corner, 90-degree rotation) without touching any rule; in a 20-seed check the share of
-  layout pairs closer than 10% of the plan (up to mirroring) was 26% (2 bed), 32% (3 bed), 37% (4 bed) for
-  single-floor requests and 52% for a two-floor one (before: 24, 64, 66, 48%); a second mode scatters the suites in
-  two groups in different corners (a later 16-seed check: 15, 29, 8, 48%). The distinctness filter above removes
-  the rest. Requests with more bathrooms than bedrooms keep the plain packing.
-
+- Layout diversity is limited by the rules, and is worked on in three ways. Suites (bedrooms with flush
+  bathrooms) are placed against the building edges, at most two per edge, in varied positions; the grid search
+  never picks a grid smaller than 18 subgrids per bedroom, kitchen and living room, so there is room to arrange
+  them; and the distinctness filter above rejects near-duplicates. In a 20-seed check the share of layout pairs
+  closer than 10% of the plan (up to mirroring) for whole buildings was 6%, 8% and 20% for 2, 3 and 4-bedroom
+  single-floor requests and 30% for a 3-bedroom two-floor one (it was 24, 64, 66 and 48% before). For the ground
+  floor of a 5-bedroom, 5-bathroom, 2-floor request, 30 seeds gave about 8 different arrangements: that floor
+  holds a staircase, kitchen, living room and three suites under all the rules, and has few valid layouts.
+  The Streamlit app keeps what it has shown and retries another seed (Random seed mode) rather than repeat a layout.
 ## Configuration, logging, traces
 
 ```python

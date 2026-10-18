@@ -73,15 +73,29 @@ a lot).
 
 ## Layout variety and distinctness
 
-`dense_placement.reserve_suites` packs bedroom+bathroom suites. With an rng it picks among shelf widths
-within 35% of the most compact, may move the block to another corner of the spare space and may rotate it
-90 degrees. Moves are rigid, so every bathroom stays flush against its bedroom and all bathrooms keep the
-same size; the corridor cap and every other rule are checked on the result exactly as before. The macro
-search interleaves varied and plain-packed candidates and shortlists the best of each kind, so a tight grid
-always has proven candidates; grid choice and size adaptation use plain packing only (`plain_only`).
-Requests with more bathrooms than bedrooms (double suites) use plain packing throughout. A scatter mode
-(`_scatter_suites`) packs the suites as two groups in different corners, each group flush and uniform as
-before, with a corridor gap between the groups.
+`dense_placement.reserve_suites` packs bedroom+bathroom suites. With an rng it usually calls `_edge_suites`
+(suites against the building edges, never more than two per edge, at a corner, at the far end or beside the
+previous one with a one-cell gap), and otherwise picks among shelf widths within 35% of the most compact and
+may rotate the whole block 90 degrees. All moves keep every bathroom flush against its bedroom and all
+bathrooms the same size; the corridor cap and every other rule are checked on the result exactly as before.
+The macro search interleaves varied and plain-packed candidates and shortlists the best of each kind, so a
+tight grid always has proven candidates; grid choice and size adaptation use plain packing only
+(`plain_only`). Requests with more bathrooms than bedrooms (double suites) use plain packing throughout.
+
+## Share rules
+
+The kitchen is at most 20% of the floor and the bedrooms together at least 25%.
+`zoning.estimated_tile_shares` gives the exact tile share of every room type from a macro plan (the same
+boundary-ownership rules the solver applies; the estimate equals the finished floor to the last tile), so the
+planner enforces the rules on plans, not on finished floors:
+
+* `_balance_sizes` plans bedrooms as the smallest rectangles reaching `BEDROOM_TARGET_SHARE` (27%) in tiles
+  (a room of h x w subgrids is (3h+1) x (3w+1) tiles), and caps the planned kitchen and living room;
+* `_trim_corridor` lets bedrooms grow first while they are short of the target, and keeps the kitchen under its cap;
+* plan selection takes plans meeting the shares first, then those with at most two suites per edge;
+* the grid search counts a plan as good only if it meets the shares, so it picks grids where every floor can.
+
+The validator checks them independently (`kitchen_share`, `bedroom_share` hard; `suites_per_edge` soft).
 
 `diversity.py` defines the distance between two buildings (share of differing cells, best of the four mirror
 images) and `LayoutHistory`. `service.generate_candidates(min_distance=..., known=...)` drops candidates too
@@ -89,7 +103,10 @@ close to a better-ranked one or to a known layout and generates further batches 
 
 ## Grid search cost
 
-The grid search is the slow part of a first request. It evaluates candidate grids in forked worker
+The grid search is the slow part of a first request. It never considers a grid below
+`GRID_CELLS_PER_MAIN_ROOM` (18) subgrids per bedroom, kitchen and living room, because small grids
+have very few valid arrangements.
+ It evaluates candidate grids in forked worker
 processes, and forking is only safe from a single-threaded process. In a threaded host (Streamlit, an API
 server) `choose_shared_grid` therefore runs `grid_search_cli.py` as a child process instead of searching
 sequentially on one core. Results are cached in `data/grid_cache.json`; `data/grid_cache_prebuilt.json`

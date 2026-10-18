@@ -29,7 +29,9 @@ from entrance_cap import cap_entrance_count  # noqa: E402
 from room_connections import enforce_room_connection_rules  # noqa: E402
 from heuristic_model import ContextScorer  # noqa: E402
 from wall_cleanup import cleanup_cross_room_edges  # noqa: E402
-from multi_floor import generate_multi_floor_building  # noqa: E402
+from multi_floor import generate_multi_floor_building, plan_shared_grid  # noqa: E402
+from floorplan import FloorPlan  # noqa: E402
+import diversity  # noqa: E402
 from zoning import (  # noqa: E402
     solve_zoned_with_exact_counts,
     count_actual_room_instances,
@@ -296,6 +298,18 @@ def _score_quality(result, second_entrance_near_kitchen, has_balcony, tileset):
     return score, max_score
 
 
+MAX_FRESH_TRIES = 5   # "Random" seed: tries to get a layout not already shown in this session
+
+
+def _layout_history(counts, floors):
+    """Layouts already shown in this session for the same request."""
+    return st.session_state.setdefault("layout_history", {}).setdefault((tuple(sorted(counts.items())), floors), [])
+
+
+def _is_new(history, sig):
+    return diversity.nearest_distance(sig, history) >= diversity.DEFAULT_MIN_DISTANCE
+
+
 if generate_clicked:
     if zoning_enabled and sum(room_counts.values()) == 0:
         st.error("Fix the room count settings in the sidebar before generating.")
@@ -310,15 +324,23 @@ if generate_clicked:
         # staircase alignment rather than one grid.
         with st.spinner(f"Generating {num_floors} floors..."):
             t0 = time.perf_counter()
-            try:
-                floors = generate_multi_floor_building(
-                    tileset, num_floors=num_floors, room_counts=room_counts, C=C,
-                    enforce_layer2=enforce_layer2, context_scorer=scorer if use_scorer else None,
-                    seed=actual_seed, second_entrance_near_kitchen=second_entrance_near_kitchen,
-                )
-            except RuntimeError as exc:
-                st.error(f"Generation failed: {exc}. Try different counts or a new seed.")
-                st.stop()
+            history = _layout_history(room_counts, num_floors)
+            tries = 1 if seed_value is not None else MAX_FRESH_TRIES   # a chosen seed is always honoured
+            for attempt in range(tries):
+                try:
+                    floors = generate_multi_floor_building(
+                        tileset, num_floors=num_floors, room_counts=room_counts, C=C,
+                        enforce_layer2=enforce_layer2, context_scorer=scorer if use_scorer else None,
+                        seed=actual_seed, second_entrance_near_kitchen=second_entrance_near_kitchen,
+                    )
+                except RuntimeError as exc:
+                    st.error(f"Generation failed: {exc}. Try different counts or a new seed.")
+                    st.stop()
+                sig = diversity.signature([FloorPlan.from_grid(f.grid, tileset, f.floor_number) for f in floors])
+                if _is_new(history, sig) or attempt == tries - 1:
+                    break
+                actual_seed = random.randint(0, 1_000_000)   # a layout already shown: try another seed
+            history.append(sig)
             gen_time = time.perf_counter() - t0
 
         st.success(f"Generated {num_floors} floors in {gen_time:.1f}s (seed={actual_seed}).")
@@ -367,10 +389,22 @@ if generate_clicked:
     has_balcony = zoning_enabled and room_counts.get("BALC", 0) > 0
     with st.spinner("Generating..."):
         attempts_tried = 1
-        best = _generate_single_floor(
-            actual_seed, zoning_enabled, room_counts, A, B, C, enforce_layer2,
-            scorer, use_scorer, second_entrance_near_kitchen, auto_repair, tileset,
-        )
+        if zoning_enabled:
+            A, B = plan_shared_grid(tileset, 1, room_counts)   # the same grid search every other path uses
+        history = _layout_history(room_counts, 1)
+        tries = 1 if (seed_value is not None or not zoning_enabled) else MAX_FRESH_TRIES
+        for attempt in range(tries):
+            best = _generate_single_floor(
+                actual_seed, zoning_enabled, room_counts, A, B, C, enforce_layer2,
+                scorer, use_scorer, second_entrance_near_kitchen, auto_repair, tileset,
+            )
+            if best is None:
+                break
+            sig = diversity.signature([FloorPlan.from_grid(best["grid"], tileset, 1)])
+            if _is_new(history, sig) or attempt == tries - 1:
+                history.append(sig)
+                break
+            actual_seed = random.randint(0, 1_000_000)
         if best is None:
             if zoning_enabled:
                 st.error("Generation failed entirely for this room-count request. Try different counts or a larger grid.")

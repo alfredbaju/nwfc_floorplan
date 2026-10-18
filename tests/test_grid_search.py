@@ -46,7 +46,8 @@ def test_result_is_cached_in_memory_and_on_disk(tmp_path):
 def test_search_has_a_deterministic_area_bound():
     grid = _cold_search(workers=1)
     A0, B0 = (max(v) for v in zip(*[zoning.compute_room_sizes_and_grid(c)[:2] for c in COUNTS]))
-    assert grid[0] * grid[1] <= 2 * A0 * B0  # a small request never gets a huge grid
+    smallest_allowed = zoning.GRID_CELLS_PER_MAIN_ROOM * (COUNTS[0]["BED"] + 2)
+    assert grid[0] * grid[1] <= 2 * max(A0 * B0, smallest_allowed)  # a small request never gets a huge grid
 
 
 def test_threaded_host_searches_in_a_child_process_and_gets_the_same_grid():

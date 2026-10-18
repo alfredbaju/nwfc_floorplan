@@ -2728,7 +2728,7 @@ def _expand_living_into_surplus(plan, A, B):
         return plan
     nb4 = lambda p: ((p[0] - 1, p[1]), (p[0] + 1, p[1]), (p[0], p[1] - 1), (p[0], p[1] + 1))
     plan = dict(plan)
-    cap = int(0.30 * A * B)
+    cap = int(LIVING_MAX_SHARE * A * B)
 
     def surplus(p):
         return plan.get(p) == "CORRIDOR" and all(
@@ -2901,45 +2901,114 @@ CORRIDOR_ACCEPT_SHARE = 0.239
 # How many of the best-scoring plans are trimmed (the lowest-corridor one wins).
 TRIM_SHORTLIST = 12
 
+# Share rules, as shares of the finished tile grid (estimated_tile_shares is exact):
+# the kitchen is at most KITCHEN_MAX_SHARE, the bedrooms together at least
+# BEDROOM_MIN_SHARE. Sizes aim a little inside both (the *_TARGET_* values).
+KITCHEN_MAX_SHARE = 0.20
+BEDROOM_MIN_SHARE = 0.25
+BEDROOM_TARGET_SHARE = 0.27
+KITCHEN_TARGET_SHARE = 0.17
+LIVING_MAX_SHARE = 0.27
+# No more than this many bedroom-bathroom suites along any one edge of the grid.
+MAX_SUITES_PER_EDGE = 2
+# Smallest grid the search considers: this many subgrids per bedroom, kitchen and living room.
+GRID_CELLS_PER_MAIN_ROOM = 18
+
+
+def _share_problems(plan, A, B, shares=None):
+    """How many share rules the plan breaks: kitchen over its cap, bedrooms under their minimum."""
+    shares = shares or estimated_tile_shares(plan, A, B)
+    return int(shares.get("KIT", 0.0) > KITCHEN_MAX_SHARE) + int("BED" in shares and shares["BED"] < BEDROOM_MIN_SHARE)
+
+
+def _max_suites_on_an_edge(plan, A, B):
+    """The most bedroom-bathroom suites (a bedroom with the bathrooms touching it) along one grid edge."""
+    nb4 = lambda p: ((p[0] - 1, p[1]), (p[0] + 1, p[1]), (p[0], p[1] - 1), (p[0], p[1] + 1))
+    baths = _macro_components({p for p, t in plan.items() if t == "BATH"})
+    per_edge = [0, 0, 0, 0]
+    for bed in _macro_components({p for p, t in plan.items() if t == "BED"}):
+        cells = set(bed)
+        for bath in baths:
+            if any(n in bath for p in bed for n in nb4(p)):
+                cells |= bath
+        for i, hit in enumerate((any(r == 0 for r, _ in cells), any(r == A - 1 for r, _ in cells),
+                                 any(c == 0 for _, c in cells), any(c == B - 1 for _, c in cells))):
+            per_edge[i] += hit
+    return max(per_edge)
+
+
+def _balance_sizes(sizes, counts, A, B):
+    """Planned room sizes that respect the share rules on an A x B grid: the
+    bedrooms are the smallest rectangles that reach BEDROOM_TARGET_SHARE of the
+    floor together (bathrooms keep their size, at most 40% of a bedroom), and the kitchen and living room are
+    not planned larger than their caps allow."""
+    import dense_placement
+    n, out = A * B, dict(sizes)
+    if counts.get("BED", 0):
+        # the smallest bedroom rectangle whose tile area (a room of h x w subgrids is
+        # (3h+1) x (3w+1) tiles) puts the bedrooms at the target share of the floor
+        tiles = (3 * A + 1) * (3 * B + 1)
+        size = 4
+        while size < n:
+            w, h = dense_placement._room_dims_for_size(size)
+            if counts["BED"] * (3 * h + 1) * (3 * w + 1) >= BEDROOM_TARGET_SHARE * tiles:
+                break
+            size += 1
+        out["BED"] = size
+        out["BATH"] = max(1, min(out.get("BATH", 1), int(0.4 * size)))   # never more than 40% of a bedroom
+    if counts.get("KIT", 0):
+        out["KIT"] = max(2, min(out.get("KIT", 2), int(KITCHEN_TARGET_SHARE * n)))
+    if counts.get("LIV", 0):
+        out["LIV"] = min(out.get("LIV", 3), max(4, int(LIVING_MAX_SHARE * n)))
+    return out
+
 # The trim lets the kitchen grow to at most this multiple of the living room.
 KITCHEN_TO_LIVING_MAX = 0.9
 # ...and, only when the corridor is still over the target, to this multiple.
 KITCHEN_TO_LIVING_STRETCH = 2.0
 
 
-def estimated_tile_corridor_share(plan: Dict[Tuple[int, int], str], A: int, B: int, C: int = 4) -> float:
-    """Share of the finished tile grid that will be corridor, estimated
-    from a macro plan by applying exactly the solver's tile-boundary
+def estimated_tile_shares(plan: Dict[Tuple[int, int], str], A: int, B: int, C: int = 4) -> Dict[str, float]:
+    """Share of the finished tile grid owned by each planned room type,
+    estimated from a macro plan by applying exactly the solver's tile-boundary
     ownership (nwfc._owner_assignment): a tile on a shared boundary line or
     corner belongs to the highest-priority zone where the rules say so, and
     otherwise to the subgrid solved first (the top-left-most one). The plan
-    must be in the orientation it will be solved in."""
+    must be in the orientation it will be solved in. Keys are plan types
+    ("CORRIDOR" and "CORRIDOR_ENTRANCE" separately)."""
     from nwfc import _owner_assignment
 
     step = C - 1
     w = step - 1                       # tiles along a subgrid's side that are not on a shared line
-    n_rows, n_cols = A * step + 1, B * step + 1
     memo = {}
+    counts = {}
 
-    def owns_corridor(covering):
+    def add(covering, n):
         owner = memo.get(covering)
         if owner is None:
             owner = memo[covering] = _owner_assignment(covering[0], covering[1:])
-        return owner in ("CORRIDOR", "CORRIDOR_ENTRANCE")
+        counts[owner] = counts.get(owner, 0) + n
 
     span = lambda i, n: range(max(0, i - 1), min(n - 1, i) + 1)   # subgrids meeting at line i
-    # interiors belong to their own subgrid
-    corridor = w * w * sum(1 for t in plan.values() if t in ("CORRIDOR", "CORRIDOR_ENTRANCE"))
+    for t in plan.values():            # interiors belong to their own subgrid
+        counts[t] = counts.get(t, 0) + w * w
     for i in range(A + 1):             # horizontal lines
         for b in range(B):
-            corridor += w * owns_corridor(tuple(plan.get((a, b)) for a in span(i, A)))
+            add(tuple(plan.get((a, b)) for a in span(i, A)), w)
     for j in range(B + 1):             # vertical lines
         for a in range(A):
-            corridor += w * owns_corridor(tuple(plan.get((a, b)) for b in span(j, B)))
+            add(tuple(plan.get((a, b)) for b in span(j, B)), w)
     for i in range(A + 1):             # corners
         for j in range(B + 1):
-            corridor += owns_corridor(tuple(plan.get((a, b)) for a in span(i, A) for b in span(j, B)))
-    return corridor / float(n_rows * n_cols)
+            add(tuple(plan.get((a, b)) for a in span(i, A) for b in span(j, B)), 1)
+    total = float((A * step + 1) * (B * step + 1))
+    return {t: n / total for t, n in counts.items() if t is not None}
+
+
+def estimated_tile_corridor_share(plan: Dict[Tuple[int, int], str], A: int, B: int, C: int = 4) -> float:
+    """Share of the finished tile grid that will be corridor (see estimated_tile_shares)."""
+    shares = estimated_tile_shares(plan, A, B, C)
+    return shares.get("CORRIDOR", 0.0) + shares.get("CORRIDOR_ENTRANCE", 0.0)
 
 
 def _trim_corridor(plan, A, B, target_share=None, kitchen_ratio=None):
@@ -2959,7 +3028,15 @@ def _trim_corridor(plan, A, B, target_share=None, kitchen_ratio=None):
     kitchen_ratio = KITCHEN_TO_LIVING_MAX if kitchen_ratio is None else kitchen_ratio
     total = A * B
     cor_types = ("CORRIDOR", "CORRIDOR_ENTRANCE")
-    if estimated_tile_corridor_share(plan, A, B) <= target_share or not _plan_is_clean(plan, A, B):
+
+    def state(p):
+        """(corridor within target, bedrooms short of their target share)"""
+        sh = estimated_tile_shares(p, A, B)
+        return (sh.get("CORRIDOR", 0.0) + sh.get("CORRIDOR_ENTRANCE", 0.0) <= target_share,
+                "BED" in sh and sh["BED"] < BEDROOM_TARGET_SHARE)
+
+    corridor_ok, beds_short = state(plan)
+    if (corridor_ok and not beds_short) or not _plan_is_clean(plan, A, B):
         return plan
     plan = dict(plan)
     nb4 = lambda p: ((p[0] - 1, p[1]), (p[0] + 1, p[1]), (p[0], p[1] - 1), (p[0], p[1] + 1))
@@ -2982,11 +3059,12 @@ def _trim_corridor(plan, A, B, target_share=None, kitchen_ratio=None):
         if rt == "LIV":
             # 30% on floors with balconies (balconies + living share the
             # outer rooms), 36% elsewhere.
-            cap = 0.30 if has_balcony else 0.36
+            cap = LIVING_MAX_SHARE if has_balcony else 0.33
             return new_n <= int(cap * total) and aspect >= 0.3
         if rt == "KIT":
             liv = cells_of("LIV")
-            return new_n <= max(2, int(kitchen_ratio * liv) if liv else int(0.15 * total)) and aspect >= 0.3
+            return (new_n <= max(2, int(kitchen_ratio * liv) if liv else int(0.15 * total))
+                    and new_n <= int(KITCHEN_TARGET_SHARE * total) and aspect >= 0.3)
         if rt == "BALC":
             return new_n <= int(0.16 * total)
         return new_n <= max(16, int(0.30 * total)) and aspect >= 0.4  # BED
@@ -3048,9 +3126,12 @@ def _trim_corridor(plan, A, B, target_share=None, kitchen_ratio=None):
         moved = False
         if suite_move():
             moved = True
-            if estimated_tile_corridor_share(plan, A, B) <= target_share:
+            corridor_ok, beds_short = state(plan)
+            if corridor_ok and not beds_short:
                 return plan
-        for rt in ("KIT", "LIV", "BALC", "BED"):
+        # short of bedroom share: bedrooms grow first, and alone once the corridor is within target
+        order = ("BED", "KIT", "LIV", "BALC") if beds_short else ("KIT", "LIV", "BALC", "BED")
+        for rt in (("BED",) if corridor_ok and beds_short else order):
             best = None
             for comp in _macro_components({q for q, t in plan.items() if t == rt}):
                 for strip in strips_of(comp):
@@ -3069,7 +3150,8 @@ def _trim_corridor(plan, A, B, target_share=None, kitchen_ratio=None):
                 for c in best[1]:
                     plan[c] = best[0]
                 moved = True
-                if estimated_tile_corridor_share(plan, A, B) <= target_share:
+                corridor_ok, beds_short = state(plan)
+                if corridor_ok and not beds_short:
                     return plan
         if not moved:
             break
@@ -3184,13 +3266,13 @@ def plan_subgrid_assignment_best(A: int, B: int, room_counts: Dict[str, int], se
         plain_only = True
     mult = 1 if plain_only else 2
     base = seed if seed is not None else random.randint(0, 10_000_000)
-    given_sizes = dict(kwargs.get("room_sizes") or ROOM_SIZE_SUBGRIDS)
+    given_sizes = _balance_sizes(dict(kwargs.get("room_sizes") or ROOM_SIZE_SUBGRIDS), room_counts, A, B)
     forced_key = tuple(sorted((k, tuple(v)) for k, v in (kwargs.get("forced_positions") or {}).items()))
     cache_key = (A, B, tuple(sorted(room_counts.items())), tuple(sorted(given_sizes.items())), forced_key,
                  bool(kwargs.get("second_entrance_near_kitchen")))
     sizes = _ADAPTED_SIZE_CACHE.get(cache_key)
     if sizes is None:
-        sizes = _adapt_sizes_to_fit(A, B, room_counts, given_sizes, kwargs)
+        sizes = _adapt_sizes_to_fit(A, B, room_counts, given_sizes, kwargs, min_bed_size=given_sizes.get("BED", 6))
         _ADAPTED_SIZE_CACHE[cache_key] = sizes
     kwargs = {**kwargs, "room_sizes": sizes}
     corridor_target = kwargs.get("corridor_target")
@@ -3248,16 +3330,23 @@ def plan_subgrid_assignment_best(A: int, B: int, room_counts: Dict[str, int], se
         shown += [t for t in shortlist if t[1] % 2 == kind][:TRIM_SHORTLIST]
     for sc, _, plan in shown:
         trimmed = trimmed_version(plan)
-        choices.append((not _plan_is_clean(trimmed, A, B), round(estimated_tile_corridor_share(trimmed, A, B), 3), sc, trimmed))
+        shares = estimated_tile_shares(trimmed, A, B)
+        corridor = shares.get("CORRIDOR", 0.0) + shares.get("CORRIDOR_ENTRANCE", 0.0)
+        choices.append((not _plan_is_clean(trimmed, A, B), round(corridor, 3), sc, trimmed, _share_problems(trimmed, A, B, shares)))
     choices.sort(key=lambda t: t[:3])
     # Pick at random (by seed) so the same request does not always end on the
     # same layout: among every plan that is clean and under the corridor cap
     # (the cap is the requirement, not "as little corridor as possible"), or,
     # when none is, among those as clean as the best and within a point of its
     # corridor share.
+    # Among the acceptable plans, those meeting the kitchen/bedroom share rules come
+    # first, and of those the ones with at most MAX_SUITES_PER_EDGE suites on any edge.
     best_unclean, best_share = choices[0][0], choices[0][1]
-    if not best_unclean and best_share <= CORRIDOR_ACCEPT_SHARE:
-        eligible = [c for c in choices if not c[0] and c[1] <= CORRIDOR_ACCEPT_SHARE]
+    acceptable = [c for c in choices if not c[0] and c[1] <= CORRIDOR_ACCEPT_SHARE]
+    if acceptable:
+        fewest = min(c[4] for c in acceptable)
+        eligible = [c for c in acceptable if c[4] == fewest]
+        eligible = [c for c in eligible if _max_suites_on_an_edge(c[3], A, B) <= MAX_SUITES_PER_EDGE] or eligible
     else:
         eligible = [c for c in choices if c[0] == best_unclean and c[1] <= best_share + 0.01]
     return random.Random(base).choice(eligible)[3]
@@ -3363,11 +3452,14 @@ def solve_zoned_with_exact_counts(tileset, A: int, B: int, C: int, room_counts: 
                                                 second_entrance_near_kitchen=second_entrance_near_kitchen,
                                                 preferred_positions=preferred_positions)
                 is_clean = _plan_is_clean(plan, A, B) and _plan_counts_match(plan, room_counts)
-                share = estimated_tile_corridor_share(plan, A, B)
-                rank = (not is_clean, share > CORRIDOR_ACCEPT_SHARE, share)
+                shares = estimated_tile_shares(plan, A, B)
+                share = shares.get("CORRIDOR", 0.0) + shares.get("CORRIDOR_ENTRANCE", 0.0)
+                problems = _share_problems(plan, A, B, shares)
+                rank = (not is_clean, share > CORRIDOR_ACCEPT_SHARE or problems > 0, share)
                 if choice is None or rank < choice[0]:
                     choice = (rank, plan)
-                if is_clean and share <= CORRIDOR_ACCEPT_SHARE:
+                # a plan breaking the kitchen/bedroom share rules is re-planned a few times, not endlessly
+                if is_clean and share <= CORRIDOR_ACCEPT_SHARE and (problems == 0 or _replan >= 3):
                     break
                 clean_seen = clean_seen or is_clean
                 if not clean_seen and _replan >= 1:
@@ -3548,7 +3640,7 @@ GRID_SEARCH_TIME_BUDGET = 600.0  # a safety net only: the search is deterministi
 
 # Bump when the layout rules or planner change enough that earlier grid
 # choices may be wrong: the on-disk grid cache is keyed on it.
-GRID_CACHE_VERSION = "2026-10-18k"
+GRID_CACHE_VERSION = "2026-10-19f"
 _GRID_CACHE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "grid_cache.json")
 
 
@@ -3580,10 +3672,11 @@ def _grid_quality_floors(A, B, floor_counts, compat, tries=4, memo=None):
                 except ValueError:
                     continue
                 living_cells = sum(1 for t in plan.values() if t == "LIV")
-                if (_plan_is_clean(plan, A, B) and _plan_counts_match(plan, counts)
+                tile_shares = estimated_tile_shares(plan, A, B)
+                if (_plan_is_clean(plan, A, B) and _plan_counts_match(plan, counts) and _share_problems(plan, A, B, tile_shares) == 0
                         and (counts.get("LIV", 0) == 0 or living_cells >= max(4, int(0.10 * A * B)))):
                     stair_cells = sorted(p for p, t in plan.items() if t == "STAIR")
-                    memo[floor_index, seed] = (True, estimated_tile_corridor_share(plan, A, B),
+                    memo[floor_index, seed] = (True, tile_shares.get("CORRIDOR", 0.0) + tile_shares.get("CORRIDOR_ENTRANCE", 0.0),
                                                stair_cells[0] if stair_cells else None)
             ok, share, stair = memo[floor_index, seed]
             if ok:
@@ -3725,9 +3818,11 @@ def choose_shared_grid(floor_counts: Sequence[Dict[str, int]], compat=None, max_
                     return False
         return True
 
+    # a grid needs room to arrange the main rooms in more than one way
+    min_cells = GRID_CELLS_PER_MAIN_ROOM * max(c.get("BED", 0) + 2 for c in floor_counts)
     candidates = sorted(
         {(a, b) for a in range(max(3, A0 - 1), A0 + max_growth + 1) for b in range(max(3, B0 - 1), B0 + max_growth + 1)
-         if max(a, b) <= 1.5 * min(a, b) and plausible(a, b)},
+         if max(a, b) <= 1.5 * min(a, b) and a * b >= min_cells and plausible(a, b)},
         key=lambda ab: (ab[0] * ab[1], abs(ab[0] - ab[1])))[:32]
 
     table = getattr(getattr(compat, "__self__", None), "adjacency_compatibility", None)
