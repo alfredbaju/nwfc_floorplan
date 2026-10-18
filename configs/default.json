@@ -1,0 +1,11 @@
+{
+  "corridor_accept_share": 0.239,
+  "corridor_trim_target": 0.18,
+  "trim_shortlist": 12,
+  "kitchen_to_living_max": 0.9,
+  "kitchen_to_living_stretch": 2.0,
+  "enforce_layout_rules": true,
+  "forbid_living_balcony_contact": true,
+  "per_attempt_time_cap": 4.0,
+  "grid_search_time_budget": 30.0
+}

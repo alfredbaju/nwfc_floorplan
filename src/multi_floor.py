@@ -16,7 +16,9 @@ duplicated here.
 
 import sys
 import os
+import logging
 import random
+from typing import Dict, List, Optional, Tuple
 import time as _time
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -56,6 +58,8 @@ def _strip_stray_entrances(tile_id_grid, tileset):
                     break
     return grid
 
+
+logger = logging.getLogger("nwfc.multi_floor")
 
 class FloorResult:
     def __init__(self, floor_number, grid, is_ground_floor, structural_valid,
@@ -119,7 +123,7 @@ def distribute_rooms_across_floors(room_counts, num_floors):
     return per_floor
 
 
-def plan_shared_grid(tileset, num_floors, room_counts):
+def plan_shared_grid(tileset, num_floors: int, room_counts: Dict[str, int]) -> Tuple[int, int]:
     """The (A, B) subgrid grid a building of these floors and room counts is
     generated on. The first call for a new request does a grid search
     (seconds); the result is cached in memory and in data/grid_cache.json, so
@@ -134,11 +138,12 @@ def plan_shared_grid(tileset, num_floors, room_counts):
     return choose_shared_grid(floor_counts_list, compat=tileset.is_room_compatible)
 
 
-def generate_multi_floor_building(tileset, num_floors, room_counts, C=4,
-                                   enforce_layer2=True, context_scorer=None,
-                                   max_attempts_per_floor=30, seed=None,
-                                   second_entrance_near_kitchen=False, total_time_budget=6.0,
-                                   verbose=False):
+def generate_multi_floor_building(tileset, num_floors: int, room_counts: Dict[str, int], C: int = 4,
+                                   enforce_layer2: bool = True, context_scorer=None,
+                                   max_attempts_per_floor: int = 30, seed: Optional[int] = None,
+                                   second_entrance_near_kitchen: bool = False,
+                                   total_time_budget: float = 6.0,
+                                   verbose: bool = False) -> List["FloorResult"]:
     """Generate `num_floors` (1-3) connected floor plans.
 
     total_time_budget: a soft ceiling (seconds) on the WHOLE generation
@@ -239,6 +244,8 @@ def generate_multi_floor_building(tileset, num_floors, room_counts, C=4,
             second_entrance_near_kitchen=(second_entrance_near_kitchen and is_ground),
             quality_search_time_budget=floor_time_budget, preferred_positions=preferred, flip=flip,
         )
+        logger.info("floor %d: %dx%d subgrids, %d attempt(s), counts %s", floor_number, A, B, attempts,
+                    "matched" if matched else "NOT matched")
         if grid is None:
             raise RuntimeError(
                 f"Failed to generate floor {floor_number} after {max_attempts_per_floor} attempts."

@@ -11,10 +11,16 @@ _candidate_ids_for_subgrid for the actual restriction mechanism this
 plan feeds into.
 """
 
+from __future__ import annotations
+
 import json
+import logging
 import math
 import os
 import random
+from typing import Dict, List, Optional, Sequence, Tuple
+
+logger = logging.getLogger("nwfc.zoning")
 
 # Target share of total floor area per room type, derived from the
 # provided area-ratio table. Only applied to room types this project
@@ -441,7 +447,8 @@ def _recheck_corridor_for_actual_grid(room_counts, room_sizes, actual_A, actual_
     return room_sizes, corridor_target
 
 
-def compute_grid_size_for_rooms(room_counts, corridor_buffer_ratio=0.4, min_buffer=1):
+def compute_grid_size_for_rooms(room_counts: Dict[str, int], corridor_buffer_ratio: float = 0.4,
+                                min_buffer: int = 1) -> Tuple[int, int]:
     """Backwards-compatible wrapper returning just (A, B) -- see
     compute_room_sizes_and_grid for the full, dynamically-sized version
     this now delegates to. corridor_buffer_ratio is accepted but unused
@@ -2938,7 +2945,7 @@ KITCHEN_TO_LIVING_MAX = 0.9
 KITCHEN_TO_LIVING_STRETCH = 2.0
 
 
-def estimated_tile_corridor_share(plan, A, B, C=4):
+def estimated_tile_corridor_share(plan: Dict[Tuple[int, int], str], A: int, B: int, C: int = 4) -> float:
     """Share of the finished tile grid that will be corridor, estimated
     from a macro plan by applying exactly the solver's tile-boundary
     ownership (nwfc._owner_assignment): a tile on a shared boundary line or
@@ -3184,7 +3191,9 @@ def _adapt_sizes_to_fit(A, B, room_counts, sizes, kwargs, probe_seeds=16, max_ro
     return cur
 
 
-def plan_subgrid_assignment_best(A, B, room_counts, seed=None, n_candidates=40, max_search_factor=3, **kwargs):
+def plan_subgrid_assignment_best(A: int, B: int, room_counts: Dict[str, int], seed: Optional[int] = None,
+                                 n_candidates: int = 40, max_search_factor: int = 3,
+                                 **kwargs) -> Dict[Tuple[int, int], str]:
     """Generate several macro plans from derived seeds and return the
     best-scoring one (see score_macro_plan). Macro planning is cheap
     (a few ms per plan), so searching dozens of candidates costs far
@@ -3268,11 +3277,14 @@ def _flip_cell(p, A, B, flip):
     return (A - 1 - p[0] if flip[0] else p[0], B - 1 - p[1] if flip[1] else p[1])
 
 
-def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30,
-                                   enforce_layer2=True, context_scorer=None,
-                                   max_exterior_backtracks=50, forced_positions=None,
-                                   second_entrance_near_kitchen=False, quality_search_time_budget=6.0,
-                                   verbose=False, preferred_positions=None, flip=None):
+def solve_zoned_with_exact_counts(tileset, A: int, B: int, C: int, room_counts: Dict[str, int],
+                                   max_attempts: int = 30, enforce_layer2: bool = True, context_scorer=None,
+                                   max_exterior_backtracks: int = 50, forced_positions=None,
+                                   second_entrance_near_kitchen: bool = False,
+                                   quality_search_time_budget: float = 6.0, verbose: bool = False,
+                                   preferred_positions=None,
+                                   flip: Optional[Tuple[bool, bool]] = None,
+                                   ) -> Tuple[Optional[List[List[str]]], Dict[Tuple[int, int], str], int, bool]:
     """The recommended entry point for room-count-controlled generation.
 
     A single zoned generation attempt can occasionally miss the exact
@@ -3370,11 +3382,15 @@ def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30
                     # plans, so stop looking (the extra re-plans are only
                     # for clean plans that carry too much corridor)
                     clean_plans_unreachable = True
+                    logger.warning("no clean plan in two searches on a %dx%d grid for %s: accepting a valid plan instead",
+                                   A, B, room_counts)
                     break
                 attempt_seed = _random.randint(0, 10_000_000)
             else:
                 if not clean_plans_unreachable and (choice is None or choice[0][0]):
                     clean_plans_unreachable = True
+                    logger.warning("no clean plan found on a %dx%d grid for %s: accepting a valid plan instead",
+                                   A, B, room_counts)
                 elif choice is not None and choice[0][1]:
                     # clean plans exist but none under the corridor cap:
                     # later attempts search less before taking the best
@@ -3409,7 +3425,7 @@ def solve_zoned_with_exact_counts(tileset, A, B, C, room_counts, max_attempts=30
             # cap still bounds how long any single attempt can run, while
             # the outer loop's overall time check (below) is what
             # actually decides when to stop retrying with fresh seeds.
-            per_attempt_cap = min(quality_search_time_budget, 4.0)
+            per_attempt_cap = min(quality_search_time_budget, PER_ATTEMPT_TIME_CAP)
             result = solve_nwfc(
                 tileset, A=A, B=B, C=C, enforce_layer2=enforce_layer2,
                 context_scorer=context_scorer, max_exterior_backtracks=max_exterior_backtracks,
@@ -3527,6 +3543,10 @@ _GRID_QUALITY_CACHE = {}
 # use; experiments turn it off to measure what the layer costs and buys.
 ENFORCE_LAYOUT_RULES = True
 
+# Wall-clock cap (seconds) on one tile-solve attempt, and on the one-off grid search.
+PER_ATTEMPT_TIME_CAP = 4.0
+GRID_SEARCH_TIME_BUDGET = 30.0
+
 # Bump when the layout rules or planner change enough that earlier grid
 # choices may be wrong: the on-disk grid cache is keyed on it.
 GRID_CACHE_VERSION = "2026-10-18c"
@@ -3570,7 +3590,10 @@ class _CompatTable:
 
 
 def _grid_cache_key(floor_counts):
-    return GRID_CACHE_VERSION + "|" + json.dumps(
+    # the settings that decide which grid wins are part of the key, so
+    # changing the corridor cap or trim target cannot reuse a stale choice
+    settings = f"{CORRIDOR_ACCEPT_SHARE:.3f}/{CORRIDOR_TRIM_TARGET:.3f}/{TRIM_SHORTLIST}/{FORBID_LIV_BALC_CONTACT}"
+    return GRID_CACHE_VERSION + "|" + settings + "|" + json.dumps(
         sorted(sorted(c.items()) for c in floor_counts), separators=(",", ":"))
 
 
@@ -3607,7 +3630,8 @@ def _evaluate_grid_candidate(args):
     return a, b, True, max(r[1] for r in results)
 
 
-def choose_shared_grid(floor_counts, compat=None, max_growth=5, time_budget=30.0, workers=None):
+def choose_shared_grid(floor_counts: Sequence[Dict[str, int]], compat=None, max_growth: int = 5,
+                       time_budget: Optional[float] = None, workers: Optional[int] = None) -> Tuple[int, int]:
     """Pick ONE grid for all floors of a building: the smallest-area grid
     near the base size on which EVERY floor reliably gets plans that meet
     the layout rules, with every floor's corridor within
@@ -3622,6 +3646,8 @@ def choose_shared_grid(floor_counts, compat=None, max_growth=5, time_budget=30.0
     """
     import time as _time
     import dense_placement
+    time_budget = GRID_SEARCH_TIME_BUDGET if time_budget is None else time_budget
+    search_started = _time.time()
     floor_counts = [dict(c) for c in floor_counts]
     if not ENFORCE_LAYOUT_RULES:
         bases = [compute_room_sizes_and_grid(c) for c in floor_counts]
@@ -3708,6 +3734,8 @@ def choose_shared_grid(floor_counts, compat=None, max_growth=5, time_budget=30.0
                 if worst <= accept:
                     _GRID_CHOICE_CACHE[key] = (a, b)
                     _store_grid_choice(key, (a, b))
+                    logger.info("grid %dx%d chosen for %s: typical worst-floor corridor %.1f%% (%.1fs, %d candidates)",
+                                a, b, floor_counts, 100 * worst, _time.time() - search_started, len(candidates))
                     return a, b
                 if best is None or worst < best[0]:
                     best = (worst, a * b, (a, b))
@@ -3717,10 +3745,16 @@ def choose_shared_grid(floor_counts, compat=None, max_growth=5, time_budget=30.0
     result = best[2] if best else (A0 + 3, B0 + 3)
     _GRID_CHOICE_CACHE[key] = result
     _store_grid_choice(key, result)
+    if best:
+        logger.warning("no grid met the corridor target for %s; using %dx%d (typical worst floor %.1f%%)",
+                       floor_counts, result[0], result[1], 100 * best[0])
+    else:
+        logger.warning("no grid gave clean plans for %s; falling back to %dx%d", floor_counts, *result)
     return result
 
 
-def grow_grid_for_layout_rules(A, B, counts, sizes, compat=None, max_growth=5):
+def grow_grid_for_layout_rules(A: int, B: int, counts: Dict[str, int], sizes: Dict[str, int], compat=None,
+                               max_growth: int = 5) -> Tuple[int, int]:
     """Single-floor version of choose_shared_grid (kept for callers that
     size one floor at a time, e.g. the app)."""
     return choose_shared_grid([counts], compat=compat, max_growth=max_growth)
