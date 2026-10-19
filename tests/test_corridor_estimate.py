@@ -118,3 +118,11 @@ def test_plan_level_ratio_check_follows_the_line_ownership_rule():
     # a 3 x 3 bedroom is 10 x 10 (square) with corridor beside it
     square = {(r, c): "BED" for r in range(3) for c in range(3)}
     assert not zoning._bedroom_ratios_ok(square)
+
+
+def test_baths_on_edge_helper():
+    edge = {(0, 0): "BATH", (0, 1): "BED", (1, 1): "BED", (1, 0): "CORRIDOR", (2, 2): "CORRIDOR"}
+    assert zoning._baths_on_edge(edge, 3, 3)
+    inside = {(1, 1): "BATH", (1, 0): "BED", (0, 0): "CORRIDOR", (2, 2): "CORRIDOR"}
+    assert not zoning._baths_on_edge(inside, 3, 3)
+    assert zoning._baths_on_edge({(1, 1): "BED"}, 3, 3)          # no bathrooms: nothing to place

@@ -2027,6 +2027,56 @@ def ensure_entrance_on_border(tile_id_grid, tileset, verbose=False):
     return grid, all_on_border
 
 
+def ensure_living_side_entrance(tile_id_grid, tileset, verbose=False):
+    """Make sure one entrance touches the living room.
+
+    The planner puts the main entrance in a corridor cell beside the living
+    room, but inside that cell the solver can place the entrance tile where it
+    does not touch the living room, and the entrance cap then keeps whichever
+    entrances touch something, which can be two at the kitchen and none at the
+    living room. If no entrance touches the living room, one is moved onto a
+    border corridor tile that does: a tile with identical edges is swapped in
+    on both tiles (as ensure_entrance_on_border does), so nothing structural
+    changes. The entrance touching the kitchen, if any, is the one that stays;
+    with no suitable tile the grid is left as it is.
+
+    Returns (grid, ok): ok is False only when the living room has no entrance
+    and none could be moved there."""
+    import sys
+    import os
+    sys.path.insert(0, os.path.dirname(__file__))
+    from validity import find_entrance_cells
+
+    grid = [row[:] for row in tile_id_grid]
+    rows, cols = len(grid), len(grid[0])
+    kind = lambda r, c: tileset.tiles[grid[r][c]].room_type
+    cells_of = lambda room_type: {(r, c) for r in range(rows) for c in range(cols) if kind(r, c) == room_type}
+    touches = lambda pos, cells: any((pos[0] + dr, pos[1] + dc) in cells for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+    living, kitchen = cells_of("LIV"), cells_of("KIT")
+    entrances = find_entrance_cells(grid, tileset)
+    if not living or not entrances or any(touches(e, living) for e in entrances):
+        return grid, True
+
+    def same_edges(tile_id, room_type):
+        edges = {d: tileset.tiles[tile_id].edge(d) for d in ("n", "s", "w", "e")}
+        return next((tid for tid, t in tileset.tiles.items()
+                     if t.room_type == room_type and all(t.edge(d) == edges[d] for d in edges)), None)
+
+    # the entrance that does not touch the kitchen is moved first (the kitchen's stays)
+    movers = sorted(entrances, key=lambda e: touches(e, kitchen))
+    targets = [(r, c) for r in range(rows) for c in range(cols)
+               if (r in (0, rows - 1) or c in (0, cols - 1)) and kind(r, c) == "COR" and touches((r, c), living)]
+    for mover in movers:
+        for r, c in targets:
+            new_entrance, old_corridor = same_edges(grid[r][c], "ENT"), same_edges(grid[mover[0]][mover[1]], "COR")
+            if new_entrance is not None and old_corridor is not None:
+                grid[r][c], grid[mover[0]][mover[1]] = new_entrance, old_corridor
+                if verbose:
+                    print(f"  Moved the entrance at {mover} to {(r, c)}, beside the living room.")
+                return grid, True
+    return grid, False
+
+
 def ensure_living_room_entrance_door(tile_id_grid, tileset, verbose=False):
     """Ensure the entrance is directly door-connected to the living room.
 
@@ -2973,6 +3023,12 @@ def _max_suites_on_an_edge(plan, A, B):
     return max(per_edge)
 
 
+def _baths_on_edge(plan, A, B):
+    """True if every bathroom touches the building's outer edge (shorter pipe runs to the stack)."""
+    return all(any(r in (0, A - 1) or c in (0, B - 1) for r, c in bath)
+               for bath in _macro_components({p for p, t in plan.items() if t == "BATH"}))
+
+
 def _balance_sizes(sizes, counts, A, B):
     """Planned room sizes that respect the share rules on an A x B grid: the
     bedrooms are the smallest proportion-valid rectangles that reach
@@ -3385,12 +3441,15 @@ def plan_subgrid_assignment_best(A: int, B: int, room_counts: Dict[str, int], se
     # when none is, among those as clean as the best and within a point of its
     # corridor share.
     # Among the acceptable plans, those meeting the kitchen/bedroom share rules come
-    # first, and of those the ones with at most MAX_SUITES_PER_EDGE suites on any edge.
+    # first, then those with every bathroom on the building edge, then those with at most
+    # MAX_SUITES_PER_EDGE suites on any edge (each preference only narrows what is left).
     best_unclean, best_share = choices[0][0], choices[0][1]
     acceptable = [c for c in choices if not c[0] and c[1] <= CORRIDOR_ACCEPT_SHARE]
     if acceptable:
         fewest = min(c[4] for c in acceptable)
         eligible = [c for c in acceptable if c[4] == fewest]
+        if not plain_only:   # the grid search's plain probes keep the original choice, so the cached grids stay valid
+            eligible = [c for c in eligible if _baths_on_edge(c[3], A, B)] or eligible
         eligible = [c for c in eligible if _max_suites_on_an_edge(c[3], A, B) <= MAX_SUITES_PER_EDGE] or eligible
     else:
         eligible = [c for c in choices if c[0] == best_unclean and c[1] <= best_share + 0.01]

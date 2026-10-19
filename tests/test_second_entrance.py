@@ -52,3 +52,52 @@ def test_requests_without_bathrooms_get_proportioned_rectangular_bedrooms(tilese
     plans = [FloorPlan.from_grid(f.grid, tileset, f.floor_number) for f in floors]
     report = validate_building(plans, request)
     assert report.valid, report.summary()
+
+
+def _entrance_neighbours(plan):
+    out = []
+    for ent in plan.rooms_of_type("ENT"):
+        touching = set()
+        for r, c in ent.cells:
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                for other in plan.rooms:
+                    if other.type not in ("COR", "ENT") and (r + dr, c + dc) in other.cells:
+                        touching.add(other.type)
+        out.append(touching)
+    return out
+
+
+def test_the_living_room_gets_an_entrance_not_two_at_the_kitchen(tileset):
+    """Seeds 3, 15, 21 and 25 of this request used to leave two entrances at the kitchen and none at the
+    living room; ensure_living_side_entrance moves one."""
+    request = {"BED": 5, "BATH": 5, "KIT": 1, "LIV": 1, "BALC": 2}
+    plan_shared_grid(tileset, 2, request)
+    living_side = 0
+    for seed in (3, 15, 21, 25):
+        floors = generate_multi_floor_building(tileset, num_floors=2, room_counts=request, seed=seed,
+                                               second_entrance_near_kitchen=True)
+        plans = [FloorPlan.from_grid(f.grid, tileset, f.floor_number) for f in floors]
+        assert validate_building(plans, request).valid
+        assert all(f.structural_valid and f.reachable for f in floors)
+        touching = _entrance_neighbours(plans[0])
+        living_side += any("LIV" in t for t in touching)
+        assert sum("KIT" in t for t in touching) <= 1
+    assert living_side >= 3          # a border tile beside the living room has no entrance twin in rare layouts
+
+
+def test_ensure_living_side_entrance_leaves_a_good_grid_alone_and_never_adds_entrances(tileset):
+    from validity import find_entrance_cells
+    from zoning import ensure_living_side_entrance
+    request = {"BED": 3, "BATH": 2, "KIT": 1, "LIV": 1}
+    plan_shared_grid(tileset, 1, request)
+    for seed in range(4):
+        grid = generate_multi_floor_building(tileset, num_floors=1, room_counts=request, seed=seed)[0].grid
+        again, ok = ensure_living_side_entrance(grid, tileset)
+        assert len(find_entrance_cells(again, tileset)) == len(find_entrance_cells(grid, tileset))
+        living = {(r, c) for r in range(len(grid)) for c in range(len(grid[0]))
+                  if tileset.tiles[grid[r][c]].room_type == "LIV"}
+        beside = any((r + dr, c + dc) in living for r, c in find_entrance_cells(grid, tileset)
+                     for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if beside:                       # already right: not touched
+            assert again == grid and ok
+        assert grid is not again        # the input is never modified

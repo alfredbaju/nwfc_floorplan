@@ -417,6 +417,20 @@ class LivingShare(Constraint):
 
 
 @register
+class BathroomsOnEdge(Constraint):
+    name = "bathrooms_on_edge"
+    severity = Severity.SOFT
+    weight = 1.0
+    description = "Every bathroom touches the building's outer edge (easier plumbing)."
+
+    def check(self, plan, req):
+        inside = [b for b in plan.rooms_of_type("BATH") if not b.touches_edge(plan.rows, plan.cols)]
+        total = len(plan.rooms_of_type("BATH"))
+        return [self._v(f"bathroom {b.id} is not on the building edge", [b.id], penalty=min(1.0, 1.0 / max(1, total)) * 2)
+                for b in inside]
+
+
+@register
 class SuitesPerEdge(Constraint):
     name = "suites_per_edge"
     severity = Severity.SOFT

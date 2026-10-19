@@ -297,3 +297,10 @@ def test_bedroom_ratio_limits_are_configurable_and_orientation_does_not_matter()
             p, Requirements(corridor_cap=1.0, min_bedroom_share=0.0)).violations}
         assert "bedroom_ratio" in {v.constraint for v in validate_floorplan(
             p, Requirements(corridor_cap=1.0, min_bedroom_share=0.0, min_bedroom_ratio=1.3)).violations}
+
+
+def test_bathrooms_on_edge_is_a_soft_rule():
+    assert "bathrooms_on_edge" not in failed(plan("tbb", "tbb", "..."))       # touches the left edge
+    assert "bathrooms_on_edge" in failed(plan("....", ".tb.", ".tb.", "...."))
+    report = validate_floorplan(plan("....", ".tb.", ".tb.", "...."), Requirements(corridor_cap=1.0))
+    assert all(v.severity is Severity.SOFT for v in report.violations if v.constraint == "bathrooms_on_edge")

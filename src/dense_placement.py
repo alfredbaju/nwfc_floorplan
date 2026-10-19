@@ -618,6 +618,10 @@ def _edge_suites(bed_count, bath_count, bed_size, bath_size, min_aspect_ratio, a
         last[edge] = (x, y, w, bed_h)
         taken |= cells
         bath_left = rng.random() < 0.5
+        if x == 0:                       # a suite against the left or right edge keeps its bathroom on the outer
+            bath_left = True             # side, so the bathroom is on the building edge too
+        elif x + w == W:
+            bath_left = False
         bed_x = x + (bath_w if has_bath and bath_left else 0)
         beds.append([(y + i, bed_x + j) for i in range(bed_h) for j in range(bed_w)])
         if has_bath:

@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import pytest  # noqa: E402
 from tileset import Tileset  # noqa: E402
 from zoning import (  # noqa: E402
+    ensure_living_side_entrance,
     solve_zoned_with_exact_counts,
     compute_room_sizes_and_grid,
     compute_grid_size_for_rooms,
@@ -56,6 +57,7 @@ def _run_full_pipeline(tileset, room_counts, seed, second_entrance_near_kitchen=
     grid, _, _ = repair_connectivity(grid, tileset, prefer_corridor=True, protect_types=("KIT", "BALC"))
     grid, corridor_unified = unify_corridor_network(grid, tileset)
     grid, _ = ensure_entrance_on_border(grid, tileset)
+    grid, _ = ensure_living_side_entrance(grid, tileset)
 
     return grid, results, corridor_unified
 

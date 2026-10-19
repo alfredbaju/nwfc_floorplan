@@ -133,3 +133,19 @@ def test_packed_bedrooms_have_valid_tile_proportions(beds, baths):
             assert dp.bedroom_ratio_ok(3 * h + 1 - lost_rows, 3 * w + 1 - lost_cols), (seed, h, w, lost_rows, lost_cols)
             checked += 1
     assert checked
+
+
+@pytest.mark.parametrize("beds, baths", [(2, 2), (3, 3), (4, 4)])
+def test_edge_suites_keep_their_bathroom_on_the_outer_side(beds, baths):
+    """A suite against the left or right edge has its bathroom between the bedroom and that edge, so the
+    bathroom is on the building edge too (a suite along the top or bottom edge is on it whole)."""
+    checked = 0
+    for seed in range(80):
+        placed = dp._edge_suites(beds, baths, 6, 2, 0.30, set(), W, H, random.Random(seed))
+        if placed is None:
+            continue
+        for bath in placed[1]:
+            r0, r1, c0, c1 = box(bath)
+            assert r0 == 0 or r1 == H - 1 or c0 == 0 or c1 == W - 1, (seed, box(bath))
+            checked += 1
+    assert checked

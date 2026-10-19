@@ -28,6 +28,7 @@ from zoning import (  # noqa: E402
     solve_zoned_with_exact_counts,
     count_actual_room_instances,
     ensure_entrance_on_border,
+    ensure_living_side_entrance,
     choose_shared_grid,
 )
 from wall_cleanup import cleanup_cross_room_edges  # noqa: E402
@@ -274,6 +275,7 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
                                           strict=True, prefer_diverse_adjacency=diverse)
             grid, _, _ = repair_connectivity(grid, tileset, prefer_corridor=True, protect_types=("KIT", "BALC"))
             grid, _ = ensure_entrance_on_border(grid, tileset)
+            grid, _ = ensure_living_side_entrance(grid, tileset)
         else:
             # Upper floors: repair connectivity relative to the
             # staircase (their "entrance" from below) instead of ENT --

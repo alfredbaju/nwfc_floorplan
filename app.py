@@ -37,6 +37,7 @@ from zoning import (  # noqa: E402
     count_actual_room_instances,
     compute_grid_size_for_rooms,
     ensure_entrance_on_border,
+    ensure_living_side_entrance,
 )
 
 DATA_PATH = os.path.join(os.path.dirname(__file__), "data", "tileset_core.json")
@@ -258,6 +259,7 @@ def _generate_single_floor(seed, zoning_enabled, room_counts, A, B, C, enforce_l
             grid, corridor_unified = unify_corridor_network(grid, tileset)
     if zoning_enabled:
         grid, _ = ensure_entrance_on_border(grid, tileset)
+        grid, _ = ensure_living_side_entrance(grid, tileset)
 
     report = validate(grid, tileset)
     actual_counts = count_actual_room_instances(grid, tileset) if zoning_enabled else None
