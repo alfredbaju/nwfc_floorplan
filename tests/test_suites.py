@@ -78,3 +78,58 @@ def test_edge_placement_puts_at_most_two_suites_on_an_edge_and_stays_flush(beds,
 
 def test_edge_placement_declines_when_there_are_more_bathrooms_than_bedrooms():
     assert dp._edge_suites(2, 3, 6, 2, 0.30, set(), W, H, random.Random(0)) is None
+
+
+def test_bedroom_ratio_limits():
+    assert dp.bedroom_ratio_ok(5, 4) and dp.bedroom_ratio_ok(4, 5)       # 1.25, either way round
+    assert dp.bedroom_ratio_ok(3, 2) and dp.bedroom_ratio_ok(10, 15)     # 1.5
+    assert not dp.bedroom_ratio_ok(6, 5) and not dp.bedroom_ratio_ok(4, 4) and not dp.bedroom_ratio_ok(7, 4)
+    assert not dp.bedroom_ratio_ok(0, 5)
+
+
+@pytest.mark.parametrize("kinds", [(0,), (1,), (2,), (1, 0), (2, 1), (2, 1, 0)])
+def test_bed_dims_are_always_proportion_valid_never_smaller_than_planned_and_share_a_height(kinds):
+    for size in range(1, 61):
+        planned = dp.bed_dims(size, kinds)
+        for rng in [None] + [random.Random(seed) for seed in range(25)]:
+            dims = dp.bed_dims(size, kinds, rng)
+            assert set(dims) == set(kinds)
+            for kind, (w, h) in dims.items():
+                assert dp.bedroom_ratio_ok(3 * h + 1, 3 * w + 1 - kind), (size, kind, w, h)
+                assert w * h >= planned[kind][0] * planned[kind][1]
+                assert rng is None or w * h <= dp.SHAPE_AREA_SLACK * planned[kind][0] * planned[kind][1] + 1e-9
+            if 1 in dims and 2 in dims:
+                assert dims[1][1] == dims[2][1]      # bathrooms are as tall as their bedroom: one height, one size
+
+
+def test_kinds_for_counts():
+    assert dp.kinds_for(3, 3) == (1,)
+    assert dp.kinds_for(3, 2) == (1, 0)
+    assert dp.kinds_for(3, 0) == (0,)
+    assert dp.kinds_for(2, 3) == (2, 1)
+    assert dp.kinds_for(2, 4) == (2,)
+
+
+@pytest.mark.parametrize("beds, baths", [(2, 1), (3, 3), (3, 0), (4, 4), (5, 3), (2, 3)])
+def test_packed_bedrooms_have_valid_tile_proportions(beds, baths):
+    """Whatever the packing, a bedroom's finished size (3h+1 x 3w+1 tiles, less a column per bathroom
+    beside it) is within 1.25 to 1.5."""
+    checked = 0
+    for seed in range(40):
+        placed = dp.reserve_suites(beds, baths, 8, 2, avoid=set(), max_width=14, max_height=12, rng=random.Random(seed))
+        bed_fps, bath_fps = placed[0], placed[1]
+        if len(bed_fps) != beds:
+            continue
+        for bed in bed_fps:
+            r0, r1, c0, c1 = box(bed)
+            h, w = r1 - r0 + 1, c1 - c0 + 1
+            lost_rows = lost_cols = 0
+            for bath in bath_fps:
+                if any(abs(r - rb) + abs(c - cb) == 1 for r, c in bed for rb, cb in bath):
+                    if box(bath)[:2] == (r0, r1):
+                        lost_cols += 1     # beside the bedroom: it takes a column of tiles
+                    else:
+                        lost_rows += 1     # above or below (a rotated suite): it takes a row
+            assert dp.bedroom_ratio_ok(3 * h + 1 - lost_rows, 3 * w + 1 - lost_cols), (seed, h, w, lost_rows, lost_cols)
+            checked += 1
+    assert checked

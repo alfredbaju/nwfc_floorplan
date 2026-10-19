@@ -25,7 +25,7 @@ from entrance_cap import cap_entrance_count  # noqa: E402
 from room_connections import enforce_room_connection_rules  # noqa: E402
 from validity import validate, find_entrance_cells  # noqa: E402
 from wfc_core import DIRS  # noqa: E402
-from multi_floor import generate_multi_floor_building  # noqa: E402
+from multi_floor import generate_multi_floor_building, plan_shared_grid  # noqa: E402
 
 DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "tileset_core.json")
 
@@ -37,7 +37,7 @@ def tileset():
 
 def _run_full_pipeline(tileset, room_counts, seed, second_entrance_near_kitchen=False):
     """Runs the exact pipeline app.py uses, for a single floor."""
-    A, B, sizes, corridor_target = compute_room_sizes_and_grid(room_counts)
+    A, B = plan_shared_grid(tileset, 1, room_counts)   # the grid the app and service use (the legacy sizing is too small for today's rules)
     random.seed(seed)
     grid, plan, attempts, matched = solve_zoned_with_exact_counts(
         tileset, A=A, B=B, C=4, room_counts=room_counts, max_attempts=25,

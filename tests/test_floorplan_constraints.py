@@ -25,6 +25,8 @@ def failed(p, **req):
     """Names of the constraints a plan violates. The corridor cap is off
     unless a test sets it: these tiny hand-drawn plans are mostly corridor."""
     req.setdefault("corridor_cap", 1.0)
+    req.setdefault("min_bedroom_ratio", 0.0)   # hand-drawn bedrooms are not proportioned; the ratio rule has its own test
+    req.setdefault("max_bedroom_ratio", 99.0)
     report = validate_floorplan(p, Requirements(**req))
     return {v.constraint for v in report.violations}
 
@@ -91,7 +93,8 @@ def test_to_dict_is_json_serialisable():
 
 def test_good_plan_has_no_hard_violations():
     report = validate_floorplan(GOOD, Requirements(room_counts={"BED": 2, "BATH": 2, "KIT": 1, "LIV": 1},
-                                                    corridor_cap=0.4, min_bedroom_share=0.2))   # hand-drawn: 8 of 35 cells are bedroom
+                                                    corridor_cap=0.4, min_bedroom_share=0.2,
+                                                    min_bedroom_ratio=0.0, max_bedroom_ratio=99.0))   # hand-drawn: 8 of 35 cells are bedroom
     assert report.valid, report.summary()
 
 
@@ -167,7 +170,7 @@ def test_clean_plan_scores_higher_than_flawed_one():
 
 def test_soft_violation_does_not_invalidate():
     thin = plan("bbbbbbbb", "........")
-    report = validate_floorplan(thin, Requirements(corridor_cap=1.0))
+    report = validate_floorplan(thin, Requirements(corridor_cap=1.0, min_bedroom_ratio=0.0, max_bedroom_ratio=99.0))
     assert report.valid
     assert {v.constraint for v in report.soft_violations} == {"room_proportions"}
     assert 0 < report.quality_score < 100
@@ -201,7 +204,8 @@ def test_every_constraint_is_documented_and_unique():
 
 
 def test_building_rules():
-    loose = Requirements(corridor_cap=1.0, min_bedroom_share=0.0, max_kitchen_share=1.0)   # tiny hand-drawn plans
+    loose = Requirements(corridor_cap=1.0, min_bedroom_share=0.0, max_kitchen_share=1.0,
+                         min_bedroom_ratio=0.0, max_bedroom_ratio=99.0)   # tiny hand-drawn plans
     a = plan("S..", "..b", floor=1)
     b = plan("S..", "..b", floor=2)
     ok = validate_building([a, b], {"BED": 2}, loose)
@@ -266,3 +270,30 @@ def test_building_validation_passes_new_thresholds_to_every_floor():
     relaxed = validate_building([big_kitchen], None, Requirements(max_kitchen_share=0.9))
     assert any(v.constraint == "kitchen_share" for v in strict.floors[0].violations)
     assert not any(v.constraint == "kitchen_share" for v in relaxed.floors[0].violations)
+
+
+@pytest.mark.parametrize("rows, cols, ok", [
+    (5, 4, True),        # 1.25: the lower limit
+    (3, 2, True),        # 1.5: the upper limit
+    (4, 3, True),        # 1.33
+    (4, 4, False),       # square
+    (5, 3, False),       # 1.67
+    (1, 6, False),       # a sliver
+    (6, 5, False),       # 1.2
+])
+def test_bedroom_ratio_is_a_hard_rule_from_1_25_to_1_5(rows, cols, ok):
+    p = FloorPlan.from_type_grid([["BED"] * cols for _ in range(rows)] + [["COR"] * cols], None)
+    report = validate_floorplan(p, Requirements(corridor_cap=1.0, min_bedroom_share=0.0))
+    flagged = [v for v in report.violations if v.constraint == "bedroom_ratio"]
+    assert (not flagged) == ok
+    assert all(v.severity is Severity.HARD for v in flagged)
+
+
+def test_bedroom_ratio_limits_are_configurable_and_orientation_does_not_matter():
+    tall = FloorPlan.from_type_grid([["BED"] * 4 for _ in range(5)] + [["COR"] * 4], None)    # 5 x 4 tiles
+    wide = FloorPlan.from_type_grid([["BED"] * 5 for _ in range(4)] + [["COR"] * 5], None)    # 4 x 5 tiles
+    for p in (tall, wide):
+        assert "bedroom_ratio" not in {v.constraint for v in validate_floorplan(
+            p, Requirements(corridor_cap=1.0, min_bedroom_share=0.0)).violations}
+        assert "bedroom_ratio" in {v.constraint for v in validate_floorplan(
+            p, Requirements(corridor_cap=1.0, min_bedroom_share=0.0, min_bedroom_ratio=1.3)).violations}

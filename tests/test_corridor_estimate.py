@@ -83,3 +83,38 @@ def test_share_rules_balancing_and_edge_count_helpers():
     row = {(0, c): "BED" if c % 2 == 0 else "BATH" for c in range(6)}
     row.update({(r, c): "CORRIDOR" for r in range(1, 3) for c in range(6)})
     assert zoning._max_suites_on_an_edge(row, 3, 6) == 3
+
+
+def test_bedroom_tile_dimensions_are_predicted_exactly_from_the_plan(tileset):
+    """The ratio rule is only ironclad if the plan-level prediction equals the finished floor's bedrooms."""
+    from floorplan import FloorPlan
+    from multi_floor import plan_shared_grid
+    compared = 0
+    for counts in ({"BED": 3, "BATH": 2, "KIT": 1, "LIV": 1}, {"BED": 4, "BATH": 4, "KIT": 1, "LIV": 1},
+                   {"BED": 3, "BATH": 0, "KIT": 1, "LIV": 1}):
+        A, B = plan_shared_grid(tileset, 1, counts)
+        for seed in range(3):
+            random.seed(seed)
+            tile_grid, plan, _, _ = zoning.solve_zoned_with_exact_counts(
+                tileset, A=A, B=B, C=4, room_counts=dict(counts), flip=(seed % 2 == 0, seed % 3 == 0))
+            if not (zoning._plan_is_clean(plan, A, B) and zoning._plan_counts_match(plan, counts)):
+                continue
+            actual = FloorPlan.from_grid(tile_grid, tileset, 1)
+            measured = sorted(tuple(sorted((r.bbox[1] - r.bbox[0] + 1, r.bbox[3] - r.bbox[2] + 1))) for r in actual.rooms_of_type("BED"))
+            assert measured == sorted(tuple(sorted(d)) for d in zoning._bedroom_tile_dims(plan))
+            compared += 1
+    assert compared >= 6
+
+
+def test_plan_level_ratio_check_follows_the_line_ownership_rule():
+    # a 4 x 3 bedroom with a bathroom to its right: 13 x 9 tiles = 1.44 (the bathroom takes a column)
+    ok = {(r, c): "BED" for r in range(4) for c in range(3)}
+    ok.update({(r, 3): "BATH" for r in range(4)})
+    assert list(zoning._bedroom_tile_dims(ok)) == [(13, 9)] and zoning._bedroom_ratios_ok(ok)
+    # the same bedroom beside corridor keeps its column: 13 x 10 = 1.3, still fine
+    free = {(r, c): "BED" for r in range(4) for c in range(3)}
+    free.update({(r, 3): "CORRIDOR" for r in range(4)})
+    assert list(zoning._bedroom_tile_dims(free)) == [(13, 10)] and zoning._bedroom_ratios_ok(free)
+    # a 3 x 3 bedroom is 10 x 10 (square) with corridor beside it
+    square = {(r, c): "BED" for r in range(3) for c in range(3)}
+    assert not zoning._bedroom_ratios_ok(square)

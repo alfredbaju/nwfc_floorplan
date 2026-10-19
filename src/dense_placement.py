@@ -19,7 +19,92 @@ are fixed here:
     own width independently and taking the max (which wasted space
     whenever the two widths didn't match).
 """
+import functools
 import math
+
+# Bedroom proportions: long side to short side, measured on the finished tiles.
+# A room of h x w planner cells is (3h+1) x (3w+1) tiles, but a bathroom beside
+# it takes the shared tile line (it outranks the bedroom there), so a bedroom
+# with a bathroom on one side is one tile column narrower, on both sides two.
+# "kind" = number of bathrooms beside a bedroom: 0 (none), 1 (suite), 2 (double).
+BEDROOM_RATIO_MIN, BEDROOM_RATIO_MAX = 1.25, 1.5
+
+
+def bedroom_ratio_ok(rows, cols):
+    """True if a bedroom of this many tile rows and columns has a long:short ratio within the limits."""
+    lo, hi = sorted((rows, cols))
+    return lo > 0 and BEDROOM_RATIO_MIN - 1e-9 <= hi / lo <= BEDROOM_RATIO_MAX + 1e-9
+
+
+@functools.lru_cache(maxsize=None)
+def _ratio_shapes(kind):
+    """Every (h, w) in planner cells whose tile proportions are within the limits."""
+    return tuple((h, w) for h in range(1, 13) for w in range(1, 13) if bedroom_ratio_ok(3 * h + 1, 3 * w + 1 - kind))
+
+
+def kinds_for(bed_count, bath_count):
+    """The bedroom kinds a floor with these counts has (see BEDROOM_RATIO_MIN)."""
+    n_with_bath = min(bed_count, bath_count)
+    n_double = min(max(0, bath_count - bed_count), bed_count)
+    return tuple(k for k, n in ((2, n_double), (1, n_with_bath - n_double), (0, bed_count - n_with_bath)) if n > 0)
+
+
+SHAPE_AREA_SLACK = 1.6   # with an rng, shapes up to this multiple of the nearest shape's area are candidates
+
+
+def bed_dims(size, kinds=(1,), rng=None):
+    """{kind: (width, height)} in planner cells: for each kind the proportion-valid shape whose
+    area is closest to `size` (the larger one on a tie). Kinds 1 and 2 share one height, so
+    every bathroom, as tall as its bedroom, is the same size.
+
+    With an rng the shape is drawn at random from the valid shapes whose area is at least that of
+    the nearest one (so a bedroom is never smaller than planned) and at most SHAPE_AREA_SLACK
+    times it, so that a floor can find a bedroom shape that fits its grid without wasted space."""
+    kinds, out = set(kinds), {}
+    nearest = lambda shapes: min(shapes, key=lambda hw: (abs(hw[0] * hw[1] - size), -hw[0] * hw[1], hw))
+    with_bath = kinds & {1, 2}
+    heights = {}                       # h -> {kind: [(h, w), ...]} for the heights every bath-side kind has a shape at
+    if with_bath:
+        for h in range(1, 13):
+            options = {k: [hw for hw in _ratio_shapes(k) if hw[0] == h] for k in with_bath}
+            if all(options.values()):
+                heights[h] = options
+        best_h = min(heights, key=lambda h: (sum(abs(hw[0] * hw[1] - size) for hw in (nearest(v) for v in heights[h].values())), h))
+        base = {k: nearest(v) for k, v in heights[best_h].items()}
+        planned = {k: hw[0] * hw[1] for k, hw in base.items()}
+    if 0 in kinds:
+        base0 = nearest(_ratio_shapes(0))
+    if rng is None:
+        if with_bath:
+            out.update({k: (w, h) for k, (h, w) in base.items()})
+        if 0 in kinds:
+            out[0] = (base0[1], base0[0])
+        return out
+    in_window = lambda hw, area: area <= hw[0] * hw[1] <= SHAPE_AREA_SLACK * area
+    if with_bath:
+        usable = [h for h, options in heights.items()
+                  if all(any(in_window(hw, planned[k]) for hw in v) for k, v in options.items())]
+        h = rng.choice(usable)
+        out.update({k: (w, hh) for k, v in heights[h].items()
+                    for hh, w in [rng.choice([hw for hw in v if in_window(hw, planned[k])])]})
+    if 0 in kinds:
+        h, w = rng.choice([hw for hw in _ratio_shapes(0) if in_window(hw, base0[0] * base0[1])])
+        out[0] = (w, h)
+    return out
+
+
+def bed_shapes_at_least(size, kind, rng=None):
+    """Every proportion-valid bedroom shape (width, height) of at least `size` planner cells, best
+    first: with an rng one drawn from those up to SHAPE_AREA_SLACK times the smallest area leads,
+    and the rest follow by area, so a placer can fall back to the next shape when one does not fit."""
+    shapes = sorted((hw for hw in _ratio_shapes(kind) if hw[0] * hw[1] >= size), key=lambda hw: (hw[0] * hw[1], hw))
+    if not shapes:
+        shapes = [max(_ratio_shapes(kind), key=lambda hw: hw[0] * hw[1])]
+    if rng is not None:
+        area = shapes[0][0] * shapes[0][1]
+        first = rng.choice([hw for hw in shapes if hw[0] * hw[1] <= SHAPE_AREA_SLACK * area])
+        shapes = [first] + [hw for hw in shapes if hw != first]
+    return [(w, h) for h, w in shapes]
 
 
 def _room_dims_for_size(size, min_aspect_ratio=0.30):
@@ -335,11 +420,12 @@ def reserve_bed_bath_layout_packed(bed_count, bath_count, bed_size, bath_size,
     return bed_footprints, bath_footprints, total_height, total_width
 
 
-def suite_bath_dims(bed_size, bath_size, min_aspect_ratio=0.30):
+def suite_bath_dims(bed_size, bath_size, kinds=(1,)):
     """(width, height) of every bathroom in a suite layout: exactly as
     tall as the bedroom it sits against, so the bathroom's full length
     lines up with the bedroom's full side."""
-    _, bed_h = _room_dims_for_size(bed_size, min_aspect_ratio)
+    dims = bed_dims(bed_size, kinds)
+    _, bed_h = dims[1] if 1 in dims else dims[2]
     return max(1, math.ceil(bath_size / bed_h)), bed_h
 
 
@@ -369,19 +455,23 @@ def _reserve_suites_upright(bed_count, bath_count, bed_size, bath_size,
     avoid = avoid or set()
     if bed_count <= 0:
         return [], [], 0, 0
-    bed_w, bed_h = _room_dims_for_size(bed_size, min_aspect_ratio)
-    bath_w, _ = suite_bath_dims(bed_size, bath_size, min_aspect_ratio)
+    kinds = kinds_for(bed_count, bath_count)
+    dims = bed_dims(bed_size, kinds, rng)      # bedroom shapes with valid proportions, per kind (seeded draw)
+    bath_w = max(1, math.ceil(bath_size / next((dims[k][1] for k in (1, 2) if k in dims), 1)))   # bathrooms are as tall as their bedroom
 
     n_with_bath = min(bed_count, bath_count)
     n_double = min(max(0, bath_count - bed_count), bed_count)
     units = []  # (kind, width, height)
     for i in range(bed_count):
         if i < n_double:
-            units.append(("DOUBLE", bath_w + bed_w + bath_w, bed_h))
+            bw, bh = dims[2]
+            units.append(("DOUBLE", bath_w + bw + bath_w, bh))
         elif i < n_with_bath:
-            units.append(("SUITE", bed_w + bath_w, bed_h))
+            bw, bh = dims[1]
+            units.append(("SUITE", bw + bath_w, bh))
         else:
-            units.append(("BED", bed_w, bed_h))
+            bw, bh = dims[0]
+            units.append(("BED", bw, bh))
     if rng is not None:
         rng.shuffle(units)  # which bedroom gets which bathroom layout varies with the seed
     units.sort(key=lambda u: -u[2])  # stable: equal-height units keep the shuffled order
@@ -411,14 +501,16 @@ def _reserve_suites_upright(bed_count, bath_count, bed_size, bath_size,
                     shelf_x, shelf_height = oy, 0
                 guard += 1
             if kind == "DOUBLE":
-                baths.append(rect(shelf_y, shelf_x, bath_w, bed_h))
-                beds.append(rect(shelf_y, shelf_x + bath_w, bed_w, bed_h))
-                baths.append(rect(shelf_y, shelf_x + bath_w + bed_w, bath_w, bed_h))
+                bed_w = w - 2 * bath_w
+                baths.append(rect(shelf_y, shelf_x, bath_w, h))
+                beds.append(rect(shelf_y, shelf_x + bath_w, bed_w, h))
+                baths.append(rect(shelf_y, shelf_x + bath_w + bed_w, bath_w, h))
             elif kind == "SUITE":
-                beds.append(rect(shelf_y, shelf_x, bed_w, bed_h))
-                baths.append(rect(shelf_y, shelf_x + bed_w, bath_w, bed_h))
+                bed_w = w - bath_w
+                beds.append(rect(shelf_y, shelf_x, bed_w, h))
+                baths.append(rect(shelf_y, shelf_x + bed_w, bath_w, h))
             else:
-                beds.append(rect(shelf_y, shelf_x, bed_w, bed_h))
+                beds.append(rect(shelf_y, shelf_x, w, h))
             shelf_x += w + min_buffer
             shelf_height = max(shelf_height, h)
             max_x_used = max(max_x_used, shelf_x - min_buffer)
@@ -489,8 +581,9 @@ def _edge_suites(bed_count, bath_count, bed_size, bath_size, min_aspect_ratio, a
         return None
     avoid = set(avoid or ())
     W, H = max_width, max_height
-    bed_w, bed_h = _room_dims_for_size(bed_size, min_aspect_ratio)
-    bath_w, _ = suite_bath_dims(bed_size, bath_size, min_aspect_ratio)
+    kinds = kinds_for(bed_count, bath_count)
+    dims = bed_dims(bed_size, kinds, rng)      # bedroom shapes with valid proportions, per kind
+    bath_w = max(1, math.ceil(bath_size / next((dims[k][1] for k in (1, 2) if k in dims), 1)))   # bathrooms are as tall as their bedroom
     with_bath = [True] * bath_count + [False] * (bed_count - bath_count)
     rng.shuffle(with_bath)
     count = {"T": 0, "B": 0, "L": 0, "R": 0}
@@ -501,6 +594,7 @@ def _edge_suites(bed_count, bath_count, bed_size, bath_size, min_aspect_ratio, a
         return [e for e, hit in (("T", y == 0), ("B", y + h == H), ("L", x == 0), ("R", x + w == W)) if hit]
 
     for has_bath in with_bath:
+        bed_w, bed_h = dims[1 if has_bath else 0]
         w = bed_w + (bath_w if has_bath else 0)
         options = []
         for edge in "TBLR":

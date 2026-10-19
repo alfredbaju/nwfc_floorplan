@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import logging
+import itertools
 import math
 import os
 import random
@@ -1109,7 +1110,7 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
     bed_n = room_counts.get("BED", 0)
     bath_n = room_counts.get("BATH", 0)
     dense_deferred_baths = 0
-    if bed_n > 0 and bath_n > 0:
+    if bed_n > 0:   # bedrooms without a bathroom are packed here too, in proportion-valid shapes
         import dense_placement
         occupied = {pos for pos, t in assignment.items() if t is not None}
         bed_fps, bath_fps, _, _ = dense_placement.reserve_suites(
@@ -1194,7 +1195,9 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
             seeds = [p for p in free_now if any(nb in bed_cells_now for nb in _n4(p))]
             rng.shuffle(seeds)
             placed_fp = None
-            sb_w, sb_h = dense_placement.suite_bath_dims(sizes.get("BED", 2), bath_sz)
+            # every bathroom is the size of the ones already placed with the suites
+            sb_h = len({r for r, _ in bath_fps[0]})
+            sb_w = len({c for _, c in bath_fps[0]})
             for seed_cell in seeds[:40]:
                 fp = (_try_claim_rectangle(seed_cell, sb_w, sb_h, free_set)
                       or _try_claim_rectangle(seed_cell, sb_h, sb_w, free_set)
@@ -1685,6 +1688,18 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
                 # for space in the same footprint search.
                 min_aspect_ratio = 0.667 if room_type in ("BED", "LIV") else 0.0
 
+                def claim(seed_pos):
+                    """A footprint for this room at seed_pos; bedrooms only as proportion-valid rectangles."""
+                    if room_type != "BED":
+                        return _claim_footprint_regular(seed_pos, size, remaining_positions, rng)
+                    import dense_placement
+                    available = set(remaining_positions)
+                    for w, h in dense_placement.bed_shapes_at_least(size, 0, rng):
+                        claimed = _try_claim_rectangle(seed_pos, w, h, available) or _try_claim_rectangle(seed_pos, h, w, available)
+                        if claimed is not None:
+                            return claimed
+                    return None
+
                 extra_candidate_limit = 60 if (room_counts.get("BED", 0) + room_counts.get("BATH", 0) >= 8) else 20
                 extra_candidates = [p for p in remaining_positions if p not in candidates][:extra_candidate_limit]
                 broader_candidates = candidates + extra_candidates
@@ -1692,7 +1707,7 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
                 # Pass 1: satisfy both constraints together.
                 footprint = None
                 for candidate_seed in broader_candidates:
-                    trial = _claim_footprint_regular(candidate_seed, size, remaining_positions, rng)
+                    trial = claim(candidate_seed)
                     if (trial is not None and len(trial) >= size and not touches_same_type(trial)
                             and macro_aspect_ratio(trial) >= min_aspect_ratio):
                         footprint = trial
@@ -1703,7 +1718,7 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
                 # severe, more visible problem of the two.
                 if footprint is None and min_aspect_ratio > 0:
                     for candidate_seed in broader_candidates:
-                        trial = _claim_footprint_regular(candidate_seed, size, remaining_positions, rng)
+                        trial = claim(candidate_seed)
                         if trial is not None and len(trial) >= size and macro_aspect_ratio(trial) >= min_aspect_ratio:
                             footprint = trial
                             break
@@ -1712,7 +1727,7 @@ def plan_subgrid_assignment(A, B, room_counts, seed=None, forced_positions=None,
                 # trying to avoid same-type adjacency.
                 if footprint is None:
                     for candidate_seed in broader_candidates:
-                        trial = _claim_footprint_regular(candidate_seed, size, remaining_positions, rng)
+                        trial = claim(candidate_seed)
                         if trial is not None and len(trial) >= size and not touches_same_type(trial):
                             footprint = trial
                             break
@@ -2532,6 +2547,27 @@ def score_macro_plan(plan, A, B, room_counts, room_sizes, target_corridor_share=
 FORBID_LIV_BALC_CONTACT = True
 
 
+_OUTRANKS_BED = ("LIV", "KIT", "BATH")   # zones that take a shared tile line from a bedroom (nwfc._LINE_PRIORITY)
+
+
+def _bedroom_tile_dims(plan):
+    """(rows, columns) in finished tiles of every bedroom in a macro plan. A bedroom of
+    h x w subgrids is (3h+1) x (3w+1) tiles, minus one tile row/column on each side where a
+    bathroom (or kitchen, living room) sits against it, because that zone owns the shared line."""
+    for bed in _macro_components({p for p, t in plan.items() if t == "BED"}):
+        r0, r1, c0, c1 = _macro_bbox(bed)
+        lost = lambda cells: int(any(plan.get(q) in _OUTRANKS_BED for q in cells))
+        yield (3 * (r1 - r0 + 1) + 1 - lost((r0 - 1, c) for c in range(c0, c1 + 1)) - lost((r1 + 1, c) for c in range(c0, c1 + 1)),
+               3 * (c1 - c0 + 1) + 1 - lost((r, c0 - 1) for r in range(r0, r1 + 1)) - lost((r, c1 + 1) for r in range(r0, r1 + 1)))
+
+
+def _bedroom_ratios_ok(plan):
+    """True if every bedroom will come out with a long:short ratio within
+    dense_placement.BEDROOM_RATIO_MIN..MAX in finished tiles."""
+    from dense_placement import bedroom_ratio_ok
+    return all(bedroom_ratio_ok(rows, cols) for rows, cols in _bedroom_tile_dims(plan))
+
+
 def _plan_is_clean(plan, A=None, B=None):
     """True if the plan meets the hard layout rules: living room is a
     solid rectangle on the building edge, the corridor is one connected
@@ -2584,7 +2620,7 @@ def _plan_is_clean(plan, A=None, B=None):
             bed_boxes = [_macro_bbox(c) for c in beds]
             if not all(any(_macro_flush(b, bb) for bb in bed_boxes) for b in boxes):
                 return False
-    return True
+    return _bedroom_ratios_ok(plan)
 
 
 def _plan_counts_match(plan, room_counts) -> bool:
@@ -2939,19 +2975,25 @@ def _max_suites_on_an_edge(plan, A, B):
 
 def _balance_sizes(sizes, counts, A, B):
     """Planned room sizes that respect the share rules on an A x B grid: the
-    bedrooms are the smallest rectangles that reach BEDROOM_TARGET_SHARE of the
-    floor together (bathrooms keep their size, at most 40% of a bedroom), and the kitchen and living room are
-    not planned larger than their caps allow."""
+    bedrooms are the smallest proportion-valid rectangles that reach
+    BEDROOM_TARGET_SHARE of the floor together (bathrooms keep their size, at
+    most 40% of a bedroom), and the kitchen and living room are not planned
+    larger than their caps allow."""
     import dense_placement
     n, out = A * B, dict(sizes)
-    if counts.get("BED", 0):
-        # the smallest bedroom rectangle whose tile area (a room of h x w subgrids is
-        # (3h+1) x (3w+1) tiles) puts the bedrooms at the target share of the floor
+    beds, baths = counts.get("BED", 0), counts.get("BATH", 0)
+    if beds:
+        # tile area of the bedrooms for a planned size: a room of h x w subgrids is
+        # (3h+1) x (3w+1) tiles, less one column per bathroom beside it
         tiles = (3 * A + 1) * (3 * B + 1)
-        size = 4
+        n_with_bath = min(beds, baths)
+        n_double = min(max(0, baths - beds), beds)
+        per_kind = {2: n_double, 1: n_with_bath - n_double, 0: beds - n_with_bath}
+        kinds = dense_placement.kinds_for(beds, baths)
+        size = 1
         while size < n:
-            w, h = dense_placement._room_dims_for_size(size)
-            if counts["BED"] * (3 * h + 1) * (3 * w + 1) >= BEDROOM_TARGET_SHARE * tiles:
+            dims = dense_placement.bed_dims(size, kinds)
+            if sum(per_kind[k] * (3 * h + 1) * (3 * w + 1 - k) for k, (w, h) in dims.items()) >= BEDROOM_TARGET_SHARE * tiles:
                 break
             size += 1
         out["BED"] = size
@@ -3069,14 +3111,19 @@ def _trim_corridor(plan, A, B, target_share=None, kitchen_ratio=None):
             return new_n <= int(0.16 * total)
         return new_n <= max(16, int(0.30 * total)) and aspect >= 0.4  # BED
 
-    def strips_of(comp):
+    def strips_of(comp, depth=1):
+        """Cells to add on each side of `comp`, 1..depth strips deep. A bedroom has to jump
+        between proportion-valid shapes, which can take several strips at once."""
         r0, r1, c0, c1 = _macro_bbox(comp)
-        return [
-            [(r0 - 1, c) for c in range(c0, c1 + 1)],
-            [(r1 + 1, c) for c in range(c0, c1 + 1)],
-            [(r, c0 - 1) for r in range(r0, r1 + 1)],
-            [(r, c1 + 1) for r in range(r0, r1 + 1)],
-        ]
+        out = []
+        for d in range(1, depth + 1):
+            out += [
+                [(r, c) for r in range(r0 - d, r0) for c in range(c0, c1 + 1)],
+                [(r, c) for r in range(r1 + 1, r1 + d + 1) for c in range(c0, c1 + 1)],
+                [(r, c) for r in range(r0, r1 + 1) for c in range(c0 - d, c0)],
+                [(r, c) for r in range(r0, r1 + 1) for c in range(c1 + 1, c1 + d + 1)],
+            ]
+        return out
 
     def valid_after():
         if comp_counts() != base_counts:
@@ -3099,25 +3146,23 @@ def _trim_corridor(plan, A, B, target_share=None, kitchen_ratio=None):
                 suites.append(bed.union(*mine))
         if not suites:
             return False
-        for direction in (-1, 1):
+        for direction, rows in itertools.product((-1, 1), (1, 2, 3)):
             strips = []
             for suite in suites:
                 r0, r1, c0, c1 = _macro_bbox(suite)
-                row = r0 - 1 if direction < 0 else r1 + 1
-                strips.append([(row, c) for c in range(c0, c1 + 1)])
+                span = range(r0 - rows, r0) if direction < 0 else range(r1 + 1, r1 + rows + 1)
+                strips.append([(row, c) for row in span for c in range(c0, c1 + 1)])
             flat = [c for st in strips for c in st]
             if len(set(flat)) != len(flat) or any(plan.get(c) != "CORRIDOR" for c in flat):
                 continue
             saved = {}
             for suite, st in zip(suites, strips):
+                r0, r1, _, _ = _macro_bbox(suite)
                 for c in st:
-                    # bed cells vs bath cells: take the type of the room above/below
-                    below = (c[0] + 1, c[1]) if direction < 0 else (c[0] - 1, c[1])
+                    # bed cells vs bath cells: take the type of the suite's edge row
                     saved[c] = plan[c]
-                    plan[c] = plan[below]
-            if valid_after() and all(
-                    sum(1 for q, t in plan.items() if t == "BED") <= max(16 * len(beds), int(0.5 * total))
-                    for _ in (0,)):
+                    plan[c] = plan[(r0 if direction < 0 else r1, c[1])]
+            if valid_after() and sum(1 for q, t in plan.items() if t == "BED") <= max(16 * len(beds), int(0.5 * total)):
                 return True
             plan.update(saved)
         return False
@@ -3134,7 +3179,7 @@ def _trim_corridor(plan, A, B, target_share=None, kitchen_ratio=None):
         for rt in (("BED",) if corridor_ok and beds_short else order):
             best = None
             for comp in _macro_components({q for q, t in plan.items() if t == rt}):
-                for strip in strips_of(comp):
+                for strip in strips_of(comp, 3 if rt == "BED" else 1):
                     if not strip or any(plan.get(c) != "CORRIDOR" for c in strip):
                         continue
                     if not size_ok(rt, comp, strip):
@@ -3359,13 +3404,18 @@ def _flip_cell(p, A, B, flip):
     return (A - 1 - p[0] if flip[0] else p[0], B - 1 - p[1] if flip[1] else p[1])
 
 
+class PlanNotEligible(Exception):
+    """No macro plan met every layout rule (clean, under the corridor cap, kitchen and bedroom shares)
+    within the search: raised only in strict mode, so a caller can choose another stair position."""
+
+
 def solve_zoned_with_exact_counts(tileset, A: int, B: int, C: int, room_counts: Dict[str, int],
                                    max_attempts: int = 30, enforce_layer2: bool = True, context_scorer=None,
                                    max_exterior_backtracks: int = 50, forced_positions=None,
                                    second_entrance_near_kitchen: bool = False,
                                    quality_search_time_budget: float = 6.0, verbose: bool = False,
                                    preferred_positions=None,
-                                   flip: Optional[Tuple[bool, bool]] = None,
+                                   flip: Optional[Tuple[bool, bool]] = None, strict: bool = False,
                                    ) -> Tuple[Optional[List[List[str]]], Dict[Tuple[int, int], str], int, bool]:
     """The recommended entry point for room-count-controlled generation.
 
@@ -3445,12 +3495,13 @@ def solve_zoned_with_exact_counts(tileset, A: int, B: int, C: int, room_counts: 
             # of burning the whole time budget.
             choice = None
             clean_seen = False
-            for _replan in range(0 if clean_plans_unreachable else (2 if share_search_failed else 24)):
+            for _replan in range(0 if clean_plans_unreachable else (2 if (share_search_failed or strict) else 24)):
                 plan = plan_subgrid_assignment_best(A, B, room_counts, seed=attempt_seed, forced_positions=forced_positions,
                                                 compat=tileset.is_room_compatible,
                                                 room_sizes=room_sizes, corridor_target=corridor_target,
                                                 second_entrance_near_kitchen=second_entrance_near_kitchen,
-                                                preferred_positions=preferred_positions)
+                                                preferred_positions=preferred_positions,
+                                                **({"n_candidates": 20, "max_search_factor": 1} if strict else {}))
                 is_clean = _plan_is_clean(plan, A, B) and _plan_counts_match(plan, room_counts)
                 shares = estimated_tile_shares(plan, A, B)
                 share = shares.get("CORRIDOR", 0.0) + shares.get("CORRIDOR_ENTRANCE", 0.0)
@@ -3480,6 +3531,8 @@ def solve_zoned_with_exact_counts(tileset, A: int, B: int, C: int, room_counts: 
                     # clean plans exist but none under the corridor cap:
                     # later attempts search less before taking the best
                     share_search_failed = True
+            if strict and (choice is None or choice[0][0] or choice[0][1]):
+                raise PlanNotEligible(f"no acceptable plan on a {A}x{B} grid for {room_counts}")
             if choice is not None and not clean_plans_unreachable:
                 plan = choice[1]
             elif clean_plans_unreachable and choice is not None and attempt == 0:
@@ -3640,7 +3693,7 @@ GRID_SEARCH_TIME_BUDGET = 600.0  # a safety net only: the search is deterministi
 
 # Bump when the layout rules or planner change enough that earlier grid
 # choices may be wrong: the on-disk grid cache is keyed on it.
-GRID_CACHE_VERSION = "2026-10-19f"
+GRID_CACHE_VERSION = "2026-10-19o"
 _GRID_CACHE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "grid_cache.json")
 
 

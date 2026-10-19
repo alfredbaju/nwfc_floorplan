@@ -102,6 +102,10 @@ Enforced by the generator and re-checked independently by `constraints.py` on ev
 - Every bathroom is flush against a full side of a bedroom; all bathrooms on a floor are the same size.
 - Bathrooms touch only bedrooms, other bathrooms and corridor; the kitchen touches no bedroom, bathroom or living room.
 - The kitchen is at most 20% of the floor; the bedrooms together are at least 25% (the planner aims at 27%).
+- Every bedroom's long side is 1.25 to 1.5 times its short side, measured on the finished tiles. A bedroom of h x w
+  planner cells is (3h+1) x (3w+1) tiles, one row or column fewer on each side a bathroom shares a wall with it, so the
+  planner only uses bedroom shapes that come out right (2x3, 4x3, 3x5, 5x4 cells and so on) and predicts the finished
+  size exactly.
 - Balconies touch the exterior wall; placement keeps them off bathrooms, the kitchen and the staircase.
 - Every room is reachable, none is isolated.
 
@@ -114,7 +118,10 @@ room (not implemented by the generator), room proportions, kitchen/living balanc
 Latest check (my own validation runs, not yet in the benchmark report): 9 room mixes (1 to 3 floors, up to 7
 bathrooms), 24 seeds each, with the second entrance on for half of them. All 216 buildings passed every hard
 rule, including the kitchen (at most 18% in those runs) and bedroom (25% or more) shares; mean generation
-time was 1 to 4 s per building, the slowest 4.7 s. The experiments in [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
+time was 1 to 4 s per building, the slowest 4.7 s. A later run, after the bedroom-ratio rule (9 mixes, 16 seeds):
+all 144 buildings valid and all 528 bedrooms between 1.25 and 1.50. Warm generation took 1 to 8 s on average per
+mix; the slowest single building took 23 s (a 6-bedroom, 3-floor request that needed staircase retries), so a
+15 s ceiling is not guaranteed for the largest multi-floor requests. The experiments in [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
 (tables and the version comparison) were run before the share rules and the grid-size floor existed and
 are not yet regenerated. The headline results there:
 

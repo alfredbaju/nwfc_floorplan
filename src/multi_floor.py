@@ -24,6 +24,7 @@ import time as _time
 sys.path.insert(0, os.path.dirname(__file__))
 
 from zoning import (  # noqa: E402
+    PlanNotEligible,
     solve_zoned_with_exact_counts,
     count_actual_room_instances,
     ensure_entrance_on_border,
@@ -136,13 +137,16 @@ def plan_shared_grid(tileset, num_floors: int, room_counts: Dict[str, int]) -> T
     return choose_shared_grid(floor_counts_list, compat=tileset.is_room_compatible)
 
 
-def generate_multi_floor_building(tileset, num_floors: int, room_counts: Dict[str, int], C: int = 4,
+def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C: int = 4,
                                    enforce_layer2: bool = True, context_scorer=None,
                                    max_attempts_per_floor: int = 30, seed: Optional[int] = None,
                                    second_entrance_near_kitchen: bool = False,
                                    total_time_budget: float = 6.0,
-                                   verbose: bool = False) -> List["FloorResult"]:
+                                   verbose: bool = False, strict_upper: bool = False) -> List["FloorResult"]:
     """Generate `num_floors` (1-3) connected floor plans.
+
+    strict_upper: an upper floor that finds no acceptable plan with the ground floor's staircase
+    raises zoning.PlanNotEligible instead of settling (see generate_multi_floor_building).
 
     total_time_budget: a soft ceiling (seconds) on the WHOLE generation
     across all floors combined, not per floor -- each floor's own
@@ -241,6 +245,7 @@ def generate_multi_floor_building(tileset, num_floors: int, room_counts: Dict[st
             forced_positions=forced, verbose=verbose,
             second_entrance_near_kitchen=(second_entrance_near_kitchen and is_ground),
             quality_search_time_budget=floor_time_budget, preferred_positions=preferred, flip=flip,
+            strict=strict_upper and bool(forced),
         )
         logger.info("floor %d: %dx%d subgrids, %d attempt(s), counts %s", floor_number, A, B, attempts,
                     "matched" if matched else "NOT matched")
@@ -344,3 +349,27 @@ def generate_multi_floor_building(tileset, num_floors: int, room_counts: Dict[st
                   f"reachable={reachable}, rooms={actual_counts}")
 
     return floors
+
+
+BUILDING_ATTEMPTS = 4   # tries at choosing a ground-floor staircase every upper floor can live with
+
+
+def generate_multi_floor_building(tileset, num_floors: int, room_counts: Dict[str, int], C: int = 4,
+                                  seed: Optional[int] = None, **kwargs) -> List["FloorResult"]:
+    """Generate `num_floors` (1-3) connected floor plans; see _generate_building for the options.
+
+    Every upper floor must reuse the ground floor's staircase, and for some staircase positions a
+    floor cannot meet the layout rules (a one-bedroom floor, for instance, cannot always keep its
+    corridor under the cap). When an upper floor finds no acceptable plan, the whole building is
+    generated again from the ground floor with a seed derived from `seed`, up to BUILDING_ATTEMPTS
+    times; the last attempt takes the best plan it can get, as before. The first attempt uses
+    `seed` itself, so a building that works first time is the same as ever."""
+    seeds = random.Random(seed)
+    for attempt in range(BUILDING_ATTEMPTS):
+        last = attempt == BUILDING_ATTEMPTS - 1 or num_floors == 1
+        try:
+            return _generate_building(tileset, num_floors, room_counts, C, seed=seed if attempt == 0 else seeds.randint(0, 10_000_000),
+                                      strict_upper=not last, **kwargs)
+        except PlanNotEligible as exc:
+            logger.info("building attempt %d: %s; choosing another staircase", attempt + 1, exc)
+    raise RuntimeError("unreachable")

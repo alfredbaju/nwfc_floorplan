@@ -82,6 +82,27 @@ The macro search interleaves varied and plain-packed candidates and shortlists t
 tight grid always has proven candidates; grid choice and size adaptation use plain packing only
 (`plain_only`). Requests with more bathrooms than bedrooms (double suites) use plain packing throughout.
 
+## Bedroom proportions
+
+Every bedroom's long side is 1.25 to 1.5 times its short side in finished tiles. This is checked three ways,
+so it cannot slip through: the planner picks only valid shapes; `zoning._plan_is_clean` rejects any plan whose
+bedrooms would come out wrong; and the validator (`bedroom_ratio`) measures the finished floor.
+
+A bedroom of h x w subgrids is (3h+1) x (3w+1) tiles. A bathroom beside it takes the shared tile line (it
+outranks the bedroom in `nwfc._LINE_PRIORITY`), so a bedroom with a bathroom on one side is one tile column
+narrower, with one on each side two. `dense_placement.bed_dims` therefore picks a shape per kind (0, 1 or 2
+bathrooms beside it; kinds 1 and 2 share a height so every bathroom, as tall as its bedroom, is the same
+size). With an rng it draws among the valid shapes between the planned area and 1.6 times it, never smaller, so
+a floor can find a shape that fits its grid without leaving space no room can fill. `zoning._bedroom_tile_dims`
+predicts the finished size from the plan and equals the real one on every clean plan tested.
+
+Consequences: `_trim_corridor` grows bedrooms and whole suites up to three strips at once (a shape change can
+need that); bedrooms without any bathroom go through the suite packer too (the old sequential placer could
+not guarantee a shape); and because upper floors must reuse the ground-floor staircase, a floor that cannot
+meet the rules with it raises `PlanNotEligible` (strict mode of `solve_zoned_with_exact_counts`) and
+`generate_multi_floor_building` retries the building from the ground floor with a derived seed, up to four
+times, the last one fail-soft. Before, such a floor spent 24 re-plans (about 110 s) and still settled.
+
 ## Share rules
 
 The kitchen is at most 20% of the floor and the bedrooms together at least 25%.

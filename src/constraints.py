@@ -57,6 +57,8 @@ class Requirements:
     max_living_share: float = 0.30
     max_kitchen_share: float = 0.20
     min_bedroom_share: float = 0.25
+    min_bedroom_ratio: float = 1.25   # a bedroom's long side : short side
+    max_bedroom_ratio: float = 1.5
     max_suites_per_edge: int = 2
     min_aspect_ratio: float = 0.30
 
@@ -151,6 +153,23 @@ class CorridorShare(Constraint):
         if share <= req.corridor_cap:
             return []
         return [self._v(f"corridor is {100 * share:.1f}% of the floor (cap {100 * req.corridor_cap:.0f}%)")]
+
+
+@register
+class BedroomProportions(Constraint):
+    name = "bedroom_ratio"
+    description = "Every bedroom's long side is 1.25 to 1.5 times its short side (measured on the finished tiles)."
+
+    def check(self, plan, req):
+        out = []
+        for room in plan.rooms_of_type("BED"):
+            r0, r1, c0, c1 = room.bbox
+            rows, cols = r1 - r0 + 1, c1 - c0 + 1
+            ratio = max(rows, cols) / min(rows, cols)
+            if not req.min_bedroom_ratio - 1e-9 <= ratio <= req.max_bedroom_ratio + 1e-9:
+                out.append(self._v(f"bedroom {room.id} is {max(rows, cols)}x{min(rows, cols)} tiles: ratio {ratio:.2f} "
+                                   f"(must be {req.min_bedroom_ratio:g} to {req.max_bedroom_ratio:g})", [room.id]))
+        return out
 
 
 @register
