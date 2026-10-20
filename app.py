@@ -301,6 +301,7 @@ def _score_quality(result, second_entrance_near_kitchen, has_balcony, tileset):
 
 
 MAX_FRESH_TRIES = 5   # "Random" seed: tries to get a layout not already shown in this session
+FRESH_TRY_BUDGET = 20.0   # seconds: no further try is started if it would likely end past this
 
 
 def _layout_history(counts, floors):
@@ -329,6 +330,7 @@ if generate_clicked:
             history = _layout_history(room_counts, num_floors)
             tries = 1 if seed_value is not None else MAX_FRESH_TRIES   # a chosen seed is always honoured
             for attempt in range(tries):
+                t_try = time.perf_counter()
                 try:
                     floors = generate_multi_floor_building(
                         tileset, num_floors=num_floors, room_counts=room_counts, C=C,
@@ -339,7 +341,8 @@ if generate_clicked:
                     st.error(f"Generation failed: {exc}. Try different counts or a new seed.")
                     st.stop()
                 sig = diversity.signature([FloorPlan.from_grid(f.grid, tileset, f.floor_number) for f in floors])
-                if _is_new(history, sig) or attempt == tries - 1:
+                now = time.perf_counter()
+                if _is_new(history, sig) or attempt == tries - 1 or (now - t0) + (now - t_try) > FRESH_TRY_BUDGET:
                     break
                 actual_seed = random.randint(0, 1_000_000)   # a layout already shown: try another seed
             history.append(sig)
