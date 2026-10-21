@@ -45,7 +45,7 @@ Requests with many rooms (roughly 5+ bedrooms and 5+ bathrooms, 2-3 floors) some
 3. Later in the same session (fast suite re-run: same single failure, the coverage test):
    * `multi_floor._check_supported` (called at the top of `generate_multi_floor_building`) raises
      ValueError for more than 8 bed / 8 bath / 2 kitchens / 3 balconies, floors outside 1-3, or more than
-     2 bathrooms per bedroom (`MAX_ROOM_COUNTS`). No test covers it yet: add one.
+     2 bathrooms per bedroom (`MAX_ROOM_COUNTS`). Covered by `TestSupportedRange` in tests/test_new_features.py.
    * The grid-search time budget is now forwarded to `grid_search_cli.py` (job key `time_budget`),
      so item 6 below is done.
 
@@ -61,7 +61,7 @@ Requests with many rooms (roughly 5+ bedrooms and 5+ bathrooms, 2-3 floors) some
 4. `generate_multi_floor_building` can overrun `BUILDING_TIME_BUDGET` (45 s) because it is only
    checked between attempts; a strict-level-3 attempt on a dense floor can be long. Consider passing
    the remaining time down as the per-floor budget.
-5. DONE (see above); still needs a unit test for `_check_supported`.
+5. DONE (with test).
 6. DONE.
 7. App retries: `MAX_FRESH_TRIES = 5`, `FRESH_TRY_BUDGET = 20 s` in `app.py` only limit starting new
    tries; a single try is not interrupted.

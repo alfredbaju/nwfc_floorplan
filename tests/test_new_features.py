@@ -523,3 +523,19 @@ class TestTimeBudget:
             except RuntimeError:
                 pass
         assert all_succeeded == n, f"Generation must not hard-fail due to time pressure: {all_succeeded}/{n}"
+
+class TestSupportedRange:
+    """Requests beyond the supported limits are refused up front instead of starting a long grid search."""
+
+    @pytest.mark.parametrize("floors,counts", [
+        (2, {"BED": 9, "BATH": 2, "KIT": 1, "LIV": 1}),
+        (2, {"BED": 3, "BATH": 9, "KIT": 1, "LIV": 1}),
+        (2, {"BED": 3, "BATH": 2, "KIT": 3, "LIV": 1}),
+        (2, {"BED": 3, "BATH": 2, "KIT": 1, "LIV": 1, "BALC": 4}),
+        (2, {"BED": 2, "BATH": 5, "KIT": 1, "LIV": 1}),
+        (4, {"BED": 2, "BATH": 2, "KIT": 1, "LIV": 1}),
+    ])
+    def test_unsupported_request_raises(self, floors, counts):
+        from multi_floor import generate_multi_floor_building
+        with pytest.raises(ValueError):
+            generate_multi_floor_building(None, num_floors=floors, room_counts=counts, seed=1)
