@@ -78,6 +78,10 @@ def test_render_returns_png(client):
     ({"rooms": {"bedroom": 2, "bathroom": 1}, "floors": 5}, 422),          # at most 3 floors
     ({"rooms": {"bedroom": 2, "bathroom": 1, "balcony": 1}, "floors": 1}, 422),  # balcony needs an upper floor
     ({"rooms": {"bedroom": 2, "bathroom": 1}, "candidates": 2, "top": 3}, 422),
+    ({"rooms": {"bedroom": 2, "bathroom": 5}}, 422),                      # more than 2 bathrooms per bedroom
+    ({"rooms": {"bedroom": 8, "bathroom": 9}}, 422),                       # at most 8 bathrooms
+    ({"rooms": {"bedroom": 2, "bathroom": 1, "balcony": 4}, "floors": 2}, 422),  # at most 3 balconies
+    ({"rooms": {"bedroom": 2, "bathroom": 1, "kitchen": 3}}, 422),        # at most 2 kitchens
     ({}, 422),
 ])
 def test_bad_requests_are_rejected(client, payload, status):

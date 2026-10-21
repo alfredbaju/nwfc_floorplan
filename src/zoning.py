@@ -2995,6 +2995,10 @@ BEDROOM_MIN_SHARE = 0.25
 BEDROOM_TARGET_SHARE = 0.27
 KITCHEN_TARGET_SHARE = 0.17
 LIVING_MAX_SHARE = 0.27
+# The living room is planned at no less than this share of the floor (the validator's hard floor is lower):
+# on a crowded floor with several balconies it could otherwise be squeezed to a few tiles. The accepted
+# layouts measured 18-30%, and ordinary builds here run 12-27%.
+LIVING_MIN_SHARE = 0.12
 # No more than this many bedroom-bathroom suites along any one edge of the grid.
 MAX_SUITES_PER_EDGE = 2
 # Smallest grid the search considers: this many subgrids per bedroom, kitchen and living room.
@@ -3002,9 +3006,10 @@ GRID_CELLS_PER_MAIN_ROOM = 18
 
 
 def _share_problems(plan, A, B, shares=None):
-    """How many share rules the plan breaks: kitchen over its cap, bedrooms under their minimum."""
+    """How many share rules the plan breaks: kitchen over its cap, bedrooms or the living room under their minimum."""
     shares = shares or estimated_tile_shares(plan, A, B)
-    return int(shares.get("KIT", 0.0) > KITCHEN_MAX_SHARE) + int("BED" in shares and shares["BED"] < BEDROOM_MIN_SHARE)
+    return (int(shares.get("KIT", 0.0) > KITCHEN_MAX_SHARE) + int("BED" in shares and shares["BED"] < BEDROOM_MIN_SHARE)
+            + int("LIV" in shares and shares["LIV"] < LIVING_MIN_SHARE))
 
 
 def _max_suites_on_an_edge(plan, A, B):
@@ -3463,6 +3468,12 @@ def _flip_cell(p, A, B, flip):
     return (A - 1 - p[0] if flip[0] else p[0], B - 1 - p[1] if flip[1] else p[1])
 
 
+# Strict mode searches (n_candidates per plan, plans tried, searches without a clean plan before giving up) by
+# effort level 1-3: a building's first attempt is cheap and later attempts search harder, so a dense floor
+# that needs many tries gets them while ordinary buildings do not pay for them.
+_STRICT_EFFORT = {1: (20, 2, 1), 2: (40, 6, 4), 3: (80, 10, 8)}
+
+
 class PlanNotEligible(Exception):
     """No macro plan met every layout rule (clean, under the corridor cap, kitchen and bedroom shares)
     within the search: raised only in strict mode, so a caller can choose another stair position."""
@@ -3474,7 +3485,7 @@ def solve_zoned_with_exact_counts(tileset, A: int, B: int, C: int, room_counts: 
                                    second_entrance_near_kitchen: bool = False,
                                    quality_search_time_budget: float = 6.0, verbose: bool = False,
                                    preferred_positions=None,
-                                   flip: Optional[Tuple[bool, bool]] = None, strict: bool = False,
+                                   flip: Optional[Tuple[bool, bool]] = None, strict: int = 0,
                                    ) -> Tuple[Optional[List[List[str]]], Dict[Tuple[int, int], str], int, bool]:
     """The recommended entry point for room-count-controlled generation.
 
@@ -3554,13 +3565,14 @@ def solve_zoned_with_exact_counts(tileset, A: int, B: int, C: int, room_counts: 
             # of burning the whole time budget.
             choice = None
             clean_seen = False
-            for _replan in range(0 if clean_plans_unreachable else (2 if (share_search_failed or strict) else 24)):
+            effort = _STRICT_EFFORT[min(3, int(strict) or 1)]
+            for _replan in range(0 if clean_plans_unreachable else (2 if share_search_failed else (effort[1] if strict else 24))):
                 plan = plan_subgrid_assignment_best(A, B, room_counts, seed=attempt_seed, forced_positions=forced_positions,
                                                 compat=tileset.is_room_compatible,
                                                 room_sizes=room_sizes, corridor_target=corridor_target,
                                                 second_entrance_near_kitchen=second_entrance_near_kitchen,
                                                 preferred_positions=preferred_positions,
-                                                **({"n_candidates": 20, "max_search_factor": 1} if strict else {}))
+                                                **({"n_candidates": effort[0], "max_search_factor": 1} if strict else {}))
                 is_clean = _plan_is_clean(plan, A, B) and _plan_counts_match(plan, room_counts)
                 shares = estimated_tile_shares(plan, A, B)
                 share = shares.get("CORRIDOR", 0.0) + shares.get("CORRIDOR_ENTRANCE", 0.0)
@@ -3572,7 +3584,7 @@ def solve_zoned_with_exact_counts(tileset, A: int, B: int, C: int, room_counts: 
                 if is_clean and share <= CORRIDOR_ACCEPT_SHARE and (problems == 0 or _replan >= 3):
                     break
                 clean_seen = clean_seen or is_clean
-                if not clean_seen and _replan >= 1:
+                if not clean_seen and _replan >= (effort[2] if strict else 1):
                     # two plans (120 candidates each), none clean: this grid does not give clean
                     # plans, so stop looking (the extra re-plans are only
                     # for clean plans that carry too much corridor)
@@ -3591,7 +3603,8 @@ def solve_zoned_with_exact_counts(tileset, A: int, B: int, C: int, room_counts: 
                     # later attempts search less before taking the best
                     share_search_failed = True
             if strict and (choice is None or choice[0][0] or choice[0][1]):
-                raise PlanNotEligible(f"no acceptable plan on a {A}x{B} grid for {room_counts}")
+                why = "no clean plan" if choice is None or choice[0][0] else "corridor or share rules broken"
+                raise PlanNotEligible(f"no acceptable plan on a {A}x{B} grid for {room_counts} ({why})")
             if choice is not None and not clean_plans_unreachable:
                 plan = choice[1]
             elif clean_plans_unreachable and choice is not None and attempt == 0:
@@ -3748,11 +3761,11 @@ ENFORCE_LAYOUT_RULES = True
 
 # Wall-clock cap (seconds) on one tile-solve attempt, and on the one-off grid search.
 PER_ATTEMPT_TIME_CAP = 4.0
-GRID_SEARCH_TIME_BUDGET = 600.0  # a safety net only: the search is deterministic unless this is hit
+GRID_SEARCH_TIME_BUDGET = 120.0  # a hard stop for a live request (the best grid so far, else a fallback, is used); the search is deterministic unless this is hit. Prebuilding passes a larger one.
 
 # Bump when the layout rules or planner change enough that earlier grid
 # choices may be wrong: the on-disk grid cache is keyed on it.
-GRID_CACHE_VERSION = "2026-10-19o"
+GRID_CACHE_VERSION = "2026-10-21a"
 _GRID_CACHE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "grid_cache.json")
 
 
@@ -3869,7 +3882,8 @@ def _search_in_child_process(floor_counts, table, n_workers, time_budget):
     import subprocess
     import sys
     script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "grid_search_cli.py")
-    job = json.dumps({"floor_counts": floor_counts, "table": table, "cache_file": _GRID_CACHE_FILE})
+    job = json.dumps({"floor_counts": floor_counts, "table": table, "cache_file": _GRID_CACHE_FILE,
+                      "time_budget": time_budget})
     try:
         done = subprocess.run([sys.executable, script], input=job, capture_output=True, text=True,
                               timeout=time_budget + 120, env={**os.environ, "NWFC_WORKERS": str(n_workers)})
@@ -3932,10 +3946,13 @@ def choose_shared_grid(floor_counts: Sequence[Dict[str, int]], compat=None, max_
 
     # a grid needs room to arrange the main rooms in more than one way
     min_cells = GRID_CELLS_PER_MAIN_ROOM * max(c.get("BED", 0) + 2 for c in floor_counts)
-    candidates = sorted(
-        {(a, b) for a in range(max(3, A0 - 1), A0 + max_growth + 1) for b in range(max(3, B0 - 1), B0 + max_growth + 1)
-         if max(a, b) <= 1.5 * min(a, b) and a * b >= min_cells and plausible(a, b)},
-        key=lambda ab: (ab[0] * ab[1], abs(ab[0] - ab[1])))[:32]
+    def window(growth):
+        return sorted(
+            {(a, b) for a in range(max(3, A0 - 1), A0 + growth + 1) for b in range(max(3, B0 - 1), B0 + growth + 1)
+             if max(a, b) <= 1.5 * min(a, b) and a * b >= min_cells and plausible(a, b)},
+            key=lambda ab: (ab[0] * ab[1], abs(ab[0] - ab[1])))
+
+    tested = set()
 
     table = getattr(getattr(compat, "__self__", None), "adjacency_compatibility", None)
     compat_obj = _CompatTable(table) if table is not None else compat
@@ -3949,7 +3966,8 @@ def choose_shared_grid(floor_counts: Sequence[Dict[str, int]], compat=None, max_
             _GRID_CHOICE_CACHE[key] = found
             return found
 
-    feasible = []  # (worst typical corridor share, area, grid) for grids with reliably clean plans
+    feasible = []  # (worst best-case corridor share, area, grid, worst typical share) for grids with reliably clean plans
+    within_cap = []  # those whose best case is under the corridor cap: once there is one, much larger grids are not tried
     started = _time.time()
     # Typical (median) plans must sit a little under the acceptance cap so
     # most of a seed's plans pass it.
@@ -3970,34 +3988,42 @@ def choose_shared_grid(floor_counts: Sequence[Dict[str, int]], compat=None, max_
         except Exception:
             pool = None
     try:
-        for start in range(0, len(candidates), n_workers):
-            # Deterministic bound: once some grid is feasible, grids more than 35% larger
-            # in area are not worth looking at.
-            if feasible and candidates[start][0] * candidates[start][1] > 1.35 * min(f[1] for f in feasible):
-                break
-            if _time.time() - started > time_budget and feasible:
-                break  # safety net only: normally every candidate is evaluated, so the result does not depend on speed
-            batch = candidates[start:start + n_workers]
-            jobs = [(a, b, floor_counts, compat_obj) for a, b in batch]
-            if pool is not None:
-                try:
-                    results = list(pool.map(_evaluate_grid_candidate, jobs))
-                except Exception:
-                    pool.shutdown(wait=True, cancel_futures=True)
-                    pool = None
+        # a dense floor may need a grid well beyond the usual window: widen it only when nothing in it gets under the corridor cap
+        for growth in (max_growth, max_growth + 6):
+            candidates = [c for c in window(growth) if c not in tested][:32]
+            for start in range(0, len(candidates), n_workers):
+                # Deterministic bound: once some grid is feasible, grids more than 35% larger
+                # in area are not worth looking at.
+                if within_cap and candidates[start][0] * candidates[start][1] > 1.35 * min(f[1] for f in within_cap):
+                    break
+                if _time.time() - started > time_budget:
+                    break  # hard stop: normally every candidate is evaluated, so the result does not depend on speed
+                batch = candidates[start:start + n_workers]
+                tested.update(batch)
+                jobs = [(a, b, floor_counts, compat_obj) for a, b in batch]
+                if pool is not None:
+                    try:
+                        results = list(pool.map(_evaluate_grid_candidate, jobs))
+                    except Exception:
+                        pool.shutdown(wait=True, cancel_futures=True)
+                        pool = None
+                        results = [_evaluate_grid_candidate(j) for j in jobs]
+                else:
                     results = [_evaluate_grid_candidate(j) for j in jobs]
-            else:
-                results = [_evaluate_grid_candidate(j) for j in jobs]
-            for a, b, ok, worst, worst_best in results:  # ascending area
-                if not ok:
-                    continue
-                if worst <= accept:
-                    _GRID_CHOICE_CACHE[key] = (a, b)
-                    _store_grid_choice(key, (a, b))
-                    logger.info("grid %dx%d chosen for %s: typical worst-floor corridor %.1f%% (%.1fs, %d candidates)",
-                                a, b, floor_counts, 100 * worst, _time.time() - search_started, len(candidates))
-                    return a, b
-                feasible.append((worst_best, a * b, (a, b), worst))
+                for a, b, ok, worst, worst_best in results:  # ascending area
+                    if not ok:
+                        continue
+                    if worst <= accept:
+                        _GRID_CHOICE_CACHE[key] = (a, b)
+                        _store_grid_choice(key, (a, b))
+                        logger.info("grid %dx%d chosen for %s: typical worst-floor corridor %.1f%% (%.1fs, %d candidates)",
+                                    a, b, floor_counts, 100 * worst, _time.time() - search_started, len(candidates))
+                        return a, b
+                    feasible.append((worst_best, a * b, (a, b), worst))
+                    if worst_best <= CORRIDOR_ACCEPT_SHARE:
+                        within_cap.append(feasible[-1])
+            if within_cap or _time.time() - started > time_budget:
+                break
     finally:
         if pool is not None:
             # wait=True joins the pool's manager thread; left running it would make the next

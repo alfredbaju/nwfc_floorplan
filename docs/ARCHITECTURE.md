@@ -118,6 +118,32 @@ planner enforces the rules on plans, not on finished floors:
 
 The validator checks them independently (`kitchen_share`, `bedroom_share` hard; `suites_per_edge` soft).
 
+The living room must also keep a real size: `LIVING_MIN_SHARE` (12%) is a plan share problem, and the validator's
+hard `living_minimum` rule is 10%. Without it a crowded floor with several balconies could squeeze the living room
+to a few tiles and still pass every other rule. The accepted layouts the shares were checked against had bedrooms at
+28-39% of the floor, bathrooms 7-15%, a kitchen 6-11%, living 18-30% and corridor 17-22%; crowded floors built here
+land in the same ranges (bedrooms 30-38%, bathrooms 10-13%, kitchen 8-13%, corridor 17-23%). Planning crowded floors
+with those proportions as explicit size targets was tried and lowered the share of clean plans, so they are results,
+not targets.
+
+Plan choice also prefers every bathroom on the building edge (plumbing), and edge suites put the bathroom on the
+outer side; `bathrooms_on_edge` is a soft validator rule. On the ground floor `ensure_living_side_entrance` swaps
+an entrance that touches the kitchen for a same-edged one touching the living room.
+
+## Crowded buildings
+
+The supported range is 1-3 floors, up to 8 bedrooms, 8 bathrooms (at most 2 per bedroom: a bathroom needs a
+bedroom side), 2 kitchens and 3 balconies. Balconies only go on upper floors, so `distribute_rooms_across_floors`
+moves bedroom-bathroom pairs to the lightest floor when the heaviest has `CROWDED_FLOOR_LOAD` (10) or more rooms and
+is at least 3 heavier. Upper floors reuse the ground-floor stair, and some stair positions are infeasible for a
+crowded floor, so `generate_multi_floor_building` generates the building again (up to 4 times, 6 when a floor has
+`HEAVY_SEARCH_LOAD` (9) rooms or more, within `BUILDING_TIME_BUDGET`) when an upper floor finds no acceptable plan
+or the finished building breaks a hard rule, and returns the best one. Retries of crowded floors search harder
+(`zoning._STRICT_EFFORT`). Small floors keep the cheap search: a harder one cost 60 s per failed attempt on a
+one-bedroom floor and could not succeed. The grid search widens its window when nothing in the usual one gets under
+the corridor cap (a floor of 4 bedrooms, 4 bathrooms and 3 balconies needs about 15x15; one floor with 8 bedrooms,
+8 bathrooms and 2 kitchens picks 13x19).
+
 `diversity.py` defines the distance between two buildings (share of differing cells, best of the four mirror
 images) and `LayoutHistory`. `service.generate_candidates(min_distance=..., known=...)` drops candidates too
 close to a better-ranked one or to a known layout and generates further batches until enough remain.

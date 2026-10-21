@@ -57,6 +57,7 @@ class Requirements:
     max_living_share: float = 0.30
     max_kitchen_share: float = 0.20
     min_bedroom_share: float = 0.25
+    min_living_share: float = 0.10
     min_bedroom_ratio: float = 1.25   # a bedroom's long side : short side
     max_bedroom_ratio: float = 1.5
     max_suites_per_edge: int = 2
@@ -182,6 +183,20 @@ class KitchenShare(Constraint):
         if share <= req.max_kitchen_share:
             return []
         return [self._v(f"kitchen is {100 * share:.1f}% of the floor (cap {100 * req.max_kitchen_share:.0f}%)")]
+
+
+@register
+class LivingMinimum(Constraint):
+    name = "living_minimum"
+    description = "The living room is at least the configured share of the floor (default 10%)."
+
+    def check(self, plan, req):
+        if not plan.rooms_of_type("LIV"):
+            return []
+        share = plan.share_of("LIV")
+        if share >= req.min_living_share:
+            return []
+        return [self._v(f"living room is {100 * share:.1f}% of the floor (minimum {100 * req.min_living_share:.0f}%)")]
 
 
 @register

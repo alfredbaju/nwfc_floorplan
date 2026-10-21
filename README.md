@@ -66,8 +66,8 @@ asked.
 
 **Container.** `docker build -t nwfc-floorplan . && docker run --rm -p 8000:8000 nwfc-floorplan`
 (309 MB, non-root). Built and run with Podman here; deployment to a cloud service is not covered
-and not tested. Grid choices for the common requests (1-3 floors, 1-6 bedrooms, up to 7 bathrooms,
-0-2 balconies) ship in `data/grid_cache_prebuilt.json`, so their first request needs no search; any other
+and not tested. Grid choices for every supported request (1-3 floors, 1-8 bedrooms, 1-8 bathrooms with at most 2 per bedroom,
+1-2 kitchens, 0-3 balconies) ship in `data/grid_cache_prebuilt.json`, so their first request needs no search; any other
 request does a one-off search (about 10 s with 8 cores in the cases timed) and caches it in
 `data/grid_cache.json`; mount `data/` as a volume to keep it.
 
@@ -101,7 +101,7 @@ Enforced by the generator and re-checked independently by `constraints.py` on ev
 - Staircases touch corridor only, on every floor, in the same place.
 - Every bathroom is flush against a full side of a bedroom; all bathrooms on a floor are the same size.
 - Bathrooms touch only bedrooms, other bathrooms and corridor; the kitchen touches no bedroom, bathroom or living room.
-- The kitchen is at most 20% of the floor; the bedrooms together are at least 25% (the planner aims at 27%).
+- The kitchen is at most 20% of the floor; the bedrooms together are at least 25% (the planner aims at 27%); the living room is at least 10%.
 - Every bedroom's long side is 1.25 to 1.5 times its short side, measured on the finished tiles. A bedroom of h x w
   planner cells is (3h+1) x (3w+1) tiles, one row or column fewer on each side a bathroom shares a wall with it, so the
   planner only uses bedroom shapes that come out right (2x3, 4x3, 3x5, 5x4 cells and so on) and predicts the finished

@@ -1,10 +1,10 @@
 """Build data/grid_cache_prebuilt.json: the grid choice for every common request.
 
-    python experiments/prebuild_grids.py            # builds what is missing (~45 min on 8 cores)
+    python experiments/prebuild_grids.py            # builds what is missing (hours on 8 cores for the whole set)
     python experiments/prebuild_grids.py --check    # lists what is missing, builds nothing
 
-Covers 1-3 floors, 1-6 bedrooms, 1 to min(7, bedrooms + 2) bathrooms, one
-kitchen, 0-2 balconies (2+ floors). Rebuild after any change that bumps
+Covers 1-3 floors, 1-8 bedrooms, 1 to min(8, 2 x bedrooms) bathrooms, 1-2
+kitchens, 0-3 balconies (2+ floors). Rebuild after any change that bumps
 zoning.GRID_CACHE_VERSION: entries for other versions are ignored.
 """
 
@@ -21,14 +21,19 @@ from tileset import Tileset  # noqa: E402
 
 
 def requests():
-    for floors in (1, 2, 3):
-        for beds in range(1, 7):
-            for baths in range(1, min(7, beds + 2) + 1):
-                for balconies in ((0,) if floors == 1 else (0, 1, 2)):
-                    counts = {"BED": beds, "BATH": baths, "KIT": 1, "LIV": 1}
-                    if balconies:
-                        counts["BALC"] = balconies
-                    yield floors, counts
+    """Every supported request, the largest first (those are the ones that cost minutes without a cache)."""
+    out = []
+    for kitchens in (1, 2):
+        for floors in (1, 2, 3):
+            for beds in range(1, 9):
+                for baths in range(1, min(8, 2 * beds) + 1):
+                    for balconies in ((0,) if floors == 1 else (0, 1, 2, 3)):
+                        counts = {"BED": beds, "BATH": baths, "KIT": kitchens, "LIV": 1}
+                        if balconies:
+                            counts["BALC"] = balconies
+                        out.append((floors, counts))
+    out.sort(key=lambda fc: -(fc[1]["BED"] + fc[1]["BATH"]))
+    return out
 
 
 def floor_counts(floors, counts):
@@ -51,7 +56,7 @@ def main():
         return
     started = time.time()
     for i, fc in enumerate(todo.values(), 1):
-        grid = zoning.choose_shared_grid(fc, compat=tileset.is_room_compatible)
+        grid = zoning.choose_shared_grid(fc, compat=tileset.is_room_compatible, time_budget=3600.0)
         print(f"[{i}/{len(todo)}] {time.time() - started:6.0f}s  {grid}  {fc}", flush=True)
 
 

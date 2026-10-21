@@ -254,6 +254,14 @@ def test_kitchen_and_bedroom_share_rules():
     assert "kitchen_share" not in failed(plan("bbbb", "bbbb", "LL.."))
 
 
+def test_living_room_minimum_rule():
+    squeezed = plan("bbbbbbbbb.", "bbbbbbbbb.", "L.........")  # living room 1 of 30 cells
+    assert "living_minimum" in failed(squeezed)
+    assert "living_minimum" not in failed(squeezed, min_living_share=0.01)
+    assert "living_minimum" not in failed(plan("bbbb", "LLL."))
+    assert "living_minimum" not in failed(plan("bbbb", "bbbb"))     # no living room, nothing to check
+
+
 def test_suites_per_edge_is_a_soft_rule():
     three_on_top = plan("bbtbbtbbt", "....L....")
     assert "suites_per_edge" in failed(three_on_top)

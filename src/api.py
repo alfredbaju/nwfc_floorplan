@@ -45,9 +45,9 @@ VERSION = "0.1.0"
 
 class Rooms(BaseModel):
     bedroom: int = Field(..., ge=1, le=8)
-    bathroom: int = Field(..., ge=0, le=10)
+    bathroom: int = Field(..., ge=0, le=8)
     kitchen: int = Field(1, ge=0, le=2)
-    balcony: int = Field(0, ge=0, le=6, description="Balconies go on upper floors only; needs floors >= 2.")
+    balcony: int = Field(0, ge=0, le=3, description="Balconies go on upper floors only; needs floors >= 2.")
 
 
 class GenerateRequest(BaseModel):
@@ -125,6 +125,8 @@ def create_app(workers: Optional[int] = None, tileset_path: str = TILESET_PATH) 
             raise HTTPException(422, "balconies are only placed on upper floors: use floors >= 2")
         if req.top > req.candidates:
             raise HTTPException(422, "top cannot exceed candidates")
+        if req.rooms.bathroom > 2 * req.rooms.bedroom:
+            raise HTTPException(422, "a bathroom must sit against a bedroom: at most 2 bathrooms per bedroom")
         counts = to_internal(req)
         t0 = time.perf_counter()
         history_key = (tuple(sorted(counts.items())), req.floors)

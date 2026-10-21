@@ -89,12 +89,12 @@ with st.sidebar:
         c1, c2 = st.columns(2)
         with c1:
             room_counts["BED"] = st.number_input("Bedrooms" + (" (total)" if num_floors > 1 else ""),
-                                                    min_value=0, max_value=20, value=1, step=1)
+                                                    min_value=0, max_value=8, value=1, step=1)
             room_counts["KIT"] = st.number_input("Kitchens" + (" (total)" if num_floors > 1 else ""),
-                                                    min_value=0, max_value=20, value=1, step=1)
+                                                    min_value=0, max_value=2, value=1, step=1)
         with c2:
             room_counts["BATH"] = st.number_input("Bathrooms" + (" (total)" if num_floors > 1 else ""),
-                                                     min_value=0, max_value=20, value=1, step=1)
+                                                     min_value=0, max_value=8, value=1, step=1)
             if num_floors > 1:
                 st.number_input("Living rooms", min_value=1, max_value=1, value=1, step=1, disabled=True,
                                  help="Fixed at exactly 1 per floor when building multiple floors.")
@@ -105,7 +105,7 @@ with st.sidebar:
         balc_col, ent_col = st.columns(2)
         with balc_col:
             if num_floors > 1:
-                balcony_count = st.number_input("Balconies (upper floors only, total)", min_value=0, max_value=6,
+                balcony_count = st.number_input("Balconies (upper floors only, total)", min_value=0, max_value=3,
                                                   value=0, step=1)
                 if balcony_count > 0:
                     room_counts["BALC"] = balcony_count
@@ -316,6 +316,9 @@ def _is_new(history, sig):
 if generate_clicked:
     if zoning_enabled and sum(room_counts.values()) == 0:
         st.error("Fix the room count settings in the sidebar before generating.")
+        st.stop()
+    if zoning_enabled and room_counts.get("BED", 0) and room_counts.get("BATH", 0) > 2 * room_counts["BED"]:
+        st.error("A bathroom must sit against a bedroom: at most 2 bathrooms per bedroom are supported.")
         st.stop()
 
     actual_seed = seed_value if seed_value is not None else random.randint(0, 1_000_000)

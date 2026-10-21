@@ -18,7 +18,8 @@ def main():
     import zoning
     if job.get("cache_file"):
         zoning._GRID_CACHE_FILE = job["cache_file"]
-    grid = zoning.choose_shared_grid(job["floor_counts"], compat=zoning._CompatTable(job.get("table") or {}))
+    grid = zoning.choose_shared_grid(job["floor_counts"], compat=zoning._CompatTable(job.get("table") or {}),
+                                     time_budget=job.get("time_budget"))
     print(json.dumps(list(grid)))
 
 

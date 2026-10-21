@@ -177,6 +177,34 @@ class TestBalcony:
         total_balc = sum(pf.get("BALC", 0) for pf in per_floor)
         assert total_balc == 3, f"Expected all 3 requested balconies to be placed on upper floors, got {total_balc}"
 
+    def test_crowded_floors_are_levelled_and_light_buildings_are_not(self):
+        """Balconies sit on upper floors only, so a crowded upper floor hands a bedroom-bathroom pair to the
+        ground floor; a building that is not crowded splits as evenly as before."""
+        from multi_floor import _load, distribute_rooms_across_floors
+
+        crowded = {"BED": 8, "BATH": 8, "KIT": 2, "LIV": 1, "BALC": 3}
+        per_floor = distribute_rooms_across_floors(crowded, num_floors=2)
+        assert [(f["BED"], f["BATH"]) for f in per_floor] == [(5, 5), (3, 3)]
+        assert sum(f.get("BALC", 0) for f in per_floor) == 3 and sum(f["KIT"] for f in per_floor) == 2
+        assert abs(_load(per_floor[0]) - _load(per_floor[1])) <= 2
+
+        light = distribute_rooms_across_floors({"BED": 5, "BATH": 5, "KIT": 1, "LIV": 1, "BALC": 2}, num_floors=2)
+        assert [(f["BED"], f["BATH"]) for f in light] == [(3, 3), (2, 2)]
+
+    def test_building_is_generated_again_while_it_breaks_hard_rules(self, monkeypatch):
+        """generate_multi_floor_building returns the first build with no hard violations, else the best one."""
+        import multi_floor
+
+        builds = iter([["a"], ["b"], ["c"], ["d"]])
+        problems = iter([3, 1, 0, 0])
+        monkeypatch.setattr(multi_floor, "_generate_building", lambda *a, **k: next(builds))
+        monkeypatch.setattr(multi_floor, "_hard_violations", lambda *a, **k: next(problems))
+        assert multi_floor.generate_multi_floor_building(None, 1, {"BED": 1}, seed=1) == ["c"]
+
+        builds = iter([["a"], ["b"], ["c"], ["d"]])
+        problems = iter([3, 2, 4, 5])
+        assert multi_floor.generate_multi_floor_building(None, 1, {"BED": 1}, seed=1) == ["b"]
+
     def test_balcony_with_single_floor_places_none(self):
         """With only 1 floor total (which IS the ground floor, no
         upper floors exist), requested balconies have nowhere valid to
@@ -362,36 +390,18 @@ class TestRoomSizingRules:
             actual_share = (A * B - total_room) / (A * B)
             assert actual_share <= 0.20 + 1e-9, f"{room_counts}: corridor share {actual_share:.1%} exceeds 20% cap"
 
-    def test_kitchen_at_least_15_percent_when_requested(self):
-        """The 15% kitchen minimum holds for typical requests. One
-        documented exception: when bed/bath counts are both very high
-        (e.g. 5+5), the sheer bed/bath floor area can leave no way to
-        reach 15% without either growing the kitchen past the
-        room-size reliability ceiling (max_single_room_size, see
-        compute_room_sizes_and_grid's docstring) or dropping corridor
-        below its architectural minimum -- both of those are the
-        harder, non-negotiable constraints (extensively verified:
-        rooms larger than the ceiling caused severe placement
-        unreliability and, in the worst cases, outright generation
-        failure). In that narrow case, kitchen's share is allowed to
-        fall short, but only by a bounded, small amount -- not
-        unboundedly."""
-        typical_cases = [
-            {"BED": 2, "BATH": 2, "KIT": 1, "LIV": 1},
-            {"BED": 3, "BATH": 2, "KIT": 1, "LIV": 1},
-            {"BED": 1, "BATH": 1, "KIT": 1, "LIV": 1},
-        ]
-        for room_counts in typical_cases:
-            A, B, sizes, corridor_target = compute_room_sizes_and_grid(room_counts)
-            kit_share = (room_counts["KIT"] * sizes["KIT"]) / (A * B)
-            assert kit_share >= 0.15 - 1e-9, f"{room_counts}: kitchen share {kit_share:.1%} below 15% minimum"
+    def test_kitchen_is_present_and_within_its_share_cap(self, tileset):
+        """The old 15% kitchen minimum was replaced: the kitchen is capped at 20% of the floor
+        (constraints.KitchenShare) and the bedrooms take at least 25%."""
+        from constraints import Requirements, validate_floorplan
+        from floorplan import FloorPlan
 
-        # The documented dense-bed/bath exception: still bounded, not
-        # arbitrarily low.
-        dense_case = {"BED": 5, "BATH": 5, "KIT": 1, "LIV": 1}
-        A, B, sizes, corridor_target = compute_room_sizes_and_grid(dense_case)
-        kit_share = (dense_case["KIT"] * sizes["KIT"]) / (A * B)
-        assert kit_share >= 0.10, f"{dense_case}: kitchen share {kit_share:.1%} fell too far below the 15% target"
+        for room_counts in [{"BED": 2, "BATH": 2, "KIT": 1, "LIV": 1}, {"BED": 5, "BATH": 5, "KIT": 1, "LIV": 1}]:
+            floor = generate_multi_floor_building(tileset, num_floors=1, room_counts=room_counts, seed=1)[0]
+            plan = FloorPlan.from_grid(floor.grid, tileset, 1)
+            assert 0.03 <= plan.share_of("KIT") <= 0.20, f"{room_counts}: kitchen is {plan.share_of('KIT'):.1%}"
+            assert plan.share_of("BED") >= 0.25
+            assert validate_floorplan(plan, Requirements(room_counts=room_counts)).valid
 
     def test_no_kitchen_requested_means_no_kitchen_minimum_applied(self):
         """A request with zero kitchens shouldn't be affected by the
@@ -421,15 +431,19 @@ class TestRoomSizingRules:
         _, _, sizes, _ = compute_room_sizes_and_grid(room_counts)
         assert sizes["BALC"] == sizes["LIV"], f"single balcony ({sizes['BALC']}) should equal LIV size ({sizes['LIV']})"
 
-    def test_multiple_balconies_total_area_is_twice_living_room(self):
-        for balc_count in [2, 3, 4]:
+    def test_multiple_balconies_are_placed_and_leave_the_living_room_a_real_size(self, tileset):
+        """The old balcony-area ratio was replaced: balconies sit on the exterior wall, keep off bathrooms,
+        the kitchen and the stair, and the living room keeps at least the minimum share of its floor."""
+        from constraints import validate_building
+        from floorplan import FloorPlan
+
+        for balc_count in [2, 3]:
             room_counts = {"BED": 2, "BATH": 2, "KIT": 1, "LIV": 1, "BALC": balc_count}
-            _, _, sizes, _ = compute_room_sizes_and_grid(room_counts)
-            total_balc_area = balc_count * sizes["BALC"]
-            ratio = sizes["LIV"] / total_balc_area
-            assert abs(ratio - 0.5) < 0.15, (
-                f"balc_count={balc_count}: LIV/total_BALC ratio {ratio:.2f} should be close to 0.5"
-            )
+            floors = generate_multi_floor_building(tileset, num_floors=2, room_counts=room_counts, seed=1)
+            plans = [FloorPlan.from_grid(f.grid, tileset, f.floor_number) for f in floors]
+            assert sum(len(p.rooms_of_type("BALC")) for p in plans) == balc_count
+            assert validate_building(plans, room_counts).valid
+            assert all(p.share_of("LIV") >= 0.10 for p in plans)
 
     def test_multi_floor_with_new_sizing_still_fully_reachable(self, tileset):
         """End-to-end: the stricter corridor cap combined with the

@@ -118,9 +118,36 @@ def distribute_rooms_across_floors(room_counts, num_floors):
             if count > 0:
                 per_floor[i]["BALC"] = count
 
+    _level_crowded_floors(per_floor)
     for i in range(num_floors):
         per_floor[i]["LIV"] = 1
     return per_floor
+
+
+CROWDED_FLOOR_LOAD = 10   # bedrooms + bathrooms + kitchens + balconies on one floor
+HEAVY_SEARCH_LOAD = 9     # floors this full get the harder plan search (and more building attempts) when retrying
+
+
+def _load(counts):
+    return sum(counts.get(t, 0) for t in ("BED", "BATH", "KIT", "BALC"))
+
+
+def _level_crowded_floors(per_floor):
+    """Balconies only go on upper floors, so an upper floor can end up with far more rooms than the
+    ground floor (4 suites, a kitchen and 3 balconies against 4 suites and a kitchen). When the
+    heaviest floor is crowded and at least 3 rooms heavier than the lightest, bedroom-bathroom pairs
+    move from it to the lightest floor while that evens the load out. Lighter buildings are untouched."""
+    while True:
+        heavy = max(per_floor, key=_load)
+        light = min(per_floor, key=_load)
+        if _load(heavy) < CROWDED_FLOOR_LOAD or _load(heavy) - _load(light) < 3:
+            return
+        pair = [t for t in ("BED", "BATH") if heavy.get(t, 0) > 1]
+        if len(pair) < 2 or abs(_load(heavy) - _load(light) - 2 * len(pair)) >= _load(heavy) - _load(light):
+            return
+        for t in pair:
+            heavy[t] -= 1
+            light[t] = light.get(t, 0) + 1
 
 
 def plan_shared_grid(tileset, num_floors: int, room_counts: Dict[str, int]) -> Tuple[int, int]:
@@ -143,11 +170,12 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
                                    max_attempts_per_floor: int = 30, seed: Optional[int] = None,
                                    second_entrance_near_kitchen: bool = False,
                                    total_time_budget: float = 6.0,
-                                   verbose: bool = False, strict_upper: bool = False) -> List["FloorResult"]:
+                                   verbose: bool = False, strict_upper: int = 0) -> List["FloorResult"]:
     """Generate `num_floors` (1-3) connected floor plans.
 
-    strict_upper: an upper floor that finds no acceptable plan with the ground floor's staircase
-    raises zoning.PlanNotEligible instead of settling (see generate_multi_floor_building).
+    strict_upper: 0 = off; 1-3 = an upper floor that finds no acceptable plan with the ground floor's
+    staircase raises zoning.PlanNotEligible instead of settling, searching harder at higher levels
+    (see generate_multi_floor_building).
 
     total_time_budget: a soft ceiling (seconds) on the WHOLE generation
     across all floors combined, not per floor -- each floor's own
@@ -246,7 +274,7 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
             forced_positions=forced, verbose=verbose,
             second_entrance_near_kitchen=(second_entrance_near_kitchen and is_ground),
             quality_search_time_budget=floor_time_budget, preferred_positions=preferred, flip=flip,
-            strict=strict_upper and bool(forced),
+            strict=(int(strict_upper) if _load(floor_room_counts) >= HEAVY_SEARCH_LOAD else min(1, int(strict_upper))) if forced else 0,
         )
         logger.info("floor %d: %dx%d subgrids, %d attempt(s), counts %s", floor_number, A, B, attempts,
                     "matched" if matched else "NOT matched")
@@ -353,7 +381,21 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
     return floors
 
 
-BUILDING_ATTEMPTS = 4   # tries at choosing a ground-floor staircase every upper floor can live with
+MAX_ROOM_COUNTS = {"BED": 8, "BATH": 8, "KIT": 2, "BALC": 3}   # the limits the app and the API enforce
+
+
+def _check_supported(num_floors, room_counts):
+    if not 1 <= num_floors <= 3:
+        raise ValueError(f"num_floors must be 1-3, got {num_floors}")
+    for room, limit in MAX_ROOM_COUNTS.items():
+        if room_counts.get(room, 0) > limit:
+            raise ValueError(f"at most {limit} of {room} are supported, got {room_counts[room]}")
+    if room_counts.get("BED", 0) and room_counts.get("BATH", 0) > 2 * room_counts["BED"]:
+        raise ValueError("a bathroom must sit against a bedroom: at most 2 bathrooms per bedroom")
+
+
+BUILDING_ATTEMPTS = 6   # tries at a building whose staircase every upper floor can live with and that breaks no hard rule
+BUILDING_TIME_BUDGET = 45.0   # seconds: no new attempt starts after this (the best result so far is returned)
 
 
 def generate_multi_floor_building(tileset, num_floors: int, room_counts: Dict[str, int], C: int = 4,
@@ -364,14 +406,43 @@ def generate_multi_floor_building(tileset, num_floors: int, room_counts: Dict[st
     floor cannot meet the layout rules (a one-bedroom floor, for instance, cannot always keep its
     corridor under the cap). When an upper floor finds no acceptable plan, the whole building is
     generated again from the ground floor with a seed derived from `seed`, up to BUILDING_ATTEMPTS
-    times; the last attempt takes the best plan it can get, as before. The first attempt uses
-    `seed` itself, so a building that works first time is the same as ever."""
+    times (or until BUILDING_TIME_BUDGET is used up); a building that breaks a hard rule is also generated
+    again, and the one with the fewest broken rules is returned. The last attempt takes the best plan it can get, as before. The first attempt uses
+    `seed` itself, so a building that works first time is the same as ever.
+
+    Raises ValueError for a request beyond the supported limits (MAX_ROOM_COUNTS, 1-3 floors, at most
+    2 bathrooms per bedroom): those have no prebuilt grid and could spend many minutes searching."""
+    _check_supported(num_floors, room_counts)
     seeds = random.Random(seed)
-    for attempt in range(BUILDING_ATTEMPTS):
-        last = attempt == BUILDING_ATTEMPTS - 1 or num_floors == 1
+    best = None
+    started = _time.time()
+    heavy = any(_load(c) >= HEAVY_SEARCH_LOAD for c in distribute_rooms_across_floors(room_counts, num_floors))
+    attempts = BUILDING_ATTEMPTS if heavy else 4
+    for attempt in range(attempts):
+        out_of_time = _time.time() - started > BUILDING_TIME_BUDGET
+        if best is not None and out_of_time:
+            break
+        last = attempt == attempts - 1 or num_floors == 1 or out_of_time
         try:
-            return _generate_building(tileset, num_floors, room_counts, C, seed=seed if attempt == 0 else seeds.randint(0, 10_000_000),
-                                      strict_upper=not last, **kwargs)
+            floors = _generate_building(tileset, num_floors, room_counts, C, seed=seed if attempt == 0 else seeds.randint(0, 10_000_000),
+                                        strict_upper=0 if last else (1 if attempt == 0 else 3), **kwargs)
         except PlanNotEligible as exc:
             logger.info("building attempt %d: %s; choosing another staircase", attempt + 1, exc)
-    raise RuntimeError("unreachable")
+            continue
+        problems = _hard_violations(tileset, floors, room_counts)
+        if best is None or problems < best[0]:
+            best = (problems, floors)
+        if not problems:
+            break
+        logger.info("building attempt %d broke %d hard rule(s); generating it again", attempt + 1, problems)
+    if best is None:
+        raise RuntimeError("unreachable")
+    return best[1]
+
+
+def _hard_violations(tileset, floors, room_counts) -> int:
+    """How many hard layout rules the finished building breaks (checked independently of the generator)."""
+    from constraints import validate_building
+    from floorplan import FloorPlan
+    report = validate_building([FloorPlan.from_grid(f.grid, tileset, f.floor_number) for f in floors], room_counts)
+    return sum(len(f.hard_violations) for f in report.floors) + len([v for v in report.building_violations if v.severity.value == "hard"])
