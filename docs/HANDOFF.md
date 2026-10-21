@@ -73,3 +73,17 @@ Requests with many rooms (roughly 5+ bedrooms and 5+ bathrooms, 2-3 floors) some
   with `logging.INFO` to see per-floor grid choice and attempts.
 * To force a cold grid search for timing, set `NWFC_NO_PREBUILT=1` and use a request not in `data/grid_cache.json`
   (or delete its key).
+
+## Grid search code review (read-only, 2026-10-21, nothing changed yet)
+Cost model: per candidate grid, `_evaluate_grid_candidate` -> `_grid_quality_floors` plans every floor
+`tries` times (2 as a screen, then 4) with `plan_subgrid_assignment_best(n_candidates=40)`. Candidates go to
+8 fork workers in batches, ascending area, first grid with typical corridor share <= accept wins.
+Ideas, all unmeasured (profile first, after the prebuild; keep chosen grids identical):
+1. `memo` in `_grid_quality_floors` is keyed by floor INDEX. Key it by (frozen counts, forced stair, seed) so
+   upper floors with identical counts are planned once. Results must not change.
+2. `pool.map` waits for the whole batch of 8; submit per candidate and consume in area order.
+3. `n_workers` is capped at 8 (machine has 16 cores); test a higher cap.
+4. Ground-floor plans (no forced stair) are recomputed for every request that shares them; a persistent
+   memo would mostly help `prebuild_grids.py`.
+Do NOT edit `src/zoning.py` while the prebuild is running if it spawns child processes (they re-import the file);
+workers forked by the prebuild already hold the old code.
