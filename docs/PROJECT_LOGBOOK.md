@@ -208,7 +208,7 @@
 * **Problem reported:** large room counts took over 300 s. Fast-suite status found on 21 Oct: 223 passed, 2 skipped, 1 failed (prebuilt-grid coverage; four earlier failures had since been fixed).
 * **Finding (21 Oct):** the generator itself is fast. The 5 bed / 5 bath / 1 kitchen / 2 balcony / 2 floor request from the 91 s PDF takes 4.5–11 s over 10 seeds. The slow part is the first-time **grid search**; the prebuild log shows the largest requests take 86–315 s each. Only 419 of 936 supported requests had a current-version cached grid.
 * 21 Oct 16:07 (9cd73fe): live grid search capped at **120 s** (previously 600 s and only once a feasible grid existed); prebuild passes 3,600 s; unsupported counts rejected up front; handover notes added. 16:11 (21ec884): tests for the range check. 16:14 (cc69c67): grid-search code review notes (plan memo keyed per floor index, batch waiting, 8-worker cap, no sharing between requests; all unmeasured).
-* **Prebuild status at last check (≈ 16:08 IST):** 112 of 517 missing requests done, ~87 s each, estimated 5–8 hours remaining. Timing and search-code edits deliberately deferred until it finishes.
+* **Prebuild finished (21 Oct, 517 of 517; about 9 hours of compute).** All 936 supported requests now have a current-version cached grid; the 344 stale entries were removed. Of these, 248 searches ended on a fallback grid because none met the corridor target and 13 found no grid with clean plans (counted from the prebuild log). Fast suite: 224 passed, 2 skipped, 0 failed.
 
 ---
 
@@ -315,7 +315,7 @@
 
 * The original log said the candidate was "unshipped" and its look-ahead change of unknown origin; git shows candidate files applied on 17 Oct 23:20. Origin of the look-ahead change remains unrecorded.
 * The original log's "6 Oct 01:23" file stamp in IST is now consistent with the converted screenshot time (5 Oct 20:10 UTC = 6 Oct 01:40 IST).
-* Dataset licence recorded as CC BY 4.0 in one place and MIT in another; unresolved.
+* Dataset licence: resolved from `data/resplan/README.md` (data CC BY 4.0, code MIT); the earlier inconsistent notes were each partly right.
 * The original log's open threads (corridor as one thin network, one door per room, "schematic only" disclaimer, E1–E5 re-run, heuristic ablation) have not been checked against the 17–21 Oct commits except where stated above.
 
 ## 10. Open threads
@@ -351,7 +351,7 @@
 |---|---|---|---|
 | Macro planner (zoning) with room-count control | ~85% | Rectangular rooms, one corridor, suites, edge rules, share rules, exact counts, 1–3 floors, up to 8 bed/8 bath/2 kitchen/3 balcony | Corridor as one *thin* network spanning floors; some dense layouts still strain shares (bedrooms ~27% on the dense path as measured in Sep, before later changes) |
 | Multi-floor generation | ~85% | Shared grid, aligned staircase, rebuild on failure, load levelling | A building attempt can exceed its 45 s budget |
-| Shared-grid search and cache | ~75% | Deterministic search, 120 s live cap, prebuilt cache | Cache about **73% complete** (255 of 936 supported requests still missing, prebuild running); the search itself is slow for uncached requests and has not been optimised |
+| Shared-grid search and cache | ~85% | Deterministic search, 120 s live cap, prebuilt cache | Cache **complete** (936 of 936 supported requests); the search itself is slow for uncached requests and has not been optimised |
 | Streamlit application | ~90% | Room counts, floors, retry, repeat avoidance, PDF | Not re-tested against the last commits beyond the fast suite |
 | Learned scorer (ResPlan) | ~60% | Trained (98.9% on pair plausibility) and wired in by default | Never evaluated on versus off; no test touches it |
 | Experiments E1–E5 | ~50% | All five run on 25 Aug | Results predate zoning/repair/multi-floor; re-run against the current pipeline pending. A separate benchmark suite (18 Oct) partly covers the same questions |

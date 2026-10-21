@@ -87,3 +87,9 @@ Ideas, all unmeasured (profile first, after the prebuild; keep chosen grids iden
    memo would mostly help `prebuild_grids.py`.
 Do NOT edit `src/zoning.py` while the prebuild is running if it spawns child processes (they re-import the file);
 workers forked by the prebuild already hold the old code.
+
+## Update 2026-10-21 (evening): prebuild finished
+* `prebuild_grids.py --check` reports 0 to build; `data/grid_cache_prebuilt.json` holds exactly the 936 current-version (`2026-10-21a`) entries (stale `2026-10-19o` removed).
+* Fast suite: 224 passed, 2 skipped, 0 failed (the coverage test now passes).
+* The prebuild log shows 248 requests that ended on a fallback grid ("no grid met the corridor target") and 13 with "no grid gave clean plans". Open question: whether buildings for those requests still pass every hard rule. Worth a sample check before relying on them.
+* Next per the plan above: profile and speed up the grid search (items 1-4), bound building attempts, then the unbuilt rules.

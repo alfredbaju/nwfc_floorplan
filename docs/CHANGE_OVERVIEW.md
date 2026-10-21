@@ -83,5 +83,5 @@ An overview of what changed in the N-WFC floor-plan generator, grouped by theme,
 * Not built: one door per room, a single thin corridor network across floors, the "schematic only" disclaimer. *Logbook L326.*
 * The learned scorer and the E1–E5 experiments still reflect an earlier system. *Logbook L170, L325.*
 * Origin of the door look-ahead change is unknown. *Logbook L316.*
-* Dataset licence recorded inconsistently. *Logbook L318.*
+* Dataset licence resolved: data CC BY 4.0, code MIT (ResPlan README). *Logbook L318.*
 * Sandbox resets previously lost work; commit often. *Logbook L21.*
