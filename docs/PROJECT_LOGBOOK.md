@@ -324,3 +324,73 @@
 * Profile and speed up the first-time grid search; bound building attempts to the 45 s budget.
 * Re-run E1–E5 against the current pipeline; run the learned-heuristic ablation.
 * Unbuilt: one door per room, one thin corridor network across floors, the "schematic only" disclaimer.
+
+---
+
+## 11. Completion status (as of 21 Oct 2026, 18:35 IST)
+
+**These percentages are my judgement, not measurements.** They are based on what the log and the commits show, not on a requirements checklist with weights. The earlier "~72%" (17 Sep status report) is superseded by this table. The project deadline is not recorded anywhere in the log, so no date is compared against it.
+
+### 11.1 What is complete
+
+| Part | Status | Basis |
+|---|---|---|
+| Baseline WFC and N-WFC engine | **Complete (~95%)** | 150/150 stress runs (5 Aug); candidate solver changes applied 17 Oct |
+| Two-layer constraint system | **Complete** | Layer 1 and Layer 2 in use since July/Aug; Layer 2 on by default in the app |
+| Independent validator and FloorPlan model | **Complete** | Added 18 Oct; hard rules, soft rules, 0–100 score; tests |
+| Renderer, PDF export | **Complete** | Aug–Sep |
+| REST API, parallel ranked service, container image | **Complete** | 18 Oct; built and smoke-tested locally; limits enforced 21 Oct |
+| Benchmark suite and written benchmark report | **Complete** | 18 Oct (`docs/BENCHMARKS.md`) |
+| Reproducibility (same seed, same layout) | **Complete** | Tests added 18 Oct |
+| Generation traces / GIFs, contradiction recording | **Complete** | 18 Oct |
+| Test suite | **Nearly complete** | 223 pass, 2 skipped, 1 failing only while the grid cache is incomplete (21 Oct) |
+
+### 11.2 What is partly done
+
+| Part | Est. done | What exists | What is missing |
+|---|---|---|---|
+| Macro planner (zoning) with room-count control | ~85% | Rectangular rooms, one corridor, suites, edge rules, share rules, exact counts, 1–3 floors, up to 8 bed/8 bath/2 kitchen/3 balcony | Corridor as one *thin* network spanning floors; some dense layouts still strain shares (bedrooms ~27% on the dense path as measured in Sep, before later changes) |
+| Multi-floor generation | ~85% | Shared grid, aligned staircase, rebuild on failure, load levelling | A building attempt can exceed its 45 s budget |
+| Shared-grid search and cache | ~75% | Deterministic search, 120 s live cap, prebuilt cache | Cache about **73% complete** (255 of 936 supported requests still missing, prebuild running); the search itself is slow for uncached requests and has not been optimised |
+| Streamlit application | ~90% | Room counts, floors, retry, repeat avoidance, PDF | Not re-tested against the last commits beyond the fast suite |
+| Learned scorer (ResPlan) | ~60% | Trained (98.9% on pair plausibility) and wired in by default | Never evaluated on versus off; no test touches it |
+| Experiments E1–E5 | ~50% | All five run on 25 Aug | Results predate zoning/repair/multi-floor; re-run against the current pipeline pending. A separate benchmark suite (18 Oct) partly covers the same questions |
+| Documentation | ~75% | README, architecture, benchmarks, logbooks | Final report/thesis text reflecting the current system; stale status report |
+
+### 11.3 What is not done
+
+* **One door per room** (soft rule currently reports about half the rooms as not having exactly one door).
+* **One thin corridor network** connecting all rooms and stairs across floors.
+* **"Schematic only" disclaimer** in the application and outputs.
+* **Learned-heuristic ablation** (on vs off vs a plain pair-frequency table).
+* **Re-run of E1–E5** on the current system and an updated results write-up.
+* Not in scope (stated 13 Sep and 22 Sep): legal/building-code compliance, stair geometry, structural and plumbing modelling.
+
+### 11.4 Overall estimate
+
+| Measure | Estimate |
+|---|---|
+| Working software (generator, validator, app, API) | **~85–90%** |
+| Performance work on first-time requests | **~75%** (cache finishing tonight; search optimisation not started) |
+| Research evaluation (E1–E5 on the current system, heuristic ablation) | **~50%** |
+| Written report and documentation | **~70%** |
+| **Whole project (judgement)** | **~75–80%** |
+
+### 11.5 Estimated completion
+
+Effort is in working sessions of a few hours each; calendar time depends on your availability and on the unknown deadline.
+
+| Remaining item | Estimate |
+|---|---|
+| Prebuild finishes (255 requests left at ~45–60 s each, observed rate falling as requests get smaller) | **about 3–4 hours from 18:35 IST, roughly 21:30–23:00 on 21 Oct** |
+| Then: `--check`, drop stale cache entries, full test run, commit cache | 1 short session |
+| Speed up first-time grid search (plan memo, batching, worker cap; needs timing, so after the prebuild) | 1–2 sessions |
+| Bound building attempts to the 45 s budget | under 1 session |
+| One door per room | 1–2 sessions (risk: may reduce generation reliability) |
+| One thin corridor network | 2–3 sessions (highest risk; touches the planner and the solver) |
+| "Schematic only" disclaimer | under 1 session |
+| E1–E5 re-run and learned-heuristic ablation | 2 sessions plus compute time |
+| Final report text and refreshed status | 2–3 sessions |
+| **Everything above** | **about 10–14 sessions**; roughly 3–5 if the thin-corridor and one-door items are dropped from scope |
+
+Assumptions: no further sandbox resets, no new rule changes from you, and the prebuild finishing without errors. A new rule request has historically cost one to several sessions each (see section 7).
