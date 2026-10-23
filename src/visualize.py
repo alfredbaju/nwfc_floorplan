@@ -111,6 +111,9 @@ def _find_room_components(tile_id_grid, tileset):
     return cell_to_component, components
 
 
+SCHEMATIC_NOTICE = "Schematic concept layout only - not building-code compliant."
+
+
 def render_floor_plan(tile_id_grid, tileset, cell_size=1.0, title=None,
                        show_labels=True, save_path=None, merge_rooms=True):
     """Render a tile-id grid as a floor-plan diagram.
@@ -206,6 +209,7 @@ def render_floor_plan(tile_id_grid, tileset, cell_size=1.0, title=None,
               fontsize=8, frameon=False)
 
     plt.tight_layout()
+    fig.text(0.5, 0.0, SCHEMATIC_NOTICE, ha="center", va="top", fontsize=7, color="dimgray", style="italic")
     if save_path:
         fig.savefig(save_path, dpi=150, bbox_inches="tight")
     return fig

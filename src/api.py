@@ -36,6 +36,7 @@ from pydantic import BaseModel, Field
 
 import diversity
 import service
+from visualize import SCHEMATIC_NOTICE
 from multi_floor import unsupported_reason
 from tileset import Tileset
 
@@ -74,6 +75,7 @@ class GenerateResponse(BaseModel):
     total_time_ms: int
     results: List[dict]
     layouts_already_returned: int = 0
+    notice: str = SCHEMATIC_NOTICE
 
 
 def to_internal(req: GenerateRequest) -> Dict[str, int]:

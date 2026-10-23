@@ -540,3 +540,16 @@ class TestSupportedRange:
         from multi_floor import generate_multi_floor_building
         with pytest.raises(ValueError):
             generate_multi_floor_building(None, num_floors=floors, room_counts=counts, seed=1)
+
+
+def test_schematic_notice_on_figures_and_api():
+    """Plans are concept layouts: the notice is drawn on every figure and carried in the API response model."""
+    import matplotlib
+    matplotlib.use("Agg")
+    from api import GenerateResponse
+    from tileset import Tileset
+    from visualize import render_floor_plan, SCHEMATIC_NOTICE
+    ts = Tileset.load(os.path.join(os.path.dirname(__file__), "..", "data", "tileset_core.json"))
+    fig = render_floor_plan([[next(iter(ts.tiles))]], ts)
+    assert any(t.get_text() == SCHEMATIC_NOTICE for t in fig.texts)
+    assert GenerateResponse.model_fields["notice"].default == SCHEMATIC_NOTICE

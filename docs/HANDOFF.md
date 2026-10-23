@@ -48,7 +48,7 @@ what you think is best"): refuse those 50 exact mixes via `data/unsupported_requ
 kitchen, balcony), checked by `multi_floor.unsupported_reason` in the generator, API (422) and app. Tests on 23 Oct:
 fast 224 passed, 2 skipped; slow 34 passed. Only seed 1 was tried, so some refused mixes may work with other seeds.
 Commit `876845c` was not reverted (its cache is still valid). Nothing committed yet. If the range is now final, update
-the report (Chapter 4 timing section, conclusion, abstract: 936 requests become roughly 886; count exactly with experiments/prebuild_grids.py requests() minus the file) and re-measure blank space.
+the report: DONE 23 Oct (Chapter 4 now says 886 supported, 50 refused; still 29 pages, max 35% blank).
 Original problem description follows.
 
 ### (original) OPEN PROBLEM
@@ -76,6 +76,14 @@ for them, (c) accept and document as known limitations. The user also has not sa
 seeds) would show the real failure rate:
 `python3 experiments/check_fallback_grids.py results/prebuild_2026-10-21.log 261` (slow: roughly 15-30 s per
 request, some 160 s).
+
+## 4b. Done 23 Oct (after section 4)
+* "Schematic concept only" notice: drawn on every rendered figure (`visualize.SCHEMATIC_NOTICE`, so PDFs and API PNGs
+  carry it), shown as a banner in the app, and a `notice` field in the API response. Tested.
+* Building time budget: retries now get `deadline=started+45 s` (each floor's search is capped at its share, min 5 s).
+  A hard cap on the first attempt or on the planner's re-plan loop was tried and REJECTED: it made a supported request
+  (3f, 3 bed, 6 bath, 2 kitchens, 2 balconies, seed 1) break 2 hard rules, so the first attempt can still exceed 45 s
+  (about 40-57 s measured on the slowest supported mixes; the former 150 s cases are now refused). Full suite: 259 passed.
 
 ## 5. Other pending work (best order, after section 4)
 0. **Before any commit, run the slow tests too** (`../venv/bin/python -m pytest -q`, about 3 minutes more than the fast suite per the README; 33 tests marked slow, not run on 21 Oct). Standing rule 1 needs every test to pass, and only the fast suite has been run so far.

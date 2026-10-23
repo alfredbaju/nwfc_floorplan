@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
 from tileset import Tileset  # noqa: E402
 from nwfc import solve_nwfc  # noqa: E402
 from validity import validate  # noqa: E402
-from visualize import render_floor_plan, export_figures_to_pdf, compute_area_breakdown  # noqa: E402
+from visualize import render_floor_plan, export_figures_to_pdf, compute_area_breakdown, SCHEMATIC_NOTICE  # noqa: E402
 from repair import repair_connectivity, unify_corridor_network, enforce_internal_room_connectivity  # noqa: E402
 from entrance_cap import cap_entrance_count  # noqa: E402
 from room_connections import enforce_room_connection_rules  # noqa: E402
@@ -69,6 +69,7 @@ st.caption(
     "Generalizing Nested Wave Function Collapse to architectural floor-plan generation. "
     "Every option below maps directly to a tested module in this project's codebase."
 )
+st.info(SCHEMATIC_NOTICE)
 
 with st.sidebar:
     st.header("Generation Settings")

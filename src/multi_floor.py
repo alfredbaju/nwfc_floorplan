@@ -171,8 +171,12 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
                                    max_attempts_per_floor: int = 30, seed: Optional[int] = None,
                                    second_entrance_near_kitchen: bool = False,
                                    total_time_budget: float = 6.0,
-                                   verbose: bool = False, strict_upper: int = 0) -> List["FloorResult"]:
+                                   verbose: bool = False, strict_upper: int = 0,
+                                   deadline: Optional[float] = None) -> List["FloorResult"]:
     """Generate `num_floors` (1-3) connected floor plans.
+
+    deadline: wall-clock time (time.time()) by which the building should be done; each floor's search budget is
+    capped to its share of what is left, but never below MIN_FLOOR_BUDGET so a floor can still finish.
 
     strict_upper: 0 = off; 1-3 = an upper floor that finds no acceptable plan with the ground floor's
     staircase raises zoning.PlanNotEligible instead of settling, searching harder at higher levels
@@ -265,6 +269,8 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
         # just running long. Preventing a hard failure takes priority
         # over strictly enforcing the nominal total time target.
         floor_time_budget = max(18.0 * density_multiplier, time_remaining / floors_remaining)
+        if deadline is not None:
+            floor_time_budget = min(floor_time_budget, max(MIN_FLOOR_BUDGET, (deadline - _time.time()) / floors_remaining))
 
         random.seed(rng.randint(0, 10_000_000))
         preferred = {"BATH": bath_positions} if (bath_positions and not is_ground) else None
@@ -420,7 +426,8 @@ def _check_supported(num_floors, room_counts):
 
 
 BUILDING_ATTEMPTS = 6   # tries at a building whose staircase every upper floor can live with and that breaks no hard rule
-BUILDING_TIME_BUDGET = 45.0   # seconds: no new attempt starts after this (the best result so far is returned)
+BUILDING_TIME_BUDGET = 45.0   # seconds: no new attempt starts after this, and a retry's floors are squeezed to fit (the best result so far is returned)
+MIN_FLOOR_BUDGET = 5.0   # seconds: the least search time a floor gets, even when a retry is out of time
 
 
 def generate_multi_floor_building(tileset, num_floors: int, room_counts: Dict[str, int], C: int = 4,
@@ -450,7 +457,8 @@ def generate_multi_floor_building(tileset, num_floors: int, room_counts: Dict[st
         last = attempt == attempts - 1 or num_floors == 1 or out_of_time
         try:
             floors = _generate_building(tileset, num_floors, room_counts, C, seed=seed if attempt == 0 else seeds.randint(0, 10_000_000),
-                                        strict_upper=0 if last else (1 if attempt == 0 else 3), **kwargs)
+                                        strict_upper=0 if last else (1 if attempt == 0 else 3),
+                                        deadline=None if attempt == 0 else started + BUILDING_TIME_BUDGET, **kwargs)
         except PlanNotEligible as exc:
             logger.info("building attempt %d: %s; choosing another staircase", attempt + 1, exc)
             continue
