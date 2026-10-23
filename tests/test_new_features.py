@@ -534,6 +534,7 @@ class TestSupportedRange:
         (2, {"BED": 3, "BATH": 2, "KIT": 1, "LIV": 1, "BALC": 4}),
         (2, {"BED": 2, "BATH": 5, "KIT": 1, "LIV": 1}),
         (4, {"BED": 2, "BATH": 2, "KIT": 1, "LIV": 1}),
+        (2, {"BED": 1, "BATH": 1, "KIT": 2, "LIV": 1}),   # a mix that broke a hard rule when checked (data/unsupported_requests.json)
     ])
     def test_unsupported_request_raises(self, floors, counts):
         from multi_floor import generate_multi_floor_building

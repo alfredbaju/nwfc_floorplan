@@ -1,0 +1,17 @@
+fallback requests: 261 of 517 logged
+2f {'LIV': 1, 'BED': 1, 'BATH': 1, 'KIT': 2} grid(8, 7) [target] -> valid=False hard=1 (14.9s)
+3f {'LIV': 1, 'BED': 2, 'BATH': 1, 'KIT': 2} grid(8, 7) [target] -> valid=False hard=1 (27.3s)
+3f {'LIV': 1, 'BED': 2, 'BATH': 3, 'KIT': 2} grid(8, 7) [target] -> valid=False hard=2 (15.1s)
+3f {'LIV': 1, 'BED': 2, 'BATH': 4, 'KIT': 2, 'BALC': 3} grid(11, 8) [target] -> valid=False hard=4 (164.1s)
+3f {'LIV': 1, 'BED': 3, 'BATH': 4, 'KIT': 2} grid(10, 9) [target] -> valid=True hard=0 (12.9s)
+3f {'LIV': 1, 'BED': 6, 'BATH': 2, 'KIT': 1, 'BALC': 2} grid(11, 10) [target] -> valid=True hard=0 (19.4s)
+3f {'LIV': 1, 'BED': 6, 'BATH': 2, 'KIT': 2, 'BALC': 3} grid(9, 10) [target] -> valid=True hard=0 (6.2s)
+2f {'LIV': 1, 'BED': 6, 'BATH': 3, 'KIT': 2, 'BALC': 2} grid(10, 11) [target] -> valid=True hard=0 (5.4s)
+3f {'LIV': 1, 'BED': 7, 'BATH': 2, 'KIT': 2, 'BALC': 3} grid(11, 9) [target] -> valid=False hard=1 (45.6s)
+2f {'LIV': 1, 'BED': 8, 'BATH': 2, 'KIT': 2, 'BALC': 2} grid(10, 11) [target] -> valid=True hard=0 (6.7s)
+3f {'LIV': 1, 'BED': 6, 'BATH': 5, 'KIT': 1, 'BALC': 2} grid(8, 9) [target] -> valid=True hard=0 (8.8s)
+3f {'LIV': 1, 'BED': 6, 'BATH': 5, 'KIT': 2, 'BALC': 1} grid(11, 8) [target] -> valid=True hard=0 (31.4s)
+2f {'LIV': 1, 'BED': 7, 'BATH': 5, 'KIT': 2} grid(12, 9) [target] -> valid=True hard=0 (5.0s)
+3f {'LIV': 1, 'BED': 8, 'BATH': 4, 'KIT': 2, 'BALC': 3} grid(10, 11) [target] -> valid=True hard=0 (15.3s)
+sample size 14 with problems 5
+FINISHED

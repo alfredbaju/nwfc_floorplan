@@ -36,6 +36,7 @@ from pydantic import BaseModel, Field
 
 import diversity
 import service
+from multi_floor import unsupported_reason
 from tileset import Tileset
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -128,6 +129,9 @@ def create_app(workers: Optional[int] = None, tileset_path: str = TILESET_PATH) 
         if req.rooms.bathroom > 2 * req.rooms.bedroom:
             raise HTTPException(422, "a bathroom must sit against a bedroom: at most 2 bathrooms per bedroom")
         counts = to_internal(req)
+        reason = unsupported_reason(req.floors, counts)
+        if reason:
+            raise HTTPException(422, reason)
         t0 = time.perf_counter()
         history_key = (tuple(sorted(counts.items())), req.floors)
         known = app.state.history.get(history_key) if req.avoid_repeats else []

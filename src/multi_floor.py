@@ -18,6 +18,7 @@ import sys
 import os
 import logging
 import random
+import json
 from typing import Dict, List, Optional, Tuple
 import time as _time
 
@@ -384,6 +385,27 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
 MAX_ROOM_COUNTS = {"BED": 8, "BATH": 8, "KIT": 2, "BALC": 3}   # the limits the app and the API enforce
 
 
+_UNSUPPORTED_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "unsupported_requests.json")
+_UNSUPPORTED = None
+
+
+def unsupported_reason(num_floors, room_counts):
+    """Why a request is refused, or None. Beyond the numeric limits, a few mixes (mostly 2 kitchens with few
+    bedrooms) broke a hard rule when checked on 23 Oct (data/unsupported_requests.json; floors, bed, bath, kitchen, balcony)."""
+    global _UNSUPPORTED
+    if _UNSUPPORTED is None:
+        try:
+            with open(_UNSUPPORTED_FILE) as f:
+                _UNSUPPORTED = {tuple(r) for r in json.load(f)}
+        except (OSError, ValueError):
+            _UNSUPPORTED = set()
+    key = (num_floors, room_counts.get("BED", 0), room_counts.get("BATH", 0), room_counts.get("KIT", 0), room_counts.get("BALC", 0))
+    if key in _UNSUPPORTED:
+        return ("this room mix is not supported: it does not reliably produce a valid layout "
+                "(try one kitchen, or change the bedroom, bathroom or balcony count)")
+    return None
+
+
 def _check_supported(num_floors, room_counts):
     if not 1 <= num_floors <= 3:
         raise ValueError(f"num_floors must be 1-3, got {num_floors}")
@@ -392,6 +414,9 @@ def _check_supported(num_floors, room_counts):
             raise ValueError(f"at most {limit} of {room} are supported, got {room_counts[room]}")
     if room_counts.get("BED", 0) and room_counts.get("BATH", 0) > 2 * room_counts["BED"]:
         raise ValueError("a bathroom must sit against a bedroom: at most 2 bathrooms per bedroom")
+    reason = unsupported_reason(num_floors, room_counts)
+    if reason:
+        raise ValueError(reason)
 
 
 BUILDING_ATTEMPTS = 6   # tries at a building whose staircase every upper floor can live with and that breaks no hard rule

@@ -29,7 +29,7 @@ from entrance_cap import cap_entrance_count  # noqa: E402
 from room_connections import enforce_room_connection_rules  # noqa: E402
 from heuristic_model import ContextScorer  # noqa: E402
 from wall_cleanup import cleanup_cross_room_edges  # noqa: E402
-from multi_floor import generate_multi_floor_building, plan_shared_grid  # noqa: E402
+from multi_floor import generate_multi_floor_building, plan_shared_grid, unsupported_reason  # noqa: E402
 from floorplan import FloorPlan  # noqa: E402
 import diversity  # noqa: E402
 from zoning import (  # noqa: E402
@@ -319,6 +319,9 @@ if generate_clicked:
         st.stop()
     if zoning_enabled and room_counts.get("BED", 0) and room_counts.get("BATH", 0) > 2 * room_counts["BED"]:
         st.error("A bathroom must sit against a bedroom: at most 2 bathrooms per bedroom are supported.")
+        st.stop()
+    if zoning_enabled and unsupported_reason(num_floors, room_counts):
+        st.error(unsupported_reason(num_floors, room_counts).capitalize() + ".")
         st.stop()
 
     actual_seed = seed_value if seed_value is not None else random.randint(0, 1_000_000)
