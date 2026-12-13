@@ -15,8 +15,8 @@ D  Tileset size: both generators on random subsets of the tileset and on the
    curated 16-tile set that lacks subcompleteness.
 E  Seeds: reproducibility (same seed twice) and diversity across seeds.
 
-Each writes results/<name>_trials.csv (one row per trial), results/<name>.csv
-(one row per configuration) and, where useful, a PNG. results/environment.json
+Each writes phase2/results/<name>_trials.csv (one row per trial), phase2/results/<name>.csv
+(one row per configuration) and, where useful, a PNG. phase2/results/environment.json
 records the machine and commit. Timing experiments run single-process.
 """
 
@@ -40,7 +40,7 @@ os.chdir(ROOT)
 import benchmark as bm  # noqa: E402
 from tileset import Tileset  # noqa: E402
 
-RESULTS = os.path.join(ROOT, "results")
+RESULTS = os.environ.get("NWFC_RESULTS_DIR") or os.path.join(ROOT, "phase2", "results")   # Phase 2 data (results/ holds the frozen October Phase 1 data)
 TILESET_PATH = os.path.join(ROOT, "data", "tileset_core.json")
 
 # (rows=cols, A=B, C): A*(C-1)+1 == rows

@@ -10,7 +10,7 @@ Everything here uses ``multi_floor.unsupported_reason`` and its limits, so a sug
 import itertools
 from typing import Dict, List, Optional
 
-from multi_floor import MAX_ROOM_COUNTS, unsupported_reason
+from multi_floor import MAX_LIVING_ROOMS_ONE_FLOOR, MAX_ROOM_COUNTS, unsupported_reason
 
 NAMES = {"BED": ("bedroom", "bedrooms"), "BATH": ("bathroom", "bathrooms"), "KIT": ("kitchen", "kitchens"),
          "BALC": ("balcony", "balconies")}
@@ -30,6 +30,13 @@ def refusal_reason(num_floors: int, counts: Dict[str, int]) -> Optional[str]:
         return "Balconies only go on upper floors."
     if counts.get("BED", 0) and counts.get("BATH", 0) > 2 * counts["BED"]:
         return "A bathroom must sit against a bedroom: at most 2 bathrooms per bedroom are supported."
+    if min(counts.get("BED", 0), counts.get("BATH", 0), counts.get("KIT", 0)) < 1:
+        return "Every building needs at least one bedroom, one bathroom and one kitchen."
+    living = counts.get("LIV", 1)
+    if num_floors > 1 and living != 1:
+        return "A multi-floor building has exactly one living room per floor."
+    if num_floors == 1 and not 1 <= living <= MAX_LIVING_ROOMS_ONE_FLOOR:
+        return f"A one-floor building has 1 to {MAX_LIVING_ROOMS_ONE_FLOOR} living rooms."
     why = unsupported_reason(num_floors, counts)
     return why[0].upper() + why[1:] + "." if why else None
 

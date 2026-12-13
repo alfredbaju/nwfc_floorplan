@@ -67,6 +67,27 @@ def test_distinct_candidates_are_far_apart_and_known_layouts_are_avoided(tileset
         assert diversity.nearest_distance(c.signature, sigs) >= 0.1
 
 
+def test_relax_returns_the_most_different_layout_when_none_is_far_enough(tileset):
+    first = generate_candidates(tileset, COUNTS, num_floors=1, n_candidates=3, seed=10, workers=2, min_distance=0.1)
+    known = [c.signature for c in first]
+    strict = generate_candidates(tileset, COUNTS, num_floors=1, n_candidates=3, seed=50, workers=2,
+                                 min_distance=0.95, known=known, want=1, max_rounds=1)
+    assert strict == []                                   # nothing is 95 % different
+    stats = {}
+    got = generate_candidates(tileset, COUNTS, num_floors=1, n_candidates=3, seed=50, workers=2, min_distance=0.95,
+                              known=known, want=1, max_rounds=1, relax=True, stats=stats)
+    assert len(got) == 1 and 0 < got[0].distance < 0.95 and stats["generated"] >= 1
+
+
+def test_relax_never_returns_a_layout_identical_to_a_known_one(tileset):
+    same = generate_candidates(tileset, COUNTS, num_floors=1, n_candidates=2, seed=70, workers=2)
+    known = [c.signature for c in same]
+    stats = {}
+    got = generate_candidates(tileset, COUNTS, num_floors=1, n_candidates=2, seed=70, workers=2, min_distance=0.1,
+                              known=known, want=1, max_rounds=1, relax=True, stats=stats)
+    assert got == [] and stats["generated"] == 2          # the same seeds give the same layouts: nothing new, nothing repeated
+
+
 def test_min_distance_zero_keeps_every_candidate(candidates):
     assert len(candidates) == 6
 

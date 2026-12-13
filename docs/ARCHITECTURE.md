@@ -171,31 +171,6 @@ a per-attempt wall-clock cap, so a very loaded machine can change an outcome; an
 `data/grid_cache.json` stores grid choices (delete it after changing the layout
 rules, or bump `zoning.GRID_CACHE_VERSION`).
 
-## Time limit and no repeats (`src/timed_generation.py`)
-
-The app answers within 60 s, click to finished page, whatever the request. A pool of worker processes
-(`WorkerPool`, spawned, so Streamlit's threads can use it; started with the app and warmed with the tile set) runs
-several candidate seeds at once. `generate` takes the first candidate that passes every hard rule and is new, then
-kills the workers still busy; at the deadline (45 to 50 s, less when many figures must be drawn: `generation_budget`
-in `app.py`) busy workers are killed and replaced, so no solver can run past it. A request whose grid is not cached is
-searched by one worker for at most 20 s. Figures are cached; the PDF, SVG and JSON are built when their button is
-clicked.
-
-Uniqueness: every returned layout is recorded in a `LayoutStore` (`~/.cache/nwfc-floorplan/layout_history.jsonl`,
-override with `NWFC_HISTORY_FILE`, shared by all sessions). A new candidate is never identical to a recorded layout of
-the same request (floors, counts, second entrance; mirror images count as identical). It is taken at once if it also
-differs by at least 10% of the plan; if only less different layouts turn up, the most different is taken after 12 s.
-If every attempt repeats, nothing is shown. A seed the user typed, or a share code, is reproduced as asked and is not
-filtered. Measured: a small request admits few visibly different layouts (1 floor, 3 bed, 3 bath, 1 kitchen: 4 that
-differ by 10%, 34 that differ at all, among 60 seeds), so a request used many times runs out of layouts that differ much;
-widening that needs more variety in the generator (for example variable room sizes).
-The API (`src/api.py`) has its own 55 s limit (`NWFC_API_TIME_LIMIT_SECONDS`) and the same guarantee. Its workers are a
-`KillableExecutor` (`src/killable_pool.py`, spawned processes with a per-task deadline): a task still running at the
-request's deadline is stopped by killing its worker, which is replaced, so a slow request cannot keep the pool busy
-afterwards; waiting tasks are served round-robin per request, so one request that queues many tasks does not keep a
-small one waiting behind all of them. If nothing finished by the limit the answer is 503; under heavy overload a
-request is still answered within the limit (200 or 503), never later. Checked live by `experiments/api_live_check.py`.
-
 ## Extension points
 
 * New layout rule: add a `Constraint` subclass in `constraints.py` (it is picked

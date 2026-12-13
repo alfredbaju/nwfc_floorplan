@@ -1,6 +1,6 @@
 # Usage (from the project root): python experiments/scorer_ablation.py [seeds]
 # Learned-scorer ablation: the same requests and seeds with the ResPlan scorer on and off, every building judged by
-# constraints.validate_building. Writes results/exp_scorer_ablation.csv and prints a table.
+# constraints.validate_building. Writes phase2/results/exp_scorer_ablation.csv and prints a table.
 import csv
 import os
 import statistics as st
@@ -44,8 +44,9 @@ for name, (floors, counts) in REQUESTS.items():
                              time_s=round(dt, 2), same_as_off=int(mode == "off" or grids["on"] == grids["off"])))
         print(name, seed, flush=True)
 
-os.makedirs("results", exist_ok=True)
-with open("results/exp_scorer_ablation.csv", "w", newline="") as f:
+_OUT = os.environ.get("NWFC_RESULTS_DIR") or os.path.join(ROOT, "phase2", "results")
+os.makedirs(_OUT, exist_ok=True)
+with open(os.path.join(_OUT, "exp_scorer_ablation.csv"), "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 print("\nrequest | scorer | n | all hard rules passed | mean quality | mean time s | layouts identical to off")
 for name in REQUESTS:

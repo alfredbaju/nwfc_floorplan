@@ -73,6 +73,10 @@ def _forge(middle, seed="1"):
     "f1b2a2k1l1c1e0",    # balcony on one floor
     "f1b1a3k1l1c0e0",    # more than 2 bathrooms per bedroom
     "f1b0a0k0l0c0e0",    # no rooms
+    "f1b0a1k1l1c0e0",    # no bedroom
+    "f1b1a0k1l1c0e0",    # no bathroom
+    "f1b1a1k0l1c0e0",    # no kitchen
+    "f1b1a1k1l5c0e0",    # five living rooms
     "f1b1a1k1l1c0e2",    # bad flag
     "f1b1a1k1l1c0",      # a field missing
     "b1f1a1k1l1c0e0",    # wrong order

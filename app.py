@@ -36,7 +36,7 @@ from timed_generation import (  # noqa: E402
     HARD_LIMIT_SECONDS, Job, LayoutStore, WorkerPool, draw_random_request,
     generate as generate_within_limit,
 )
-from zoning import compute_grid_size_for_rooms  # noqa: E402
+from multi_floor import grid_is_cached, plan_shared_grid  # noqa: E402
 
 DATA_PATH = os.path.join(os.path.dirname(__file__), "data", "tileset_core.json")
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "data", "context_scorer.npz")
@@ -244,18 +244,18 @@ with st.sidebar:
         c1, c2 = st.columns(2)
         with c1:
             room_counts["BED"] = st.number_input("Bedrooms" + (" (total)" if num_floors > 1 else ""),
-                                                    min_value=0, max_value=8, step=1, key="n_bed")
+                                                    min_value=1, max_value=8, step=1, key="n_bed")
             room_counts["KIT"] = st.number_input("Kitchens" + (" (total)" if num_floors > 1 else ""),
-                                                    min_value=0, max_value=2, step=1, key="n_kit")
+                                                    min_value=1, max_value=2, step=1, key="n_kit")
         with c2:
             room_counts["BATH"] = st.number_input("Bathrooms" + (" (total)" if num_floors > 1 else ""),
-                                                     min_value=0, max_value=8, step=1, key="n_bath")
+                                                     min_value=1, max_value=8, step=1, key="n_bath")
             if num_floors > 1:
                 st.number_input("Living rooms", min_value=1, max_value=1, value=1, step=1, disabled=True,
                                  help="Fixed at exactly 1 per floor when building multiple floors.")
                 room_counts["LIV"] = 1
             else:
-                room_counts["LIV"] = st.number_input("Living rooms", min_value=0, max_value=12, step=1, key="n_liv")
+                room_counts["LIV"] = st.number_input("Living rooms", min_value=1, max_value=4, step=1, key="n_liv")
 
         balc_col, ent_col = st.columns(2)
         with balc_col:
@@ -320,11 +320,10 @@ with st.sidebar:
                           args=(option["floors"], option["counts"]), width="stretch")
         else:
             st.caption(time_text(random_seed=True))
-            display_counts = dict(room_counts)
-            if num_floors > 1:
-                display_counts["STAIR"] = 1
-            A, B = compute_grid_size_for_rooms(display_counts)
-            st.caption(f"Auto-sized grid: {A}x{B} subgrids per floor (sized to keep corridors a minority of the map).")
+            # the grid the generator really uses (a cached choice, so this is instant; a grid search here would freeze the page)
+            if grid_is_cached(num_floors, room_counts):
+                A, B = plan_shared_grid(tileset, num_floors, room_counts)
+                st.caption(f"Auto-sized grid: {A}x{B} subgrids per floor (sized to keep corridors a minority of the map).")
         C = 4
     else:
         st.caption(

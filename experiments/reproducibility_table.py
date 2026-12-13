@@ -1,7 +1,7 @@
 # Usage (from the project root): python experiments/reproducibility_table.py
 # Reproducibility seed table: every building figure in the report appendix and the paper, regenerated from its
 # (request, seed) with the library path, and checked with the independent validator. Writes
-# results/reproducibility_table.csv and docs/REPRODUCIBILITY.md.
+# phase2/results/reproducibility_table.csv and phase2/docs/REPRODUCIBILITY.md.
 #
 # The requests are the ones printed in the figure captions (report/Appendix.tex, paper/paper.tex); nothing is
 # guessed. The learned scorer is used, as it is in the app by default.
@@ -79,7 +79,7 @@ def main():
             "seconds": round(secs, 1), "figure_files": files, "appears_in": where,
         })
         print(rows[-1])
-    csv_path = os.path.join(ROOT, "results", "reproducibility_table.csv")
+    csv_path = os.path.join(os.environ.get("NWFC_RESULTS_DIR") or os.path.join(ROOT, "phase2", "results"), "reproducibility_table.csv")
     with open(csv_path, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
@@ -107,12 +107,12 @@ def main():
     md += ["", "Times are one run on the development machine with a cached grid; they vary with load.", "",
            "## Experiment figures and tables", "",
            "These are produced by scripts with fixed seed rules, so re-running a script reproduces its data "
-           "(timings aside). Output files are in `data/generated/` and `results/`.", "",
+           "(timings aside). Output files are in `data/generated/` and `phase2/results/`.", "",
            "| Figure or table | Script | Seeds |", "|---|---|---|"]
     md += [f"| {a} | `{b}` | {c} |" for a, b, c in EXPERIMENTS]
     md += ["", "Experiments E1-E5 and the benchmarks have not been re-run since the generator changes of 8 Dec 2026; "
            "re-running them is a separate step (see `docs/HANDOFF.md`).", ""]
-    with open(os.path.join(ROOT, "docs", "REPRODUCIBILITY.md"), "w") as fh:
+    with open(os.path.join(ROOT, "phase2", "docs", "REPRODUCIBILITY.md"), "w") as fh:
         fh.write("\n".join(md))
 
 

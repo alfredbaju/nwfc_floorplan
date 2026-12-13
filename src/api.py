@@ -15,6 +15,10 @@ Returned layouts are distinct: each differs from the others by at least
 `min_distance` of the plan (default 0.10, mirror images count as the same),
 and, unless `avoid_repeats` is false, from every layout the server already
 returned for the same rooms and floors, so repeating a request gives new ones.
+A small request has only so many visibly different layouts; when none is `min_distance` away from those already
+returned, the most different layout that is not identical to one is returned (its `distance_to_nearest_other` says
+how different), and when every layout generated is identical to one already returned the answer is 409, never a
+repeat.
 
 Every request is answered within `NWFC_API_TIME_LIMIT_SECONDS` (default 55): candidates that have not finished by
 then are dropped (a candidate still running is stopped by killing its worker process, which is replaced, so a slow
@@ -53,8 +57,8 @@ TIME_LIMIT_SECONDS = float(os.environ.get("NWFC_API_TIME_LIMIT_SECONDS", 55.0)) 
 
 class Rooms(BaseModel):
     bedroom: int = Field(..., ge=1, le=8)
-    bathroom: int = Field(..., ge=0, le=8)
-    kitchen: int = Field(1, ge=0, le=2)
+    bathroom: int = Field(..., ge=1, le=8)
+    kitchen: int = Field(1, ge=1, le=2)
     balcony: int = Field(0, ge=0, le=3, description="Balconies go on upper floors only; needs floors >= 2.")
 
 
@@ -138,11 +142,16 @@ def create_app(workers: Optional[int] = None, tileset_path: str = TILESET_PATH) 
         t0 = time.perf_counter()
         history_key = (tuple(sorted(counts.items())), req.floors)
         known = app.state.history.get(history_key) if req.avoid_repeats else []
+        stats: dict = {}
         ranked = service.generate_candidates(
             app.state.tileset, counts, num_floors=req.floors, n_candidates=req.candidates,
             seed=req.seed, executor=app.state.pool,
             min_distance=req.min_distance, known=known, want=req.top,
-            deadline=time.monotonic() + TIME_LIMIT_SECONDS)
+            deadline=time.monotonic() + TIME_LIMIT_SECONDS, relax=bool(known), stats=stats)
+        if not ranked and known and stats.get("generated"):
+            raise HTTPException(409, "every layout generated for these rooms is identical to one this server has already "
+                                     "returned (a small request has few different layouts); change the rooms or floors, "
+                                     "or set avoid_repeats to false")
         if not ranked:
             raise HTTPException(503, "no candidate finished within the time limit or generation failed for every "
                                      "candidate; try again, fewer candidates, or different room counts")

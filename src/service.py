@@ -196,7 +196,8 @@ def generate_candidates(tileset, room_counts: Dict[str, int], num_floors: int = 
                         seed: int = 0, workers: Optional[int] = None,
                         requirements: Optional[Requirements] = None, executor=None,
                         min_distance: float = 0.0, known=(), want: Optional[int] = None,
-                        max_rounds: int = 4, deadline: Optional[float] = None) -> List[Candidate]:
+                        max_rounds: int = 4, deadline: Optional[float] = None,
+                        relax: bool = False, stats: Optional[dict] = None) -> List[Candidate]:
     """Generate `n_candidates` buildings in parallel and return them ranked,
     best first. Candidates whose generation failed outright are dropped.
 
@@ -206,9 +207,19 @@ def generate_candidates(tileset, room_counts: Dict[str, int], num_floors: int = 
     (default `n_candidates`) distinct buildings remain, further batches with new
     seeds are generated, up to `max_rounds` batches in all; fewer may come back
     when the request admits few different layouts. min_distance=0 keeps every
-    candidate, as before."""
+    candidate, as before.
+
+    relax=True: when not one candidate is `min_distance` away from the layouts
+    in `known` (a small request has few visibly different layouts, and they
+    run out), the most different candidate that is not identical to a known
+    layout (mirror images count as identical) is returned instead of nothing;
+    its `distance` says how different it is. `stats`, when given, receives
+    `generated`: how many candidates were produced in all."""
     group = object()   # one scheduling group per request (see killable_pool)
     batch = _generate_batch(tileset, room_counts, num_floors, n_candidates, seed, workers, requirements, executor, deadline, group)
+    everything = list(batch)
+    if stats is not None:
+        stats["generated"] = len(everything)
     if min_distance <= 0:
         return batch
     want = n_candidates if want is None else want
@@ -216,9 +227,20 @@ def generate_candidates(tileset, room_counts: Dict[str, int], num_floors: int = 
     rounds, next_seed = 1, seed + n_candidates
     while len(kept) < want and rounds < max_rounds and (deadline is None or time.monotonic() < deadline):
         more = _generate_batch(tileset, room_counts, num_floors, n_candidates, next_seed, workers, requirements, executor, deadline, group)
+        everything += more
+        if stats is not None:
+            stats["generated"] = len(everything)
         next_seed += n_candidates
         rounds += 1
         # re-rank everything so the best layouts win a contested spot
         pool = sorted(kept + more, key=lambda c: (c.rank_key, c.seed))
         kept, _ = select_distinct(pool, min_distance, known)
+    if relax and not kept and everything:
+        # max() keeps the first of equals: the best-ranked of the most different
+        everything.sort(key=lambda c: (c.rank_key, c.seed))
+        best = max(everything, key=lambda c: diversity.nearest_distance(c.signature, known))
+        d = diversity.nearest_distance(best.signature, known)
+        if d > 0:
+            best.distance = d
+            kept = [best]
     return kept

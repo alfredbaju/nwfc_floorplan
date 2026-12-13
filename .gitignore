@@ -18,3 +18,10 @@ data/resplan/ResPlan.pkl
 
 # Cached grid choices (computed on first use per room mix)
 data/grid_cache.json
+
+# Project documents kept on this machine only (not published to GitHub)
+paper/
+phase2/
+report/
+survey/
+unneeded documents/

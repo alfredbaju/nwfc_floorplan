@@ -23,7 +23,7 @@ MAX_SEED = 2_147_483_647
 _FIELDS = {"f": "floors", "b": "BED", "a": "BATH", "k": "KIT", "l": "LIV", "c": "BALC", "e": "second_entrance"}
 _ORDER = "fbaklce"
 # the supported range (kept equal to multi_floor.MAX_ROOM_COUNTS; checked by a test)
-LIMITS = {"BED": 8, "BATH": 8, "KIT": 2, "BALC": 3, "LIV": 12}
+LIMITS = {"BED": 8, "BATH": 8, "KIT": 2, "BALC": 3, "LIV": 4}
 
 
 @dataclass(frozen=True)
@@ -91,7 +91,7 @@ def decode(text: str) -> ShareCode:
         raise ValueError("balconies only go on upper floors")
     if vals["BED"] and vals["BATH"] > 2 * vals["BED"]:
         raise ValueError("at most 2 bathrooms per bedroom are supported")
-    if sum(vals.values()) == 0:
-        raise ValueError("the code asks for no rooms")
+    if min(vals["BED"], vals["BATH"], vals["KIT"], vals["LIV"]) < 1:
+        raise ValueError("every building needs at least one bedroom, one bathroom, one kitchen and one living room")
     return ShareCode(mode="exact", seed=seed, floors=floors, counts={k: v for k, v in vals.items() if v},
                      second_entrance=bool(second))

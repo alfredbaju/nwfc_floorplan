@@ -1,7 +1,7 @@
 """Turn results/*.csv into the markdown tables in docs/BENCHMARKS.md.
 
     python experiments/make_report.py            # prints the tables
-    python experiments/make_report.py --write    # also writes results/TABLES.md
+    python experiments/make_report.py --write    # also writes phase2/results/TABLES.md
 
 The narrative in docs/BENCHMARKS.md is written by hand around these tables;
 regenerate the tables after re-running experiments/benchmarks.py.
@@ -13,7 +13,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RESULTS = os.path.join(ROOT, "results")
+RESULTS = os.environ.get("NWFC_RESULTS_DIR") or os.path.join(ROOT, "phase2", "results")   # Phase 2 data
 
 
 def load(name):

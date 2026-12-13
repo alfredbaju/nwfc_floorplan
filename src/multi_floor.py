@@ -413,10 +413,12 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
 
 
 MAX_ROOM_COUNTS = {"BED": 8, "BATH": 8, "KIT": 2, "BALC": 3}   # the limits the app and the API enforce
+MAX_LIVING_ROOMS_ONE_FLOOR = 4   # a one-floor building may have 1 to 4 living rooms; a multi-floor building has exactly 1 per floor
 
 
 _UNSUPPORTED_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "unsupported_requests.json")
-_UNSUPPORTED = None
+_UNSUPPORTED = None          # entries [floors, bed, bath, kitchen, balcony] (any number of living rooms)
+_UNSUPPORTED_LIV = None      # entries [floors, bed, bath, kitchen, balcony, living rooms] (that number only)
 
 
 def unsupported_reason(num_floors, room_counts):
@@ -424,15 +426,17 @@ def unsupported_reason(num_floors, room_counts):
     in time: 50 (mostly 2 kitchens with few bedrooms) when checked on 23 Oct, and 42 more (few rooms spread over
     2-3 floors, a few very heavy mixes) when every supported request was run through the app's path twice on 12-13 Dec
     (data/unsupported_requests.json; floors, bed, bath, kitchen, balcony; experiments/full_space_sweep.py refuse)."""
-    global _UNSUPPORTED
+    global _UNSUPPORTED, _UNSUPPORTED_LIV
     if _UNSUPPORTED is None:
         try:
             with open(_UNSUPPORTED_FILE) as f:
-                _UNSUPPORTED = {tuple(r) for r in json.load(f)}
+                rows = [tuple(r) for r in json.load(f)]
         except (OSError, ValueError):
-            _UNSUPPORTED = set()
+            rows = []
+        _UNSUPPORTED = {r for r in rows if len(r) == 5}
+        _UNSUPPORTED_LIV = {r for r in rows if len(r) == 6}
     key = (num_floors, room_counts.get("BED", 0), room_counts.get("BATH", 0), room_counts.get("KIT", 0), room_counts.get("BALC", 0))
-    if key in _UNSUPPORTED:
+    if key in _UNSUPPORTED or key + (room_counts.get("LIV", 1),) in _UNSUPPORTED_LIV:
         return ("this room mix is not supported: it does not reliably produce a valid layout "
                 "(try changing the number of floors, kitchens, bedrooms, bathrooms or balconies)")
     return None

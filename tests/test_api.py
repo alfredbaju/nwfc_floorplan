@@ -67,6 +67,32 @@ def test_returned_layouts_differ_from_each_other(client):
     assert all(x["distance_to_nearest_other"] >= 0.1 for x in results[1:])
 
 
+def test_a_small_request_keeps_answering_when_its_distinct_layouts_run_out(client):
+    """A 2-bedroom house has few visibly different layouts: after they are used up the answer is still a layout (the most
+    different one, not identical to an earlier one), not an error."""
+    payload = {"rooms": {"bedroom": 2, "bathroom": 1}, "floors": 1, "candidates": 4, "top": 1, "min_distance": 0.5}
+    for i in range(3):
+        r = client.post("/generate", json={**payload, "seed": 200 + 10 * i})
+        assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["results"][0]["distance_to_nearest_other"] > 0
+
+
+def test_a_request_that_has_run_out_of_new_layouts_is_409_not_a_repeat(client, monkeypatch):
+    import api
+
+    def nothing_new(*args, stats=None, **kwargs):
+        stats["generated"] = 4
+        return []
+    monkeypatch.setattr(api.service, "generate_candidates", nothing_new)
+    payload = {"rooms": {"bedroom": 2, "bathroom": 1}, "floors": 1, "candidates": 4}
+    client.app.state.history.add(((("BATH", 1), ("BED", 2), ("KIT", 1), ("LIV", 1)), 1), ((("B",),),))
+    assert client.post("/generate", json=payload).status_code == 409
+    # with nothing known, an empty answer is still the plain "nothing finished" 503
+    client.app.state.history.clear()
+    assert client.post("/generate", json=payload).status_code == 503
+
+
 def test_render_returns_png(client):
     r = client.post("/generate", json={"rooms": {"bedroom": 2, "bathroom": 1}, "candidates": 1, "render": True})
     png = base64.b64decode(r.json()["results"][0]["images"][0])
@@ -75,6 +101,8 @@ def test_render_returns_png(client):
 
 @pytest.mark.parametrize("payload, status", [
     ({"rooms": {"bedroom": 0, "bathroom": 1}}, 422),                       # at least one bedroom
+    ({"rooms": {"bedroom": 2, "bathroom": 0}}, 422),                       # at least one bathroom
+    ({"rooms": {"bedroom": 2, "bathroom": 1, "kitchen": 0}}, 422),        # at least one kitchen
     ({"rooms": {"bedroom": 2, "bathroom": 1}, "floors": 5}, 422),          # at most 3 floors
     ({"rooms": {"bedroom": 2, "bathroom": 1, "balcony": 1}, "floors": 1}, 422),  # balcony needs an upper floor
     ({"rooms": {"bedroom": 2, "bathroom": 1}, "candidates": 2, "top": 3}, 422),

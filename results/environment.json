@@ -1,8 +1,8 @@
 {
-  "python": "3.15.2",
-  "platform": "Linux-7.3.6-ogc4.1.fc45.x86_64-x86_64-with-glibc2.44",
+  "python": "3.14.7",
+  "platform": "Linux-7.2.1-ogc3.1.fc44.x86_64-x86_64-with-glibc2.43",
   "cpu_count": 16,
-  "numpy": "2.5.5",
-  "git_commit": "d304b66",
-  "git_dirty": true
+  "numpy": "2.5.1",
+  "git_commit": "1d74169",
+  "git_dirty": false
 }

@@ -140,7 +140,12 @@ def main():
         dt, code = generate(pg)
         check("random mode: a plan and a share code appear within the limit", code and code.startswith("NWFC1-") and dt < LIMIT,
               f"{dt:.1f} s, {code}")
-        check("random mode: plan image shown, no exception", pg.locator("[data-testid=stImage] img").count() >= 1 and no_exception(pg))
+        try:   # the image can arrive a moment after the share code
+            pg.wait_for_selector("[data-testid=stImage] img", timeout=15000)
+            shown = True
+        except Exception:   # noqa: BLE001
+            shown = False
+        check("random mode: plan image shown, no exception", shown and no_exception(pg))
         dt2, code2 = generate(pg, code)
         check("random mode: a second click gives a different layout", code2 and code2 != code, f"{code} -> {code2}")
 
@@ -239,6 +244,27 @@ def main():
             ok = ok and no_exception(pg4) and pg4.locator("[data-testid=stImage] img").count() >= 1
         check("themes: five themes render the plan without errors and with different backgrounds", ok and len(bgs) == 5, f"{len(bgs)} backgrounds")
         pg4.close()
+
+        # 7b. a one-floor house may have several living rooms (1 to 4); every room count has a minimum of one
+        pg6 = open_app(browser)
+        pg6.get_by_text("Control exact room counts").click()
+        settle(pg6)
+        exact_counts(pg6, beds=3, baths=2)
+        liv = pg6.get_by_label(re.compile(r"^Living rooms")).first
+        liv.fill("3")
+        liv.press("Enter")
+        settle(pg6)
+        dt6, code6 = generate(pg6)
+        j6 = download(pg6, r"building as JSON", tmp)
+        rooms6 = {}
+        for fl in json.load(open(j6))["floors"]:
+            for r in fl["rooms"]:
+                rooms6[r["type"]] = rooms6.get(r["type"], 0) + 1
+        check("one floor, 3 living rooms: the plan has 3 living rooms and a share code", rooms6.get("LIV") == 3 and code6 and code6.startswith("NWFC1-"),
+              f"{dt6:.1f} s, {rooms6.get('LIV')} living rooms")
+        mins = pg6.evaluate("[...document.querySelectorAll('[data-testid=stNumberInput] input')].filter(i=>/Bedrooms|Bathrooms|Kitchens/.test(i.getAttribute('aria-label')||'')).map(i=>i.getAttribute('min'))")
+        check("bedrooms, bathrooms and kitchens cannot be set below 1", len(mins) == 3 and all(m == "1" for m in mins), str(mins))
+        pg6.close()
 
         # 8. compare view
         pg5 = open_app(browser)

@@ -91,6 +91,21 @@ def test_a_link_with_a_code_generates_on_the_first_visit():
     assert [c.value for c in at.code] == [SMALL_CODE]
 
 
+def test_choosing_several_living_rooms_does_not_freeze_the_page():
+    """A one-floor house may have 1 to 4 living rooms. Setting them used to run a grid search inside the page's own thread (9 s to
+    minutes, the server unresponsive); the page now only reads the grid the generator uses, from the cache."""
+    at = _app().run()
+    at.checkbox[0].check().run()
+    t0 = time.monotonic()
+    next(n for n in at.number_input if n.label == "Living rooms").set_value(3).run()
+    assert time.monotonic() - t0 < 5
+    _ok(at)
+    assert any("Auto-sized grid" in c.value for c in at.caption)
+    assert not _button(at, "Generate").disabled
+    next(n for n in at.number_input if n.label == "Living rooms").set_value(4).run()
+    _ok(at)
+
+
 def test_a_refused_mix_offers_a_one_click_alternative():
     at = _app().run()
     at.checkbox[0].check().run()

@@ -611,6 +611,37 @@ Tests: full suite 258 passed, 2 skipped before the commit (the new test passed a
 
 **Definitions added or changed (excerpt):** `src/multi_floor.py`: `BUILDING_TIME_BUDGET = 45.0   # seconds: no new attempt starts after this, and a retry's f`; `src/multi_floor.py`: `MIN_FLOOR_BUDGET = 5.0   # seconds: the least search time a floor gets, even when a retry `; `src/visualize.py`: `SCHEMATIC_NOTICE = "Schematic concept layout only - not building-code compliant."`; `tests/test_new_features.py`: `def test_schematic_notice_on_figures_and_api`
 
+### 13 Dec 10:48 IST — `191ee5c` — Add Phase 1 deliverables (October 2026 numbers, frozen)
+
+Project report (54 pages) and diary, research paper draft (10 pages), literature
+survey and its copies, final-review deck, presentation guide, video brief and
+explainer. These keep the October numbers on purpose (886 supported requests,
+50 refused, N-WFC about 2x slower, 258 tests); later work is reported as
+Phase 2 (docs/PHASES.md).
+
+**Files:** `docs/GEMINI_VIDEO_BRIEF.md` +72/-0; `docs/NWFC_Presentation_Explained.pdf` (binary); `docs/NWFC_Project_Presentation.pdf` (binary); `docs/NWFC_Project_Presentation.pptx` (binary); `docs/PRESENTATION_GUIDE.md` +537/-0
+
+### 13 Dec 10:48 IST — `0484653` — Phase 2: timed generation, themes, exports, whole-space evaluation, Phase 2 reports
+
+Application and library: five Wada colour themes; session-state plan, SVG/JSON/PDF
+export, share codes, nearest-supported-mix hints, compare view; generation always
+within 60 s with a worker pool and a record that never repeats a layout; one doorway
+per room; corridor labels on a cell of their own room; API pool that kills a task
+past its deadline and shares workers between requests (src/killable_pool.py).
+
+Evaluation: benchmarks re-run with larger trial counts; every supported request run
+through the app's path twice (results/FULL_SPACE.md); 42 more room mixes refused
+(92 refused, 844 supported); scorer on/off over 60 seeds; room shares; real-browser
+and live API checks. Full suite 368 passed, 2 skipped.
+
+Documents: Phase 2 paper and report under phase2/, docs/PHASES.md, FUTURE_WORK.md
+(ideas referenced, not implemented), BENCHMARKS, README, architecture, handoff,
+logbook, change overview and change log updated.
+
+**Files:** `README.md` +29/-14; `app.py` +588/-369; `data/generated/e1_time_vs_size.csv` +10/-10; `data/generated/e1_time_vs_size.png` (binary); `data/generated/e2_backtracking_rate.png` (binary); `data/generated/e3_solvability.csv` +3/-3; `data/generated/e3_solvability.png` (binary); `data/generated/e4_case_studies.md` +8/-8; `data/generated/e4_case_studies/case_1_seed4000.png` (binary); `data/generated/e4_case_studies/case_2_seed4001.png` (binary); `data/generated/e4_case_studies/case_3_seed4002.png` (binary); `data/generated/e4_case_studies/case_4_seed4003.png` (binary); `data/generated/e4_case_studies/case_5_seed4004.png` (binary); `data/generated/e5_ablation.csv` +2/-2; `data/generated/e5_ablation.png` (binary); `data/unsupported_requests.json` +1/-1; `docs/ARCHITECTURE.md` +25/-0; `docs/BENCHMARKS.md` +148/-141; `docs/CHANGE_OVERVIEW.md` +54/-11; `docs/CODE_CHANGE_LOG.md` +74/-6; `docs/FUTURE_WORK.md` +63/-0; `docs/HANDOFF.md` +145/-70; `docs/PHASES.md` +41/-0; `docs/PROJECT_LOGBOOK.md` +534/-1; …
+
+**Definitions added or changed (excerpt):** `experiments/api_live_check.py`: `URL = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000").rstrip("/")`; `experiments/api_live_check.py`: `LIMIT = 55.0`; `experiments/api_live_check.py`: `def check`; `experiments/api_live_check.py`: `def call`; `experiments/api_live_check.py`: `def body`; `experiments/e2e_browser_check.py`: `URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8765"`; `experiments/e2e_browser_check.py`: `LIMIT = 60.0`; `experiments/e2e_browser_check.py`: `def check`; `experiments/e2e_browser_check.py`: `def settle`; `experiments/e2e_browser_check.py`: `def no_exception`; `experiments/e2e_browser_check.py`: `def open_app`; `experiments/e2e_browser_check.py`: `def share_code`; `experiments/e2e_browser_check.py`: `def generate`; `experiments/e2e_browser_check.py`: `def exact_counts`; `experiments/e2e_browser_check.py`: `def put`; `experiments/e2e_browser_check.py`: `def set_floors`; …
+
 ## Part C — State not in any commit (at time of writing, 25 Oct)
 
 * Uncommitted: `docs/` log files (this file, `PROJECT_LOGBOOK.md`, `HANDOFF.md`, `CHANGE_OVERVIEW.md`), `docs/tools/`, the whole `report/` folder (LaTeX report, preview PDF, diary, helper scripts), the new `paper/` folder (IEEE-format research paper draft, `paper.tex`, `paper.pdf`, `figs/`), `experiments/scorer_ablation.py`, `results/exp_scorer_ablation.csv`, `results/scorer_ablation_2026-10-23.txt`, `results/prebuild_2026-10-21.log`, and the re-run outputs of E1-E5 under `data/generated/` (23 Oct; they overwrite the 25 Aug outputs, which remain in git).
@@ -641,4 +672,6 @@ Tests: full suite 258 passed, 2 skipped before the commit (the new test passed a
 * 12 Dec (last): benchmarks B, C, E, versions and the scorer on/off re-run on the current code; `docs/BENCHMARKS.md` rewritten from `results/TABLES.md`; README, `paper/paper.tex`, `report/intro.tex`, `report/abstract.tex` and their figures updated to the new numbers (no generator code changed). *Logbook section 13.43.*
 * 13 Dec: working software, performance and research evaluation completed (logbook 13.44): new `src/killable_pool.py` (`KillableExecutor`: spawned workers, a task past its deadline is stopped by killing its worker, waiting tasks served round-robin per request) used by `src/api.py`, with `src/service.py` passing a deadline and a group per request; `tests/test_killable_pool.py` (6) and `tests/test_api.py` (1 added); `src/timed_generation.py`: reported novelty now measured against the shown record and the layouts returned, not against discarded candidates; `data/unsupported_requests.json` grows from 50 to 92 refused mixes (`src/multi_floor.py` message and docstring; `tests/test_suggest.py`, `tests/test_app_state.py` follow); new `experiments/e2e_browser_check.py`, `experiments/api_live_check.py`, `experiments/full_space_sweep.py`, `experiments/room_shares.py`, `docs/FUTURE_WORK.md`, `results/FULL_SPACE.md` and sweep CSVs; `experiments/benchmarks.py --scale`; benchmarks, tables, README, `docs/BENCHMARKS.md`, paper and report re-run and updated. Fast and slow suite 368 passed, 2 skipped.
 * 13 Dec (Phase split): the October documents are Phase 1 and frozen (`report/`, `paper/` restored to their 26 Oct text and figure; survey, deck, guide, brief, explainer and diary untouched); the 13 Dec paper and report are Phase 2 copies in `phase2/paper/` and `phase2/report/`; new `docs/PHASES.md`, logbook 13.45, HANDOFF section 1b. No source code changed.
+* 13 Dec (final software changes, logbook 13.46): `src/killable_pool.py` serves the request that has used the least worker time first and preempts a task that hogs a worker (`Preempted`, `hog_seconds`, `starve_seconds`); `src/service.py` `generate_candidates(relax=..., stats=...)` returns the most different non-identical layout when none is far enough, `src/api.py` answers 409 when every layout is identical to one already returned (never a repeat); scope closed: `src/multi_floor.py` (`MAX_LIVING_ROOMS_ONE_FLOOR`, six-field refusal entries), `src/suggest.py`, `src/sharecode.py` (at least one bedroom, bathroom and kitchen; one-floor living rooms 1 to 4), `src/api.py` (`bathroom` and `kitchen` at least 1), `app.py` (input minimums; the "Auto-sized grid" caption reads the cached grid instead of running a grid search on the page thread); `data/unsupported_requests.json` 99 entries (7 six-field living-room mixes added); tests added for each (`tests/test_killable_pool.py`, `test_service.py`, `test_api.py`, `test_suggest.py`, `test_sharecode.py`, `test_app_state.py`); new `experiments/collect_phase2.py`, `failure_breakdown.py`, `api_latency.py`, `resource_usage.py`, `appendix_screenshots.py`; `experiments/full_space_sweep.py` (living-room modes), `api_live_check.py` (23 checks), `e2e_browser_check.py` (19 checks); experiment scripts write to `phase2/results/`; fast and slow suite 386 passed, 2 skipped; pre-November files restored (`README.md`, `docs/ARCHITECTURE.md`, `docs/BENCHMARKS.md`, `results/`), Phase 2 copies in `phase2/docs/` and `phase2/results/`.
+* 13 Dec (end of session, logbook 13.47): no code changed. The session is summarised in one entry (topics discussed, current status, failed tasks and their fixes, rework list, pending work, data and decisions needed from the user) and in HANDOFF section 3m and the change overview.
 * This file is generated: re-run `python3 docs/tools/make_code_change_log.py` from the project root after new commits.

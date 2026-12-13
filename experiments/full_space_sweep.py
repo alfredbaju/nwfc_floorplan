@@ -5,6 +5,7 @@
     python experiments/full_space_sweep.py extended   # a sample of requests the app allows but the grid cache lacks
     python experiments/full_space_sweep.py recheck    # run the requests that failed `app` once more (new random seeds)
     python experiments/full_space_sweep.py second     # a second pass of `app` over the requests still supported
+    python experiments/full_space_sweep.py living     # one-floor requests with 2-4 living rooms (also living-recheck, living-second)
     python experiments/full_space_sweep.py refuse     # add the requests that failed both runs to data/unsupported_requests.json
     python experiments/full_space_sweep.py summary    # write results/FULL_SPACE.md from the CSVs
 
@@ -32,12 +33,15 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [os.path.join(ROOT, "src"), HERE]
 os.chdir(ROOT)
 
-RESULTS = os.path.join(ROOT, "results")
+RESULTS = os.environ.get("NWFC_RESULTS_DIR") or os.path.join(ROOT, "phase2", "results")   # Phase 2 data
 FIRST_CSV = os.path.join(RESULTS, "full_space_first_attempt.csv")
 APP_CSV = os.path.join(RESULTS, "full_space_app.csv")
 EXT_CSV = os.path.join(RESULTS, "extended_space_app.csv")
 RECHECK_CSV = os.path.join(RESULTS, "full_space_recheck.csv")
 SECOND_CSV = os.path.join(RESULTS, "full_space_app_second_pass.csv")
+LIVING_CSV = os.path.join(RESULTS, "living_rooms_app.csv")
+LIVING_RECHECK_CSV = os.path.join(RESULTS, "living_rooms_recheck.csv")
+LIVING_SECOND_CSV = os.path.join(RESULTS, "living_rooms_second_pass.csv")
 SEEDS_PER_REQUEST = 3
 APP_BUDGET = 50.0          # the app's engine budget (its limit is 60 s; drawing the page needs the rest)
 EXTENDED_SAMPLE = 80
@@ -161,27 +165,66 @@ def failed_in_app_run():
             for r in _rows(APP_CSV) if int(r["got"]) == 0 or int(r["hard"]) != 0 or int(r["degraded"])}
 
 
-def run_app(extended=False, recheck=False, second=False):
-    from timed_generation import Job, LayoutStore, WorkerPool, generate
+def living_requests():
+    """One-floor requests with 2 to 4 living rooms (the app allows 1 to 4 on one floor); every bedroom/bathroom/kitchen mix
+    of the supported range that is not refused."""
+    from multi_floor import unsupported_reason
+    out = []
+    for bed in range(1, 9):
+        for bath in range(1, min(8, 2 * bed) + 1):
+            for kit in (1, 2):
+                for liv in (2, 3, 4):
+                    counts = {"BED": bed, "BATH": bath, "KIT": kit, "LIV": liv}
+                    if not unsupported_reason(1, counts):
+                        out.append((1, counts))
+    return out
+
+
+def failed_in(path):
+    return {(int(r["floors"]), int(r["bed"]), int(r["bath"]), int(r["kit"]), int(r["liv"]), int(r["balc"]))
+            for r in _rows(path) if int(r["got"]) == 0 or int(r["hard"]) != 0 or int(r["degraded"])}
+
+
+def _key(floors, counts):
+    return (floors, counts.get("BED", 0), counts.get("BATH", 0), counts.get("KIT", 0), counts.get("LIV", 0), counts.get("BALC", 0))
+
+
+def run_app(extended=False, recheck=False, second=False, living=None):
+    """living: None, "first", "recheck" or "second": the one-floor 2-4 living-room requests instead of the LIV=1 space."""
+    from timed_generation import Job
     reqs = extended_requests() if extended else supported_requests()
     path = EXT_CSV if extended else APP_CSV
     if recheck:   # a second, independent run (new random seeds) of only the requests that failed the first time
         bad = failed_in_app_run()
-        reqs = [r for r in reqs if (r[0], r[1].get("BED", 0), r[1].get("BATH", 0), r[1].get("KIT", 0), r[1].get("LIV", 0), r[1].get("BALC", 0)) in bad]
+        reqs = [r for r in reqs if _key(*r) in bad]
         path = RECHECK_CSV
     if second:    # a second full pass (other random seeds) over the requests that are still supported
         from multi_floor import unsupported_reason
         reqs = [r for r in reqs if not unsupported_reason(*r)]
         path = SECOND_CSV
+    if living:
+        reqs = living_requests()
+        path = {"first": LIVING_CSV, "recheck": LIVING_RECHECK_CSV, "second": LIVING_SECOND_CSV}[living]
+        if living == "recheck":
+            bad = failed_in(LIVING_CSV)
+            reqs = [r for r in reqs if _key(*r) in bad]
+        if living == "second":
+            from multi_floor import unsupported_reason
+            reqs = [r for r in reqs if not unsupported_reason(*r)]
+    _run_list(reqs, path, 8 if (second or living == "second") else 7, label=("living rooms " + living) if living else ("extended" if extended else "supported"))
+
+
+def _run_list(reqs, path, rng_seed, label):
+    from timed_generation import Job, LayoutStore, WorkerPool, generate
     done = _done(path, lambda r: (int(r["floors"]), int(r["bed"]), int(r["bath"]), int(r["kit"]), int(r["liv"]), int(r["balc"])))
     store = LayoutStore(os.path.join(tempfile.mkdtemp(prefix="nwfc_sweep_"), "history.jsonl"))
     pool = WorkerPool(size=8)
-    rng = random.Random(8 if second else 7)
-    print(f"{'extended' if extended else 'supported'} space through the app's path: {len(reqs)} requests, {len(reqs) - len(done)} to do", flush=True)
+    rng = random.Random(rng_seed)
+    print(f"{label} through the app's path: {len(reqs)} requests, {len(reqs) - len(done)} to do", flush=True)
     time.sleep(3)   # let the workers finish warming up
     try:
         for i, (floors, counts) in enumerate(reqs):
-            key = (floors, counts.get("BED", 0), counts.get("BATH", 0), counts.get("KIT", 0), counts.get("LIV", 0), counts.get("BALC", 0))
+            key = _key(floors, counts)
             if key in done:
                 continue
             job = Job(floors, dict(counts))
@@ -209,6 +252,11 @@ def run_app(extended=False, recheck=False, second=False):
 EXTRA_REFUSED = {(2, 4, 6, 1, 2): "first run: deadline; recheck: ok in 40 s; 8 more clicks: 6 ok, 2 deadline"}
 
 
+# Same for a one-floor request with a living-room count (floors, bed, bath, kit, balc, liv): first run 50 s with 10 broken rules,
+# recheck ok in 31.6 s, then 8 more clicks (13 Dec 2026): 3 rule-passing layouts, 5 deadlines or broken rules.
+EXTRA_REFUSED_LIV = {(1, 5, 7, 2, 0, 4): "first run: 10 broken rules; recheck: ok in 31.6 s; 8 more clicks: 3 ok, 5 deadline"}
+
+
 def refuse():
     """Add to data/unsupported_requests.json every request that failed the app run AND the recheck (reproducible failures)."""
     import json
@@ -218,9 +266,13 @@ def refuse():
     path = os.path.join(ROOT, "data", "unsupported_requests.json")
     current = {tuple(r) for r in json.load(open(path))}
     add = {(f, b, ba, k, bal) for (f, b, ba, k, liv, bal) in first & again} | set(EXTRA_REFUSED)
-    merged = sorted(current | add)
+    # one-floor living-room requests that failed the run and the recheck: refused for that living-room count only
+    liv_again = failed_in(LIVING_RECHECK_CSV)
+    liv_add = {(f, b, ba, k, bal, liv) for (f, b, ba, k, liv, bal) in failed_in(LIVING_CSV) & liv_again}
+    liv_add |= set(EXTRA_REFUSED_LIV)
+    merged = sorted(current | add | liv_add)
     json.dump([list(r) for r in merged], open(path, "w"))
-    print(f"refused before: {len(current)}; added: {len(add - current)}; now: {len(merged)}")
+    print(f"refused before: {len(current)}; added: {len(add - current)} (+{len(liv_add - current)} with a living-room count); now: {len(merged)}")
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -265,7 +317,7 @@ def summary():
             out += [f"* {k}: {v}" for k, v in sorted(by_req.items(), key=lambda kv: -kv[1])[:40]]
             out.append("")
     for title, path in (("2. The app's path, every supported request (one click each, 50 s engine budget)", APP_CSV),
-                        ("3. The app's path, sample of requests outside the prebuilt cache", EXT_CSV)):
+                        ("3. Historical: the app's path, sample of 80 requests outside the prebuilt cache (before the scope was closed; section 5 closes it)", EXT_CSV)):
         rows = _rows(path)
         if not rows:
             continue
@@ -317,6 +369,32 @@ def summary():
                        f"seconds mean {st.mean(s2):.1f}, median {_pct(s2, .5):.1f}, p95 {_pct(s2, .95):.1f}, max {max(s2):.1f}; "
                        f"requests over 50 s: {sum(x > 50 for x in s2)}")
         out.append("")
+    # one-floor requests with 2 to 4 living rooms (the only requests with more than one living room)
+    liv1, liv2, liv3 = _rows(LIVING_CSV), _rows(LIVING_RECHECK_CSV), _rows(LIVING_SECOND_CSV)
+    if liv1:
+        def good(r):
+            return int(r["got"]) > 0 and int(r["hard"]) == 0 and not int(r["degraded"])
+        s1 = [float(r["seconds"]) for r in liv1]
+        failed = [r for r in liv1 if not good(r)]
+        out += ["## 5. One-floor requests with 2 to 4 living rooms", "",
+                f"A one-floor house may have 1 to 4 living rooms (more floors: one each). All {len(liv1)} such requests of the supported "
+                f"room counts were run through the app's path on a cold grid cache: {len(liv1) - len(failed)} passed every hard rule within the budget, "
+                f"{len(failed)} did not; seconds mean {st.mean(s1):.1f}, median {_pct(s1, .5):.1f}, p95 {_pct(s1, .95):.1f}, max {max(s1):.1f}.", ""]
+        if liv2:
+            out.append(f"* recheck of the {len(failed)} failures with new seeds: {sum(good(r) for r in liv2)} passed, {sum(not good(r) for r in liv2)} failed again "
+                       f"(the passing one, 1 floor, bed 5, bath 7, kit 2, liv 4, was clicked 8 more times: 3 passed, 5 did not; refused as not reliable)")
+        out += [f"* refused (`data/unsupported_requests.json`, six-field entries `[floors, bed, bath, kit, balc, liv]`): " +
+                ", ".join(f"({r['floors']},{r['bed']},{r['bath']},{r['kit']},liv {r['liv']})" for r in failed), ""]
+        keep_l = [r for r in liv1 if good(r)]
+        out.append(f"* supported: {len(keep_l)} requests")
+        if liv3:
+            s3 = [float(r["seconds"]) for r in liv3]
+            ok3 = [r for r in liv3 if good(r)]
+            out.append(f"* second pass over those {len(liv3)} (other seeds, warm grid cache): {len(ok3)} passed every hard rule; seconds mean {st.mean(s3):.1f}, "
+                       f"median {_pct(s3, .5):.1f}, p95 {_pct(s3, .95):.1f}, max {max(s3):.1f}; requests over 50 s: {sum(x > 50 for x in s3)}")
+        n_ref = len(json.load(open(os.path.join(ROOT, "data", "unsupported_requests.json"))))
+        out += ["", f"Supported in all: {len(keep)} requests with one living room per floor + {len(keep_l)} one-floor requests with 2 to 4 living rooms "
+                    f"= {len(keep) + len(keep_l)}; `data/unsupported_requests.json` holds {n_ref} entries.", ""]
     path = os.path.join(RESULTS, "FULL_SPACE.md")
     open(path, "w").write("\n".join(out))
     print("\n".join(out))
@@ -336,6 +414,8 @@ if __name__ == "__main__":
         run_app(recheck=True)
     elif mode == "second":
         run_app(second=True)
+    elif mode in ("living", "living-recheck", "living-second"):
+        run_app(living={"living": "first", "living-recheck": "recheck", "living-second": "second"}[mode])
     elif mode == "refuse":
         refuse()
     else:

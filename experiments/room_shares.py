@@ -1,6 +1,6 @@
 """Room shares of the large two-floor request over many seeds (the numbers in the report's "Room Shares" section).
 
-    python experiments/room_shares.py [seeds]     # default 60; writes results/room_shares.csv and prints a summary
+    python experiments/room_shares.py [seeds]     # default 60; writes phase2/results/room_shares.csv and prints a summary
 
 Share = cells of the room type(s) / cells of the floor, on the finished tile grid, as the validator measures them.
 """
@@ -38,8 +38,9 @@ if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 60
     with mp.get_context("spawn").Pool(8) as pool:
         rows = [r for part in pool.map(one, range(1, n + 1)) for r in part]
-    os.makedirs("results", exist_ok=True)
-    with open("results/room_shares.csv", "w", newline="") as fh:
+    out = os.environ.get("NWFC_RESULTS_DIR") or os.path.join(ROOT, "phase2", "results")
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, "room_shares.csv"), "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["seed", "floor", "corridor", "kitchen", "bedrooms", "living", "bathrooms", "balconies", "staircase"])
         w.writerows(rows)

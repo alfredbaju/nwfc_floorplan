@@ -73,8 +73,22 @@ st, js, _ = call("/generate", body(2, 1, candidates=2, top=3))
 check("top > candidates -> 422", st == 422)
 st, js, _ = call("/generate", {"rooms": {}})
 check("malformed body -> 422", st == 422)
+for label, bd in (("no bedroom", body(0, 1)), ("no bathroom", body(2, 0)), ("no kitchen", body(2, 1, kit=0))):
+    st, js, _ = call("/generate", bd)
+    check(f"{label} -> 422 (every building needs a bedroom, a bathroom and a kitchen)", st == 422)
 st, js, _ = call("/generate", body(1, 1, floors=3, kit=2))
 check("a refused mix (3 floors, 1 bed, 2 kitchens) -> 422 with a reason", st == 422 and isinstance(js.get("detail"), str), str(js.get("detail"))[:90])
+
+# a small request has few visibly different layouts: when they run out the answer is the most different layout that is not
+# identical to one already returned, then 409 (never a 503 and never a repeat)
+seen, codes = [], []
+for i in range(24):
+    st, js, dt = call("/generate", body(2, 1, seed=3000 + 10 * i, candidates=4, top=1))
+    codes.append(st)
+    if st == 200:
+        seen.append(json.dumps(js["results"][0]["floors"][0]["room_types"]))
+check("a small request answered 24 times: only 200 or 409, no 503", set(codes) <= {200, 409}, f"{codes.count(200)} x 200, {codes.count(409)} x 409")
+check("a small request answered 24 times: no layout is returned twice", len(seen) == len(set(seen)), f"{len(seen)} layouts")
 
 # concurrency
 with cf.ThreadPoolExecutor(4) as ex:
@@ -84,16 +98,21 @@ worst = max(o[2] for o in outs)
 check("four simultaneous 2-floor requests all answered within the limit", all(o[0] in (200, 503) for o in outs) and worst < LIMIT + 5,
       f"{[round(o[2], 1) for o in outs]} {[o[0] for o in outs]}")
 
-# overload: five heavy requests for a mix that is not in the grid cache (no kitchen), more than the workers can serve
+# overload: five requests of 16 three-floor candidates each (about 3.5 minutes of work apiece for four workers) keep every worker
+# busy; an ordinary request that arrives two seconds later must still be answered, because the worker pool stops the longest
+# running task of the hogging requests once an ordinary request has waited, and a free worker serves the request that has used least
+# worker time first (killable_pool)
 with cf.ThreadPoolExecutor(6) as ex:
-    futs = [ex.submit(call, "/generate", body(8, 6, floors=3, kit=0, seed=900 + i, candidates=4)) for i in range(5)]
+    futs = [ex.submit(call, "/generate", body(6, 6, floors=3, seed=900 + 100 * i, candidates=16, top=1)) for i in range(5)]
     time.sleep(2)
-    late = ex.submit(call, "/generate", body(2, 1, candidates=2))
+    late = ex.submit(call, "/generate", body(4, 2, candidates=2, seed=777))   # a mix not used above: its layouts are not used up
     outs = [f.result() for f in futs]
     lt = late.result()
-check("overload: five slow uncached requests plus one ordinary one are all answered within the limit",
-      all(o[0] in (200, 503) for o in outs) and lt[0] in (200, 503) and max(o[2] for o in outs + [lt]) < LIMIT + 5,
-      f"slow {[(o[0], round(o[2])) for o in outs]}, ordinary {(lt[0], round(lt[2]))}")
+check("overload: five hogging requests are all answered within the limit",
+      all(o[0] in (200, 503) for o in outs) and max(o[2] for o in outs) < LIMIT + 5,
+      f"{[(o[0], round(o[2])) for o in outs]}")
+check("overload: the ordinary request that arrived meanwhile is answered with a layout (not 503) and well before the limit",
+      lt[0] == 200 and lt[2] < 40, f"{(lt[0], round(lt[2], 1))}")
 st, js, dt = call("/generate", body(2, 1, candidates=2))
 check("after the overload the server serves an ordinary request quickly (workers were freed, not left running)",
       st == 200 and dt < 15, f"{dt:.1f} s")
