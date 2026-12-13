@@ -1,0 +1,8 @@
+# First-paint theme (Midnight Indigo, the default). The in-app theme picker recolours the page on top of this
+# with CSS from src/themes.py, because Streamlit cannot switch its own theme at runtime.
+[theme]
+base = "dark"
+primaryColor = "#ff616b"
+backgroundColor = "#000831"
+secondaryBackgroundColor = "#0d2b52"
+textColor = "#f5f5b8"

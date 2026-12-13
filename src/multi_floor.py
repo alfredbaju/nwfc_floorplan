@@ -24,6 +24,7 @@ import time as _time
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+import zoning  # noqa: E402
 from zoning import (  # noqa: E402
     PlanNotEligible,
     solve_zoned_with_exact_counts,
@@ -36,6 +37,7 @@ from wall_cleanup import cleanup_cross_room_edges  # noqa: E402
 from entrance_cap import cap_entrance_count  # noqa: E402
 from repair import repair_connectivity, unify_corridor_network, enforce_internal_room_connectivity  # noqa: E402
 from room_connections import enforce_room_connection_rules  # noqa: E402
+from door_trim import trim_extra_doors  # noqa: E402
 from validity import validate, check_reachability, check_structural_validity  # noqa: E402
 
 
@@ -151,19 +153,30 @@ def _level_crowded_floors(per_floor):
             light[t] = light.get(t, 0) + 1
 
 
-def plan_shared_grid(tileset, num_floors: int, room_counts: Dict[str, int]) -> Tuple[int, int]:
-    """The (A, B) subgrid grid a building of these floors and room counts is
-    generated on. The first call for a new request does a grid search
-    (seconds); the result is cached in memory and in data/grid_cache.json, so
-    call this once before fanning generation out to worker processes."""
+def _shared_grid_floor_counts(num_floors: int, room_counts: Dict[str, int]):
     per_floor_counts = distribute_rooms_across_floors(room_counts, num_floors)
-    floor_counts_list = []
+    out = []
     for floor_counts in per_floor_counts:
         candidate_counts = dict(floor_counts)
         if num_floors > 1:
             candidate_counts["STAIR"] = 1
-        floor_counts_list.append(candidate_counts)
-    return choose_shared_grid(floor_counts_list, compat=tileset.is_room_compatible)
+        out.append(candidate_counts)
+    return out
+
+
+def grid_is_cached(num_floors: int, room_counts: Dict[str, int]) -> bool:
+    """True when the grid for this request is already known (memory or disk), so no search is needed."""
+    key = zoning._grid_cache_key(_shared_grid_floor_counts(num_floors, room_counts))
+    return key in zoning._GRID_CHOICE_CACHE or key in zoning._load_grid_cache()
+
+
+def plan_shared_grid(tileset, num_floors: int, room_counts: Dict[str, int], time_budget: Optional[float] = None) -> Tuple[int, int]:
+    """The (A, B) subgrid grid a building of these floors and room counts is
+    generated on. The first call for a new request does a grid search
+    (seconds); the result is cached in memory and in data/grid_cache.json, so
+    call this once before fanning generation out to worker processes."""
+    return choose_shared_grid(_shared_grid_floor_counts(num_floors, room_counts), compat=tileset.is_room_compatible,
+                              time_budget=time_budget)
 
 
 def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C: int = 4,
@@ -172,7 +185,8 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
                                    second_entrance_near_kitchen: bool = False,
                                    total_time_budget: float = 6.0,
                                    verbose: bool = False, strict_upper: int = 0,
-                                   deadline: Optional[float] = None) -> List["FloorResult"]:
+                                   deadline: Optional[float] = None,
+                                   align_corridors: bool = True) -> List["FloorResult"]:
     """Generate `num_floors` (1-3) connected floor plans.
 
     deadline: wall-clock time (time.time()) by which the building should be done; each floor's search budget is
@@ -181,6 +195,9 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
     strict_upper: 0 = off; 1-3 = an upper floor that finds no acceptable plan with the ground floor's
     staircase raises zoning.PlanNotEligible instead of settling, searching harder at higher levels
     (see generate_multi_floor_building).
+
+    align_corridors: upper floors prefer macro plans whose corridor lies over the floor below's. Off on the
+    retries of generate_multi_floor_building, which need as much variety in plans as they can get.
 
     total_time_budget: a soft ceiling (seconds) on the WHOLE generation
     across all floors combined, not per floor -- each floor's own
@@ -234,6 +251,7 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
     floors = []
     stair_positions = None
     bath_positions = None
+    corridor_positions = None
     generation_start = _time.time()
     # Reserve a slice of the total budget for post-processing (repair,
     # cleanup, corridor unification, etc. after each floor's raw
@@ -274,6 +292,8 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
 
         random.seed(rng.randint(0, 10_000_000))
         preferred = {"BATH": bath_positions} if (bath_positions and not is_ground) else None
+        if corridor_positions and not is_ground and align_corridors:
+            preferred = {**(preferred or {}), "CORRIDOR": corridor_positions}
         grid, plan, attempts, matched = solve_zoned_with_exact_counts(
             tileset, A=A, B=B, C=C, room_counts=floor_room_counts,
             enforce_layer2=enforce_layer2, context_scorer=context_scorer,
@@ -287,7 +307,7 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
                     "matched" if matched else "NOT matched")
         if grid is None:
             raise RuntimeError(
-                f"Failed to generate floor {floor_number} after {max_attempts_per_floor} attempts."
+                f"Failed to generate floor {floor_number} after {floor_max_attempts} attempts or {floor_time_budget:.0f}s."
             )
 
         grid, wall_fixes = cleanup_cross_room_edges(grid, tileset)
@@ -342,6 +362,8 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
         # the planning stage (zoning.py's is_corridor_macro_connected),
         # this is a final safety check/patch for any residual case.
         grid, corridor_unified = unify_corridor_network(grid, tileset)
+        # Last: close the doors a room does not need (one doorway per room), keeping everything reachable.
+        grid, _ = trim_extra_doors(grid, tileset)
 
         # Record this floor's actual staircase macro position(s) directly
         # from the plan dict (not by reverse-computing from raw cell
@@ -352,6 +374,8 @@ def _generate_building(tileset, num_floors: int, room_counts: Dict[str, int], C:
         if num_floors > 1 and stair_positions is None:
             macro_positions = [pos for pos, rt in plan.items() if rt == "STAIR"]
             stair_positions = macro_positions if macro_positions else None
+        if num_floors > 1 and corridor_positions is None:
+            corridor_positions = [pos for pos, rt in plan.items() if rt == "CORRIDOR"] or None
         if num_floors > 1 and bath_positions is None:
             bath_macro_positions = [pos for pos, rt in plan.items() if rt == "BATH"]
             bath_positions = bath_macro_positions if bath_macro_positions else None
@@ -396,8 +420,10 @@ _UNSUPPORTED = None
 
 
 def unsupported_reason(num_floors, room_counts):
-    """Why a request is refused, or None. Beyond the numeric limits, a few mixes (mostly 2 kitchens with few
-    bedrooms) broke a hard rule when checked on 23 Oct (data/unsupported_requests.json; floors, bed, bath, kitchen, balcony)."""
+    """Why a request is refused, or None. Beyond the numeric limits, some mixes broke a hard rule or did not finish
+    in time: 50 (mostly 2 kitchens with few bedrooms) when checked on 23 Oct, and 42 more (few rooms spread over
+    2-3 floors, a few very heavy mixes) when every supported request was run through the app's path twice on 12-13 Dec
+    (data/unsupported_requests.json; floors, bed, bath, kitchen, balcony; experiments/full_space_sweep.py refuse)."""
     global _UNSUPPORTED
     if _UNSUPPORTED is None:
         try:
@@ -408,7 +434,7 @@ def unsupported_reason(num_floors, room_counts):
     key = (num_floors, room_counts.get("BED", 0), room_counts.get("BATH", 0), room_counts.get("KIT", 0), room_counts.get("BALC", 0))
     if key in _UNSUPPORTED:
         return ("this room mix is not supported: it does not reliably produce a valid layout "
-                "(try one kitchen, or change the bedroom, bathroom or balcony count)")
+                "(try changing the number of floors, kitchens, bedrooms, bathrooms or balconies)")
     return None
 
 
@@ -458,7 +484,8 @@ def generate_multi_floor_building(tileset, num_floors: int, room_counts: Dict[st
         try:
             floors = _generate_building(tileset, num_floors, room_counts, C, seed=seed if attempt == 0 else seeds.randint(0, 10_000_000),
                                         strict_upper=0 if last else (1 if attempt == 0 else 3),
-                                        deadline=None if attempt == 0 else started + BUILDING_TIME_BUDGET, **kwargs)
+                                        deadline=None if attempt == 0 else started + BUILDING_TIME_BUDGET,
+                                        align_corridors=(attempt == 0), **kwargs)
         except PlanNotEligible as exc:
             logger.info("building attempt %d: %s; choosing another staircase", attempt + 1, exc)
             continue

@@ -1,5 +1,6 @@
 """Parallel candidate generation and ranking."""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -68,3 +69,42 @@ def test_distinct_candidates_are_far_apart_and_known_layouts_are_avoided(tileset
 
 def test_min_distance_zero_keeps_every_candidate(candidates):
     assert len(candidates) == 6
+
+
+def test_report_rank_key_orders_valid_then_fewer_violations_then_quality():
+    from types import SimpleNamespace as NS
+    from service import report_rank_key
+
+    def rep(valid, hard, quality):
+        floor = NS(hard_violations=[object()] * hard)
+        return NS(valid=valid, floors=[floor], building_violations=[], quality_score=quality)
+
+    keys = {
+        "valid_low": report_rank_key(rep(True, 0, 60), 0.2),
+        "valid_high": report_rank_key(rep(True, 0, 80), 0.3),
+        "valid_high_less_corridor": report_rank_key(rep(True, 0, 80), 0.1),
+        "invalid_one": report_rank_key(rep(False, 1, 95), 0.1),
+        "invalid_three": report_rank_key(rep(False, 3, 99), 0.1),
+    }
+    order = sorted(keys, key=keys.get)
+    assert order == ["valid_high_less_corridor", "valid_high", "valid_low", "invalid_one", "invalid_three"]
+
+
+@pytest.mark.slow
+def test_app_best_of_n_shows_a_ranked_table_and_keeps_the_best():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "app.py"), default_timeout=300).run()
+    at.checkbox[0].check().run()
+    for n in at.number_input:
+        if n.label.startswith("Bedrooms"):
+            n.set_value(2)
+    for sl in at.slider:
+        if sl.label.startswith("Candidates"):
+            sl.set_value(3)
+    at.run()
+    next(b for b in at.button if "Generate" in b.label).click()
+    at.run()
+    assert not at.exception and not at.error
+    rows = at.table[0].value.to_dict("records")   # st.table: the themed HTML table
+    assert len(rows) == 3 and [r["best"] for r in rows].count("yes") == 1
+    assert rows[0]["best"] == "yes" and rows[0]["quality /100"] == max(r["quality /100"] for r in rows)

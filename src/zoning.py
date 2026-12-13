@@ -3458,6 +3458,16 @@ def plan_subgrid_assignment_best(A: int, B: int, room_counts: Dict[str, int], se
         eligible = [c for c in eligible if _max_suites_on_an_edge(c[3], A, B) <= MAX_SUITES_PER_EDGE] or eligible
     else:
         eligible = [c for c in choices if c[0] == best_unclean and c[1] <= best_share + 0.01]
+    # Upper floors: among the acceptable plans prefer the ones whose corridor lies over the floor below's
+    # (preferred_positions["CORRIDOR"]), so the corridors form one network up the building. Only a choice
+    # among plans that were already acceptable, so nothing the rules require is given up.
+    hint = set((kwargs.get("preferred_positions") or {}).get("CORRIDOR", ()))
+    if hint and len(eligible) > 1:
+        def overlap(choice):
+            cells = {pos for pos, kind in choice[3].items() if kind == "CORRIDOR"}
+            return len(cells & hint) / max(1, len(cells | hint))
+        best_overlap = max(overlap(c) for c in eligible)
+        eligible = [c for c in eligible if overlap(c) >= best_overlap - 0.02]
     return random.Random(base).choice(eligible)[3]
 
 

@@ -3,6 +3,7 @@
     python experiments/benchmarks.py a            # one experiment
     python experiments/benchmarks.py all --quick  # smoke run of everything
     python experiments/benchmarks.py versions     # shipped vs checkpoint vs HEAD
+    python experiments/benchmarks.py b --scale 3  # three times the trials (tighter intervals)
 
 A  Standard WFC vs N-WFC: time, success, contradictions, memory, validity,
    diversity over grid sizes, with and without Layer-2 room compatibility.
@@ -96,7 +97,7 @@ def plot(name, draw):
 
 
 def n_trials(args, full):
-    return max(3, full // 5) if args.quick else full
+    return max(3, full // 5) if args.quick else full * args.scale
 
 
 # ---------------------------------------------------------------------- A
@@ -295,7 +296,7 @@ def exp_d(args):
 
 def exp_e(args):
     ts = Tileset.load(TILESET_PATH)
-    seeds = 6 if args.quick else 20
+    seeds = 6 if args.quick else 20 * args.scale
     requests = ["small 1f", "medium 1f"] if args.quick else ["small 1f", "medium 1f", "large 1f", "medium 2f"]
     trial_rows, summary = [], []
     for name in requests:
@@ -410,6 +411,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("experiment", choices=list(EXPERIMENTS) + ["all"])
     parser.add_argument("--quick", action="store_true", help="fewer trials and sizes (smoke run)")
+    parser.add_argument("--scale", type=int, default=1, help="multiply every trial and seed count (default 1; 3 for the 12 Dec 2026 run)")
     parser.add_argument("--workers", type=int, default=min(6, os.cpu_count() or 1),
                         help="processes for the pipeline experiments (timing experiments always use one)")
     args = parser.parse_args()

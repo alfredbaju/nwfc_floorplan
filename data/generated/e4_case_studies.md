@@ -12,7 +12,7 @@ Generation attempts: 5, successful cases: 5 (empirical success rate this run: 10
 - Structural validity: PASS
 - Functional solvability: PASS (0 unreachable cells)
 - Constraint satisfaction: 100.0%
-- Entrance cells found: 2
+- Entrance cells found: 30
 
 ## Case 2 (seed=4001)
 
@@ -20,9 +20,9 @@ Generation attempts: 5, successful cases: 5 (empirical success rate this run: 10
 
 - Exterior backtracks: 0
 - Structural validity: PASS
-- Functional solvability: FAIL (15 unreachable cells)
+- Functional solvability: PASS (0 unreachable cells)
 - Constraint satisfaction: 100.0%
-- Entrance cells found: 2
+- Entrance cells found: 24
 
 ## Case 3 (seed=4002)
 
@@ -30,9 +30,9 @@ Generation attempts: 5, successful cases: 5 (empirical success rate this run: 10
 
 - Exterior backtracks: 0
 - Structural validity: PASS
-- Functional solvability: FAIL (3 unreachable cells)
+- Functional solvability: FAIL (1 unreachable cells)
 - Constraint satisfaction: 100.0%
-- Entrance cells found: 7
+- Entrance cells found: 24
 
 ## Case 4 (seed=4003)
 
@@ -42,7 +42,7 @@ Generation attempts: 5, successful cases: 5 (empirical success rate this run: 10
 - Structural validity: PASS
 - Functional solvability: PASS (0 unreachable cells)
 - Constraint satisfaction: 100.0%
-- Entrance cells found: 4
+- Entrance cells found: 17
 
 ## Case 5 (seed=4004)
 
@@ -50,6 +50,6 @@ Generation attempts: 5, successful cases: 5 (empirical success rate this run: 10
 
 - Exterior backtracks: 0
 - Structural validity: PASS
-- Functional solvability: FAIL (4 unreachable cells)
+- Functional solvability: FAIL (1 unreachable cells)
 - Constraint satisfaction: 100.0%
-- Entrance cells found: 5
+- Entrance cells found: 27

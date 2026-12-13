@@ -114,15 +114,21 @@ def _weighted_shuffle(candidates, grid, r, c):
     learned context scorer -- see WFCGrid.effective_weight), so
     backtracking tries higher-weight/more-plausible tiles first more
     often -- consistent with wfc_core.WFCGrid.collapse's weighted choice,
-    not just a uniform shuffle."""
+    not just a uniform shuffle.
+
+    This is a lazy generator: each candidate's weight is computed once
+    (it depends only on the cell and its placed neighbors, not on which
+    candidates are still in the pool), and the next tile is drawn only
+    when the previous one failed. The distribution is the same as drawing
+    the whole order up front, but when the first draw works (almost always
+    on floor-plan tile sets) the cost is one weight pass instead of one
+    per candidate, which is what made N-WFC about 2x slower than WFC."""
     pool = sorted(candidates)
-    ordered = []
+    weights = [grid.effective_weight(r, c, tid) for tid in pool]
     while pool:
-        weights = [grid.effective_weight(r, c, tid) for tid in pool]
-        pick = random.choices(pool, weights=weights, k=1)[0]
-        ordered.append(pick)
-        pool.remove(pick)
-    return ordered
+        i = random.choices(range(len(pool)), weights=weights, k=1)[0]
+        yield pool.pop(i)
+        weights.pop(i)
 
 
 def _backtracking_search(grid, budget, backtrack_events):

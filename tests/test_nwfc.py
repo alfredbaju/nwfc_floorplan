@@ -15,6 +15,7 @@ from nwfc import (  # noqa: E402
     solve_nwfc,
     validate_global_edge_consistency,
     _diagonal_order,
+    _weighted_shuffle,
 )
 
 DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "tileset_core.json")
@@ -121,3 +122,40 @@ def test_boundary_edges_only_appear_on_true_grid_perimeter(tileset):
                 assert tile.e_w in boundary_edges
             if c == cols - 1:
                 assert tile.e_e in boundary_edges
+
+class _FakeGrid:
+    """Stands in for WFCGrid: only effective_weight is used, and it counts calls."""
+
+    def __init__(self, weights):
+        self.weights = weights
+        self.calls = 0
+
+    def effective_weight(self, r, c, tile_id):
+        self.calls += 1
+        return self.weights[tile_id]
+
+
+def test_weighted_shuffle_yields_every_candidate_exactly_once():
+    random.seed(0)
+    grid = _FakeGrid({"a": 1.0, "b": 2.0, "c": 3.0, "d": 0.5})
+    order = list(_weighted_shuffle({"a", "b", "c", "d"}, grid, 0, 0))
+    assert sorted(order) == ["a", "b", "c", "d"]
+
+
+def test_weighted_shuffle_favours_heavier_tiles_first():
+    random.seed(1)
+    grid = _FakeGrid({"light": 1.0, "heavy": 9.0})
+    firsts = [next(_weighted_shuffle({"light", "heavy"}, grid, 0, 0)) for _ in range(2000)]
+    share = firsts.count("heavy") / len(firsts)
+    assert 0.86 < share < 0.94  # expected 0.9
+
+
+def test_weighted_shuffle_is_lazy_and_computes_each_weight_once():
+    """The first draw must not rank every candidate (that quadratic cost made
+    N-WFC about 2x slower than WFC): one weight call per candidate in total."""
+    grid = _FakeGrid({str(i): 1.0 + i for i in range(50)})
+    gen = _weighted_shuffle({str(i) for i in range(50)}, grid, 0, 0)
+    next(gen)
+    assert grid.calls == 50
+    list(gen)
+    assert grid.calls == 50

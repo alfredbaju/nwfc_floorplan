@@ -1,9 +1,11 @@
 # Benchmarks
 
-Everything here was produced by `python experiments/benchmarks.py all` on one
-machine (Python 3.14.7, 16 CPUs, commit `1d74169`, clean tree) and rendered by
-`experiments/make_report.py`. Raw per-trial data is in `results/*_trials.csv`; plots are
-`results/exp_a_wfc_vs_nwfc.png` and `results/exp_b_pipeline_scalability.png`.
+Everything here was produced by `python experiments/benchmarks.py` (all experiments re-run on 12-13 Dec 2026 with larger trial counts (`--scale`), one machine, Python 3.15.2, 16 CPUs,
+commit `d304b66` plus the uncommitted work of that session) and rendered by `experiments/make_report.py --write` into `results/TABLES.md`. Raw per-trial data is in
+`results/*_trials.csv`; plots are `results/exp_a_wfc_vs_nwfc.png` and `results/exp_b_pipeline_scalability.png`.
+The earlier tables (18 Oct, N-WFC about 2x slower) are replaced: the slowdown was traced to one inefficient
+step of our own (`_weighted_shuffle` in `src/nwfc.py`) and fixed on 8 Dec, and the generator itself was improved
+(logbook 13.35 and 13.37).
 
 ## How to read these numbers
 
@@ -13,14 +15,16 @@ machine (Python 3.14.7, 16 CPUs, commit `1d74169`, clean tree) and rendered by
   one connected corridor, corridor at most 24%, staircase touches corridor only, uniform and
   flush bathrooms, contact rules, reachability, and (for buildings) staircase alignment and
   total counts.
-* **Trials**: 20 per configuration for A, C and E; 12 for D; 10 for B and the version comparison.
-  Success rates carry 95% Wilson intervals; with 10 trials an observed 100% still allows a true
-  rate as low as about 72%.
-* **Time**: A is timed single-process. B, C, E and the version comparison use parallel workers
-  (6), so their times are somewhat inflated and only comparable within a table. The one-off grid
-  search for a new request is measured separately ("first-request grid search").
+* **Trials**: 40 per configuration for A; 60 for C and E (seeds); 24 for D; 30 for B and the version comparison.
+  Success rates carry 95% Wilson intervals; with 30 trials an observed 100% still allows a true
+  rate as low as about 89% (91% with 40, 94% with 60).
+* **Time**: A and D are timed single-process. B, C, E and the version comparison run through the
+  pipeline experiments' worker processes, so their times are only comparable within a table. All
+  requests in B are in the prebuilt grid cache, so the "first-request grid search" column is 0; the
+  one-off search for a request outside the cache is bounded in the app (20 s) and is not part of these tables.
 * **Limits of this evidence**: one machine, one tileset, one author writing both the rules
-  and the checker (the code is independent, the intent is not), and small trial counts.
+  and the checker (the code is independent, the intent is not), and modest trial counts.
+  Over the whole supported request space (not just these seven requests) see `results/FULL_SPACE.md`.
 
 ### A. Standard WFC vs N-WFC
 
@@ -28,185 +32,188 @@ machine (Python 3.14.7, 16 CPUs, commit `1d74169`, clean tree) and rendered by
 
 | grid | generator | success | time s (mean ± sd) | p95 s | contradictions | peak MiB | structurally valid | reachable |
 |---|---|---|---|---|---|---|---|---|
-| 7x7 | WFC | 100% (84%-100%) | 0.037 ± 0.001 | 0.039 | 0.00 | 0.7 | 100% | 50% |
-| 7x7 | NWFC | 100% (84%-100%) | 0.090 ± 0.003 | 0.092 | 0.00 | 5.5 | 100% | 80% |
-| 10x10 | WFC | 100% (84%-100%) | 0.090 ± 0.005 | 0.101 | 0.00 | 1.3 | 100% | 60% |
-| 10x10 | NWFC | 100% (84%-100%) | 0.200 ± 0.004 | 0.204 | 0.00 | 5.5 | 100% | 65% |
-| 13x13 | WFC | 100% (84%-100%) | 0.165 ± 0.001 | 0.167 | 0.00 | 1.8 | 100% | 40% |
-| 13x13 | NWFC | 100% (84%-100%) | 0.351 ± 0.003 | 0.357 | 0.00 | 5.5 | 100% | 40% |
-| 16x16 | WFC | 100% (84%-100%) | 0.265 ± 0.002 | 0.269 | 0.00 | 2.4 | 100% | 30% |
-| 16x16 | NWFC | 100% (84%-100%) | 0.548 ± 0.005 | 0.555 | 0.00 | 5.5 | 100% | 40% |
-| 19x19 | WFC | 100% (84%-100%) | 0.390 ± 0.003 | 0.395 | 0.00 | 2.7 | 100% | 15% |
-| 19x19 | NWFC | 100% (84%-100%) | 0.791 ± 0.006 | 0.800 | 0.00 | 5.5 | 100% | 15% |
-| 25x25 | WFC | 100% (84%-100%) | 0.708 ± 0.004 | 0.714 | 0.00 | 3.7 | 100% | 15% |
-| 25x25 | NWFC | 100% (84%-100%) | 1.401 ± 0.009 | 1.410 | 0.00 | 5.5 | 100% | 20% |
-| 31x31 | WFC | 100% (84%-100%) | 1.143 ± 0.009 | 1.156 | 0.00 | 4.6 | 100% | 5% |
-| 31x31 | NWFC | 100% (84%-100%) | 2.167 ± 0.012 | 2.190 | 0.00 | 5.5 | 100% | 0% |
-| 37x37 | WFC | 100% (84%-100%) | 1.683 ± 0.009 | 1.698 | 0.00 | 5.4 | 100% | 0% |
-| 37x37 | NWFC | 100% (84%-100%) | 3.133 ± 0.014 | 3.155 | 0.00 | 5.5 | 100% | 5% |
-| 46x46 | WFC | 100% (84%-100%) | 2.728 ± 0.011 | 2.747 | 0.00 | 7.2 | 100% | 0% |
-| 46x46 | NWFC | 100% (84%-100%) | 4.874 ± 0.015 | 4.897 | 0.00 | 5.5 | 100% | 0% |
+| 7x7 | WFC | 100% (91%-100%) | 0.039 ± 0.002 | 0.041 | 0.00 | 0.7 | 100% | 60% |
+| 7x7 | NWFC | 100% (91%-100%) | 0.056 ± 0.003 | 0.060 | 0.00 | 5.6 | 100% | 55% |
+| 10x10 | WFC | 100% (91%-100%) | 0.092 ± 0.005 | 0.096 | 0.00 | 1.3 | 100% | 55% |
+| 10x10 | NWFC | 100% (91%-100%) | 0.120 ± 0.002 | 0.123 | 0.00 | 5.6 | 100% | 42% |
+| 13x13 | WFC | 100% (91%-100%) | 0.169 ± 0.002 | 0.172 | 0.00 | 1.8 | 100% | 35% |
+| 13x13 | NWFC | 100% (91%-100%) | 0.211 ± 0.001 | 0.213 | 0.00 | 5.6 | 100% | 38% |
+| 16x16 | WFC | 100% (91%-100%) | 0.270 ± 0.002 | 0.274 | 0.00 | 2.4 | 100% | 30% |
+| 16x16 | NWFC | 100% (91%-100%) | 0.326 ± 0.002 | 0.330 | 0.00 | 5.6 | 100% | 42% |
+| 19x19 | WFC | 100% (91%-100%) | 0.397 ± 0.003 | 0.401 | 0.00 | 2.7 | 100% | 18% |
+| 19x19 | NWFC | 100% (91%-100%) | 0.468 ± 0.003 | 0.473 | 0.00 | 5.6 | 100% | 18% |
+| 25x25 | WFC | 100% (91%-100%) | 0.729 ± 0.004 | 0.737 | 0.00 | 3.7 | 100% | 10% |
+| 25x25 | NWFC | 100% (91%-100%) | 0.831 ± 0.003 | 0.835 | 0.00 | 5.6 | 100% | 8% |
+| 31x31 | WFC | 100% (91%-100%) | 1.163 ± 0.005 | 1.173 | 0.00 | 4.6 | 100% | 2% |
+| 31x31 | NWFC | 100% (91%-100%) | 1.288 ± 0.003 | 1.292 | 0.00 | 5.6 | 100% | 2% |
+| 37x37 | WFC | 100% (91%-100%) | 1.719 ± 0.008 | 1.730 | 0.00 | 5.4 | 100% | 2% |
+| 37x37 | NWFC | 100% (91%-100%) | 1.860 ± 0.008 | 1.872 | 0.00 | 5.6 | 100% | 2% |
+| 46x46 | WFC | 100% (91%-100%) | 2.796 ± 0.011 | 2.812 | 0.00 | 7.2 | 100% | 0% |
+| 46x46 | NWFC | 100% (91%-100%) | 2.891 ± 0.007 | 2.902 | 0.00 | 5.6 | 100% | 0% |
 
 **Layer-2 room compatibility on**
 
 | grid | generator | success | time s (mean ± sd) | p95 s | contradictions | peak MiB | structurally valid | reachable |
 |---|---|---|---|---|---|---|---|---|
-| 7x7 | WFC | 100% (84%-100%) | 0.145 ± 0.007 | 0.154 | 0.00 | 0.3 | 100% | 90% |
-| 7x7 | NWFC | 100% (84%-100%) | 0.173 ± 0.008 | 0.177 | 0.00 | 5.2 | 100% | 85% |
-| 10x10 | WFC | 100% (84%-100%) | 0.356 ± 0.010 | 0.374 | 0.00 | 0.8 | 100% | 60% |
-| 10x10 | NWFC | 100% (84%-100%) | 0.397 ± 0.006 | 0.403 | 0.00 | 5.2 | 100% | 70% |
-| 13x13 | WFC | 100% (84%-100%) | 0.660 ± 0.014 | 0.683 | 0.00 | 1.1 | 100% | 50% |
-| 13x13 | NWFC | 100% (84%-100%) | 0.706 ± 0.009 | 0.721 | 0.00 | 5.2 | 100% | 50% |
-| 16x16 | WFC | 100% (84%-100%) | 1.053 ± 0.027 | 1.091 | 0.00 | 1.8 | 100% | 35% |
-| 16x16 | NWFC | 100% (84%-100%) | 1.114 ± 0.017 | 1.139 | 0.00 | 5.2 | 100% | 50% |
-| 19x19 | WFC | 100% (84%-100%) | 1.537 ± 0.028 | 1.581 | 0.00 | 2.0 | 100% | 25% |
-| 19x19 | NWFC | 100% (84%-100%) | 1.605 ± 0.018 | 1.626 | 0.00 | 5.2 | 100% | 30% |
-| 25x25 | WFC | 100% (84%-100%) | 2.792 ± 0.048 | 2.869 | 0.00 | 3.0 | 100% | 15% |
-| 25x25 | NWFC | 100% (84%-100%) | 2.866 ± 0.011 | 2.880 | 0.00 | 5.2 | 100% | 30% |
-| 31x31 | WFC | 100% (84%-100%) | 4.399 ± 0.043 | 4.466 | 0.00 | 3.7 | 100% | 15% |
-| 31x31 | NWFC | 100% (84%-100%) | 4.489 ± 0.024 | 4.515 | 0.00 | 5.2 | 100% | 25% |
-| 37x37 | WFC | 100% (84%-100%) | 6.381 ± 0.048 | 6.433 | 0.00 | 4.5 | 100% | 0% |
-| 37x37 | NWFC | 100% (84%-100%) | 6.490 ± 0.035 | 6.560 | 0.00 | 5.2 | 100% | 10% |
-| 46x46 | WFC | 100% (84%-100%) | 10.218 ± 0.104 | 10.365 | 0.00 | 6.1 | 100% | 0% |
-| 46x46 | NWFC | 100% (84%-100%) | 10.281 ± 0.047 | 10.351 | 0.00 | 5.3 | 100% | 0% |
+| 7x7 | WFC | 100% (91%-100%) | 0.164 ± 0.007 | 0.175 | 0.00 | 0.3 | 100% | 82% |
+| 7x7 | NWFC | 100% (91%-100%) | 0.159 ± 0.004 | 0.166 | 0.00 | 5.2 | 100% | 65% |
+| 10x10 | WFC | 100% (91%-100%) | 0.403 ± 0.011 | 0.420 | 0.00 | 0.8 | 100% | 68% |
+| 10x10 | NWFC | 100% (91%-100%) | 0.366 ± 0.007 | 0.379 | 0.00 | 5.2 | 100% | 45% |
+| 13x13 | WFC | 100% (91%-100%) | 0.751 ± 0.017 | 0.771 | 0.00 | 1.1 | 100% | 55% |
+| 13x13 | NWFC | 100% (91%-100%) | 0.661 ± 0.009 | 0.673 | 0.00 | 5.2 | 100% | 50% |
+| 16x16 | WFC | 100% (91%-100%) | 1.198 ± 0.022 | 1.232 | 0.00 | 1.8 | 100% | 38% |
+| 16x16 | NWFC | 100% (91%-100%) | 1.039 ± 0.014 | 1.061 | 0.00 | 5.2 | 100% | 32% |
+| 19x19 | WFC | 100% (91%-100%) | 1.750 ± 0.021 | 1.781 | 0.00 | 2.0 | 100% | 25% |
+| 19x19 | NWFC | 100% (91%-100%) | 1.500 ± 0.014 | 1.521 | 0.00 | 5.2 | 100% | 25% |
+| 25x25 | WFC | 100% (91%-100%) | 3.184 ± 0.037 | 3.231 | 0.00 | 3.0 | 100% | 10% |
+| 25x25 | NWFC | 100% (91%-100%) | 2.689 ± 0.019 | 2.718 | 0.00 | 5.2 | 100% | 15% |
+| 31x31 | WFC | 100% (91%-100%) | 5.051 ± 0.052 | 5.150 | 0.00 | 3.7 | 100% | 15% |
+| 31x31 | NWFC | 100% (91%-100%) | 4.228 ± 0.035 | 4.280 | 0.00 | 5.2 | 100% | 8% |
+| 37x37 | WFC | 100% (91%-100%) | 7.351 ± 0.062 | 7.449 | 0.00 | 4.5 | 100% | 5% |
+| 37x37 | NWFC | 100% (91%-100%) | 6.091 ± 0.039 | 6.156 | 0.00 | 5.2 | 100% | 2% |
+| 46x46 | WFC | 100% (91%-100%) | 11.659 ± 0.090 | 11.778 | 0.00 | 6.1 | 100% | 2% |
+| 46x46 | NWFC | 100% (91%-100%) | 9.533 ± 0.042 | 9.610 | 0.00 | 5.2 | 100% | 0% |
 
 **What A shows.** Neither algorithm ever hit a contradiction, at any size, with or without
 Layer-2 compatibility, so there was no restart for nesting to save: both succeed in 100% of
-trials. N-WFC is about **2.0x slower** than baseline WFC with edge matching only (1.8x to 2.4x)
-and **1.06x** with Layer 2 on (the Layer-2 work dominates). Where N-WFC does win is **memory**:
-about 5.2 to 5.5 MiB at every size, against baseline growing from 0.3 to 7.2 MiB, crossing over
-around 40x40 cells. So on this tileset the base paper's speed advantage does not appear; the
-advantage here is bounded memory, and, from experiment D, the ability to stay inside
-subcomplete tilesets. Separately, the raw tile outputs are poor floor plans: the share of
-layouts in which every room is reachable from an entrance falls from 50 to 80% at 7x7 to 0 to 5%
-from 31x31 upward. That is why the macro planner and repair stages exist.
-
-### C. Constraint levels
-
-| request | level | success | exact room counts | passes every hard rule | hard violations / plan | time s |
-|---|---|---|---|---|---|---|
-| medium 1f | L0 tiles only | 100% (84%-100%) | 0% | 0% | 238.8 | 1.43 |
-| medium 1f | L1 + room compatibility | 100% (84%-100%) | 0% | 0% | 300.1 | 2.92 |
-| medium 1f | L2 exact counts | 100% (84%-100%) | 100% | 0% | 9.9 | 4.07 |
-| medium 1f | L3 all layout rules | 100% (84%-100%) | 100% | 100% | 0.0 | 0.62 |
-| medium 2f | L2 exact counts | 100% (84%-100%) | 100% | 0% | 6.2 | 0.83 |
-| medium 2f | L3 all layout rules | 100% (84%-100%) | 100% | 100% | 0.0 | 1.69 |
-
-**What C shows.** Each level buys something specific. Tile rules alone (L0, L1) produce
-structurally valid grids with the wrong rooms (hundreds of rule violations per plan). Exact room
-counts (L2, rule layer off) get the counts right in every trial but still break about 6 to 10 hard
-rules per plan. Only the full rule layer (L3) produces plans that pass every check, at a modest
-cost in time: faster than L2 on the 1-floor request (0.6 s against 4.1 s, because L2 skips grid
-growth and re-plans badly) and about twice as slow on the 2-floor request (1.7 s against 0.8 s).
-
-### D. Tileset size (19x19, layer 1)
-
-| tileset | tiles | generator | success (95% CI) | time s | contradictions |
-|---|---|---|---|---|---|
-| core 100% (1968) | 1968 | WFC | 100% (76%-100%) | 0.402 | 0.00 |
-| core 100% (1968) | 1968 | NWFC | 100% (76%-100%) | 0.813 | 0.00 |
-| core 50% | 984 | WFC | 100% (76%-100%) | 0.193 | 0.00 |
-| core 50% | 984 | NWFC | 100% (76%-100%) | 0.312 | 0.00 |
-| core 25% | 492 | WFC | 100% (76%-100%) | 0.100 | 0.00 |
-| core 25% | 492 | NWFC | 100% (76%-100%) | 0.137 | 0.00 |
-| core 10% | 196 | WFC | 100% (76%-100%) | 0.052 | 0.00 |
-| core 10% | 196 | NWFC | 100% (76%-100%) | 0.056 | 0.00 |
-| core 5% | 98 | WFC | 100% (76%-100%) | 0.045 | 0.33 |
-| core 5% | 98 | NWFC | 83% (55%-95%) | 0.035 | 0.10 |
-| curated 16, not subcomplete | 16 | WFC | 100% (76%-100%) | 0.017 | 0.00 |
-| curated 16, not subcomplete | 16 | NWFC | 0% (0%-24%) | n/a | n/a |
-
-**What D shows.** Both generators are robust down to 10% of the tiles. At 5% of the tiles
-N-WFC fails in 17% of trials (baseline 0%), and on the curated 16-tile set that lacks
-subcompleteness N-WFC fails in **every** trial while baseline WFC succeeds. The recorded
-contradiction history makes the cause concrete: every one of those failures is a subgrid that was
-already contradictory before it made a single choice (inherited edges no tile can satisfy), the
-exact failure the base paper's subcompleteness condition exists to rule out.
+trials. With edge matching only, N-WFC is slower than baseline WFC by 1.44x at 7x7, 1.18x at 19x19 and
+1.03x (near parity) at 46x46: the ratio falls steadily with size (mean 1.19x over the nine sizes). With Layer 2
+on, N-WFC is slightly faster already at 7x7 (0.97x) and **faster at every size from 10x10 up** (0.91x down to 0.82x, i.e. 9% to 18%
+less time; 9.5 s against 11.7 s at 46x46). Memory is bounded: about 5.2 to 5.6 MiB at every size,
+against baseline growing from 0.3 to 7.2 MiB, crossing over around 40x40 cells. So the base paper's speed
+advantage appears here only at large sizes with Layer 2 on, and as near parity with edge matching only; the
+clearest advantage is bounded memory and, from experiment D, the ability to stay inside subcomplete
+tilesets. Separately, the raw tile outputs are poor floor plans: with edge matching only, the share of
+layouts in which every room is reachable from an entrance is 55% to 60% at 7x7 and 0% to 2% from 31x31
+upward. That is why the macro planner and repair stages exist.
 
 ### B. Full pipeline scalability
 
 | request | floors | success | passes every hard rule | time s (mean ± sd) | p95 s | first-request grid search s | corridor max (mean) | quality /100 | tile grid |
 |---|---|---|---|---|---|---|---|---|---|
-| small 1f | 1 | 100% (72%-100%) | 100% | 0.6 ± 0.1 | 0.7 | 0.9 | 18% | 75 | 25x19 |
-| medium 1f | 1 | 100% (72%-100%) | 100% | 0.7 ± 0.0 | 0.7 | 1.0 | 16% | 73 | 22x28 |
-| large 1f | 1 | 100% (72%-100%) | 100% | 1.3 ± 0.1 | 1.4 | 2.7 | 20% | 76 | 25x37 |
-| medium 2f | 2 | 100% (72%-100%) | 100% | 1.9 ± 0.2 | 2.1 | 13.5 | 21% | 72 | 22x28 |
-| large 2f | 2 | 100% (72%-100%) | 80% | 6.0 ± 4.8 | 19.1 | 24.9 | 22% | 76 | 31x34 |
-| dense 2f | 2 | 100% (72%-100%) | 80% | 4.6 ± 1.3 | 6.5 | 14.6 | 24% | 78 | 37x28 |
-| large 3f | 3 | 100% (72%-100%) | 100% | 2.8 ± 0.2 | 3.0 | 21.3 | 22% | 72 | 22x28 |
+| small 1f | 1 | 100% (89%-100%) | 100% | 1.0 ± 0.0 | 1.1 | 0.0 | 21% | 97 | 25x28 |
+| medium 1f | 1 | 100% (89%-100%) | 100% | 1.4 ± 0.0 | 1.4 | 0.0 | 21% | 97 | 28x31 |
+| large 1f | 1 | 100% (89%-100%) | 100% | 1.8 ± 0.0 | 1.8 | 0.0 | 17% | 98 | 34x40 |
+| medium 2f | 2 | 100% (89%-100%) | 100% | 6.6 ± 2.9 | 13.5 | 0.0 | 22% | 93 | 34x25 |
+| large 2f | 2 | 100% (89%-100%) | 100% | 7.7 ± 2.8 | 12.6 | 0.0 | 21% | 97 | 34x34 |
+| dense 2f | 2 | 100% (89%-100%) | 100% | 3.6 ± 0.5 | 4.1 | 0.0 | 23% | 96 | 37x37 |
+| large 3f | 3 | 100% (89%-100%) | 100% | 11.9 ± 7.3 | 25.6 | 0.0 | 23% | 94 | 34x25 |
 
-**What B shows.** Warm-cache generation takes 0.6 to 6 s per building, from a small
-1-floor request to a 3-floor building, with no generation failures in any trial. Two mixes
-(large 2-floor and dense 2-floor) pass every hard rule in 80% of buildings; every failure
-there is the corridor cap and nothing else (never a wrong room count or a broken connectivity
-rule): three of the four failing buildings exceed it by 0.3 to 0.4 points, one dense building
-reaches 31%. The first request for a request the generator has not seen pays a one-off
-grid search (1 to 25 s here), cached on disk afterwards.
+**What B shows.** Generation takes 1.0 to 1.8 s per one-floor building and 3.6 to 11.9 s per two- or
+three-floor building (mean; p95 up to 25.6 s), with no generation failure and **every building passing every
+hard rule** in all seven requests (30 trials each), including the dense 2-floor mix that failed 20% of
+buildings in the 18 Oct run. The mean quality score (scale of `score_quality`) is 93 to 98, against 72 to 78 then. The
+corridor share stays at or below the 24% cap in the mean of the per-building maximum (17% to 23%), so the cap
+is still tight on dense requests. Times are higher than on 18 Oct (0.6 to 6 s) because the generator now does
+more work to meet the layout rules.
+
+### C. Constraint levels
+
+| request | level | success | exact room counts | passes every hard rule | hard violations / plan | time s |
+|---|---|---|---|---|---|---|
+| medium 1f | L0 tiles only | 100% (94%-100%) | 0% | 0% | 276.6 | 0.85 |
+| medium 1f | L1 + room compatibility | 100% (94%-100%) | 0% | 0% | 344.6 | 2.67 |
+| medium 1f | L2 exact counts | 100% (94%-100%) | 100% | 0% | 1.0 | 1.58 |
+| medium 1f | L3 all layout rules | 100% (94%-100%) | 100% | 100% | 0.0 | 1.42 |
+| medium 2f | L2 exact counts | 100% (94%-100%) | 100% | 0% | 5.7 | 5.46 |
+| medium 2f | L3 all layout rules | 100% (94%-100%) | 100% | 100% | 0.0 | 7.56 |
+
+**What C shows.** Each level buys something specific. Tile rules alone (L0, L1) produce
+structurally valid grids with the wrong rooms (hundreds of rule violations per plan). Exact room
+counts (L2, rule layer off) get the counts right in every trial but still break about 1 (1 floor) to 6 (2 floors; 5.7) hard
+rules per plan. Only the full rule layer (L3) produces plans that pass every check, at a modest
+cost in time: 1.4 s against 1.6 s for L2 on the 1-floor request (L3 is not slower) and 7.6 s against 5.5 s (1.4x) on the 2-floor request.
+
+### D. Tileset size (19x19, layer 1)
+
+| tileset | tiles | generator | success (95% CI) | time s | contradictions |
+|---|---|---|---|---|---|
+| core 100% (1968) | 1968 | WFC | 100% (86%-100%) | 0.401 | 0.00 |
+| core 100% (1968) | 1968 | NWFC | 100% (86%-100%) | 0.475 | 0.00 |
+| core 50% | 984 | WFC | 100% (86%-100%) | 0.195 | 0.00 |
+| core 50% | 984 | NWFC | 100% (86%-100%) | 0.226 | 0.00 |
+| core 25% | 492 | WFC | 100% (86%-100%) | 0.103 | 0.00 |
+| core 25% | 492 | NWFC | 100% (86%-100%) | 0.117 | 0.00 |
+| core 10% | 196 | WFC | 100% (86%-100%) | 0.053 | 0.00 |
+| core 10% | 196 | NWFC | 100% (86%-100%) | 0.053 | 0.04 |
+| core 5% | 98 | WFC | 100% (86%-100%) | 0.045 | 0.29 |
+| core 5% | 98 | NWFC | 88% (69%-96%) | 0.035 | 0.14 |
+| curated 16, not subcomplete | 16 | WFC | 100% (86%-100%) | 0.017 | 0.00 |
+| curated 16, not subcomplete | 16 | NWFC | 0% (0%-14%) | n/a | n/a |
+
+**What D shows.** Both generators are robust down to 10% of the tiles. At 5% of the tiles
+N-WFC fails in 12% of trials (3 of 24; baseline 0%), and on the curated 16-tile set that lacks
+subcompleteness N-WFC fails in **every** trial while baseline WFC succeeds. The recorded
+contradiction history makes the cause concrete: every one of those failures is a subgrid that was
+already contradictory before it made a single choice (inherited edges no tile can satisfy), the
+exact failure the base paper's subcompleteness condition exists to rule out.
 
 ### E. Seeds: reproducibility and diversity
 
 | request | seeds | same seed gives same layout | distinct layouts | distinct up to mirroring | mean layout distance |
 |---|---|---|---|---|---|
-| small 1f | 20 | 100% | 65% | 40% | 0.569 |
-| medium 1f | 20 | 100% | 65% | 40% | 0.552 |
-| large 1f | 20 | 100% | 60% | 30% | 0.573 |
-| medium 2f | 20 | 100% | 75% | 75% | 0.575 |
-| raw N-WFC 25x25 | 20 | 100% | 100% | 100% | 0.752 |
+| small 1f | 60 | 100% | 60% | 37% | 0.672 |
+| medium 1f | 60 | 100% | 60% | 38% | 0.690 |
+| large 1f | 60 | 100% | 23% | 15% | 0.269 |
+| medium 2f | 60 | 100% | 62% | 62% | 0.638 |
+| raw N-WFC 25x25 | 60 | 100% | 100% | 100% | 0.755 |
 
-**What E shows.** Reproducibility is exact: the same seed gave the same layout in every case.
-Diversity was the weak spot. The first run of this experiment (before the diversity changes)
-produced only 15 to 20% distinct layouts across 20 seeds, i.e. three or four plans per request.
-The generator now mirrors each building at random, shuffles suite order and picks at random among
-acceptable plans; the table is after those changes. About 60 to 65% of seeds now give a
-distinct layout, but **counting a layout and its mirror image as one, only 30 to 40% are distinct**
-for the single-floor requests (75% for the 2-floor one). Raw N-WFC, with no layout rules, is 100%
-distinct. The rules leave only a handful of valid arrangements per request, so diversity and rule
-compliance trade off directly.
+**What E shows.** Reproducibility is exact: the same seed gave the same layout in every case (60 of 60).
+Across 60 seeds, 23% to 62% of the layouts are distinct, and counting a layout and its mirror image as one,
+15% (large 1 floor), 37% (small 1 floor), 38% (medium 1 floor) and 62% (medium 2 floors). (With 20 seeds the
+share was higher, 45% to 90%: a finite set of layouts repeats more as more seeds are drawn, which is why the app
+checks each new layout against a record and never shows one twice.) The large one-floor
+request is the weakest (mean layout distance 0.27): its rules leave few valid arrangements. Raw N-WFC, with no
+layout rules, is 100% distinct, so diversity and rule compliance trade off directly. (The first version of this
+experiment gave only 15 to 20% distinct layouts; random mirroring, shuffled suite order and a random choice among
+acceptable plans raised it.) A separate measurement with 60 fixed seeds (logbook 13.41) found that a small
+request has only a handful of layouts that differ by 10% or more (1 floor 3/3/1: 5; 2 floors 5/5/1/2: 27).
 
 ### Same requests, three versions of the generator
 
 | request | version | success | passes every hard rule | hard violations / building | corridor max (mean) | time s |
 |---|---|---|---|---|---|---|
-| small 1f | shipped (main) | 100% (72%-100%) | 0% | 4.9 | 21% | 0.2 |
-| small 1f | candidate checkpoint | 100% (72%-100%) | 0% | 5.1 | 28% | 0.3 |
-| small 1f | current | 100% (72%-100%) | 100% | 0.0 | 18% | 0.4 |
-| medium 1f | shipped (main) | 100% (72%-100%) | 0% | 7.3 | 24% | 0.4 |
-| medium 1f | candidate checkpoint | 100% (72%-100%) | 0% | 6.9 | 24% | 0.4 |
-| medium 1f | current | 100% (72%-100%) | 100% | 0.0 | 16% | 0.5 |
-| large 1f | shipped (main) | 100% (72%-100%) | 0% | 11.3 | 15% | 0.4 |
-| large 1f | candidate checkpoint | 100% (72%-100%) | 0% | 10.2 | 15% | 0.5 |
-| large 1f | current | 100% (72%-100%) | 100% | 0.0 | 20% | 1.0 |
-| medium 2f | shipped (main) | 100% (72%-100%) | 0% | 12.8 | 25% | 10.2 |
-| medium 2f | candidate checkpoint | 100% (72%-100%) | 0% | 13.4 | 29% | 5.2 |
-| medium 2f | current | 100% (72%-100%) | 100% | 0.0 | 21% | 1.4 |
-| large 2f | shipped (main) | 90% (60%-98%) | 0% | 18.0 | 33% | 17.4 |
-| large 2f | candidate checkpoint | 100% (72%-100%) | 0% | 17.0 | 17% | 2.1 |
-| large 2f | current | 100% (72%-100%) | 80% | 0.2 | 22% | 7.5 |
+| small 1f | shipped (main) | 100% (89%-100%) | 0% | 6.1 | 19% | 0.2 |
+| small 1f | candidate checkpoint | 100% (89%-100%) | 0% | 6.5 | 28% | 0.3 |
+| small 1f | current | 100% (89%-100%) | 100% | 0.0 | 21% | 0.9 |
+| medium 1f | shipped (main) | 100% (89%-100%) | 0% | 8.5 | 22% | 0.4 |
+| medium 1f | candidate checkpoint | 100% (89%-100%) | 0% | 7.8 | 24% | 0.5 |
+| medium 1f | current | 100% (89%-100%) | 100% | 0.0 | 21% | 1.2 |
+| large 1f | shipped (main) | 100% (89%-100%) | 0% | 11.6 | 16% | 0.4 |
+| large 1f | candidate checkpoint | 100% (89%-100%) | 0% | 10.8 | 14% | 0.5 |
+| large 1f | current | 100% (89%-100%) | 100% | 0.0 | 17% | 1.5 |
+| medium 2f | shipped (main) | 100% (89%-100%) | 0% | 15.1 | 28% | 9.5 |
+| medium 2f | candidate checkpoint | 100% (89%-100%) | 0% | 15.4 | 30% | 3.5 |
+| medium 2f | current | 100% (89%-100%) | 100% | 0.0 | 22% | 5.5 |
+| large 2f | shipped (main) | 63% (46%-78%) | 0% | 18.9 | 32% | 16.0 |
+| large 2f | candidate checkpoint | 100% (89%-100%) | 0% | 20.3 | 18% | 2.0 |
+| large 2f | current | 100% (89%-100%) | 100% | 0.0 | 21% | 6.3 |
 
 **What the version comparison shows.** The same requests, three generators, one checker. The
-shipped code (`main`) produced layouts that pass every hard rule in **0%** of buildings, with 5
-to 18 hard violations per building, and failed outright in 10% of the large 2-floor trials. The
+shipped code (`main`) produced layouts that pass every hard rule in **0%** of buildings, with 6.1
+to 18.9 hard violations per building, and failed outright in 37% of the large 2-floor trials (19 of 30 succeeded). The
 candidate checkpoint (the first commit on this branch) was no better on rules (0%), though
-faster on the 2-floor requests. The current code passes in 100% of buildings on every request
-except the large 2-floor one (80%, corridor cap overruns of 0.3 points), in 0.4 to 7.5 s: faster
-than the shipped code on the 2-floor requests and slower on the large 1-floor one (1.0 s against 0.4 s).
+faster on the 2-floor requests. The current code passes in 100% of buildings on every request,
+in 0.9 to 6.3 s: faster than the shipped code on the 2-floor requests (5.5 s against 9.5 s and 6.3 s against 16.0 s)
+and slower on the 1-floor ones (0.9 to 1.5 s against 0.2 to 0.4 s).
 
 ## Known weaknesses these experiments expose
 
-1. **Dense requests exceed the corridor cap** (6 bedrooms with 7 bathrooms; 5 with 5 over 2
-   floors with balconies) in a minority of buildings, usually by a fraction of a point but, in
-   one dense trial here, by a lot (31%).
-2. **Layout diversity is limited by the rules**, as above.
-3. **First-request latency** of up to about 25 s for a new multi-floor request (cacheable; a
-   pre-computed cache for common requests would remove it).
-4. **N-WFC is not faster than baseline WFC on this tileset**; its advantage here is memory.
-5. `tests/test_new_features.py` still has two stale tests (kitchen share, balcony area ratio).
+1. **The corridor cap is tight on dense requests**: the mean of the per-building maximum corridor share is
+   up to 23% against the 24% cap, though every building passed.
+2. **Layout diversity is limited by the rules and the fixed room sizes**, as above; a small request used
+   many times runs out of layouts that differ visibly.
+3. **First-request latency** for a request outside the prebuilt cache (cache: 936 requests, 844 of them supported; see `results/FULL_SPACE.md`): the
+   app bounds the one-off grid search to 20 s; the library can take up to 120 s.
+4. **N-WFC is not clearly faster than baseline WFC on this tileset**: near parity (1.03x) with edge matching only at 46x46, up to 18%
+   faster with Layer 2 on; its clear advantage is bounded memory.
 
 ## Reproduce
 
 ```bash
 pip install -r requirements-dev.txt
-python experiments/benchmarks.py all            # ~50 min; add --quick for a smoke run
+python experiments/benchmarks.py all            # ~50 min at --scale 1; add --quick for a smoke run
+                                                # (tables here: a, d at --scale 2; b, c, e, versions at --scale 3, about 2.5 h)
 python experiments/make_report.py --write       # tables -> results/TABLES.md
 python experiments/make_animation.py            # GIFs -> docs/media
 ```

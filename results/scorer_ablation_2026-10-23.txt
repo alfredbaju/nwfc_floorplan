@@ -1,0 +1,96 @@
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.prefix, expected /var/home/alfredbaju/Desktop/Code/MainProject/venv, got /var/home/alfredbaju/Desktop/Code/MainProject/nwfc-floorplan/../venv
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /var/home/alfredbaju/Desktop/Code/MainProject/venv, got /var/home/alfredbaju/Desktop/Code/MainProject/nwfc-floorplan/../venv
+small 1f 1
+small 1f 2
+small 1f 3
+small 1f 4
+small 1f 5
+small 1f 6
+small 1f 7
+small 1f 8
+small 1f 9
+small 1f 10
+small 1f 11
+small 1f 12
+small 1f 13
+small 1f 14
+small 1f 15
+small 1f 16
+small 1f 17
+small 1f 18
+small 1f 19
+small 1f 20
+medium 1f 1
+medium 1f 2
+medium 1f 3
+medium 1f 4
+medium 1f 5
+medium 1f 6
+medium 1f 7
+medium 1f 8
+medium 1f 9
+medium 1f 10
+medium 1f 11
+medium 1f 12
+medium 1f 13
+medium 1f 14
+medium 1f 15
+medium 1f 16
+medium 1f 17
+medium 1f 18
+medium 1f 19
+medium 1f 20
+medium 2f 1
+medium 2f 2
+medium 2f 3
+medium 2f 4
+medium 2f 5
+medium 2f 6
+medium 2f 7
+medium 2f 8
+medium 2f 9
+medium 2f 10
+no clean plan in two searches on a 11x8 grid for {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}: accepting a valid plan instead
+no clean plan in two searches on a 11x8 grid for {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}: accepting a valid plan instead
+medium 2f 11
+medium 2f 12
+medium 2f 13
+medium 2f 14
+medium 2f 15
+medium 2f 16
+medium 2f 17
+medium 2f 18
+medium 2f 19
+medium 2f 20
+large 2f 1
+large 2f 2
+large 2f 3
+large 2f 4
+no clean plan in two searches on a 11x11 grid for {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}: accepting a valid plan instead
+no clean plan in two searches on a 11x11 grid for {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}: accepting a valid plan instead
+large 2f 5
+large 2f 6
+large 2f 7
+large 2f 8
+large 2f 9
+large 2f 10
+large 2f 11
+large 2f 12
+large 2f 13
+large 2f 14
+large 2f 15
+large 2f 16
+large 2f 17
+large 2f 18
+large 2f 19
+large 2f 20
+
+request | scorer | n | all hard rules passed | mean quality | mean time s | layouts identical to off
+small 1f | off | 20 | 20/20 | 80.0 | 1.0 | -
+small 1f | on | 20 | 20/20 | 80.0 | 2.3 | 20
+medium 1f | off | 20 | 20/20 | 78.6 | 1.3 | -
+medium 1f | on | 20 | 20/20 | 78.6 | 2.9 | 20
+medium 2f | off | 20 | 20/20 | 73.0 | 5.4 | -
+medium 2f | on | 20 | 20/20 | 73.0 | 8.5 | 20
+large 2f | off | 20 | 20/20 | 78.6 | 7.0 | -
+large 2f | on | 20 | 20/20 | 78.6 | 11.2 | 20

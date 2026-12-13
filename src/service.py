@@ -29,6 +29,14 @@ from floorplan import FloorPlan
 from multi_floor import generate_multi_floor_building, plan_shared_grid
 
 
+def report_rank_key(report: BuildingReport, corridor_max: float):
+    """Sort key for one validated building, best first: valid before invalid, then
+    fewer hard violations, higher quality score, then less corridor. Shared by the
+    API's candidate ranking and the app's "best of N" so both agree on "best"."""
+    hard = sum(len(f.hard_violations) for f in report.floors) + len(report.building_violations)
+    return (not report.valid, hard, -report.quality_score, corridor_max)
+
+
 @dataclass
 class Candidate:
     seed: int
@@ -48,8 +56,7 @@ class Candidate:
     def rank_key(self):
         """Sort key, best first: valid before invalid, then fewer hard
         violations, higher quality, then less corridor."""
-        hard = sum(len(f.hard_violations) for f in self.report.floors) + len(self.report.building_violations)
-        return (not self.report.valid, hard, -self.report.quality_score, self.corridor_max)
+        return report_rank_key(self.report, self.corridor_max)
 
     def to_dict(self, tileset=None) -> dict:
         """JSON-serialisable view: per-floor room-type grids and room lists."""
@@ -88,8 +95,8 @@ def init_worker(tileset_path: str) -> None:
     _WORKER_TILESET = Tileset.load(tileset_path)
 
 
-def _warm_remote(room_counts, num_floors):
-    return plan_shared_grid(_WORKER_TILESET, num_floors, room_counts)
+def _warm_remote(room_counts, num_floors, time_budget=None):
+    return plan_shared_grid(_WORKER_TILESET, num_floors, room_counts, time_budget=time_budget)
 
 
 def _one_remote(room_counts, num_floors, seed):
@@ -107,7 +114,8 @@ def _one(tileset, room_counts: Dict[str, int], num_floors: int, seed: int):
 
 def _generate_batch(tileset, room_counts: Dict[str, int], num_floors: int = 1, n_candidates: int = 8,
                     seed: int = 0, workers: Optional[int] = None,
-                    requirements: Optional[Requirements] = None, executor=None) -> List[Candidate]:
+                    requirements: Optional[Requirements] = None, executor=None,
+                    deadline: Optional[float] = None, group=None) -> List[Candidate]:
     """Generate `n_candidates` buildings in parallel and return them ranked,
     best first. Candidates whose generation failed outright are dropped.
 
@@ -116,9 +124,28 @@ def _generate_batch(tileset, room_counts: Dict[str, int], num_floors: int = 1, n
     whose workers were started with `init_worker`."""
     if executor is not None:
         # one worker does the one-off grid search; the rest read its cache file
-        executor.submit(_warm_remote, room_counts, num_floors).result()
-        futures = [executor.submit(_one_remote, room_counts, num_floors, seed + i) for i in range(n_candidates)]
-        results = [f.result() for f in futures]
+        import concurrent.futures as cf
+        left = (lambda: None) if deadline is None else (lambda: max(0.0, deadline - time.monotonic()))
+
+        def submit(fn, *args):
+            # a killable executor stops the task at the deadline (and frees its worker); a plain one cannot
+            try:
+                return executor.submit(fn, *args, deadline=deadline, group=group)
+            except TypeError:
+                return executor.submit(fn, *args)
+        warm = submit(_warm_remote, room_counts, num_floors, None if deadline is None else min(20.0, left()))
+        try:
+            warm.result(timeout=left())
+        except cf.TimeoutError:
+            warm.cancel()
+            return []
+        except Exception:   # the worker died or the search failed: no candidate
+            return []
+        futures = [submit(_one_remote, room_counts, num_floors, seed + i) for i in range(n_candidates)]
+        done, pending = cf.wait(futures, timeout=left())
+        for f in pending:
+            f.cancel()   # candidates not started are dropped (a killable executor also stops one that is running)
+        results = [f.result() for f in futures if f in done and not f.cancelled() and f.exception() is None]
     else:
         workers = workers if workers is not None else max(1, min(8, os.cpu_count() or 1))
         # Do the one-off grid search here, once, so workers start from the cache.
@@ -169,7 +196,7 @@ def generate_candidates(tileset, room_counts: Dict[str, int], num_floors: int = 
                         seed: int = 0, workers: Optional[int] = None,
                         requirements: Optional[Requirements] = None, executor=None,
                         min_distance: float = 0.0, known=(), want: Optional[int] = None,
-                        max_rounds: int = 4) -> List[Candidate]:
+                        max_rounds: int = 4, deadline: Optional[float] = None) -> List[Candidate]:
     """Generate `n_candidates` buildings in parallel and return them ranked,
     best first. Candidates whose generation failed outright are dropped.
 
@@ -180,14 +207,15 @@ def generate_candidates(tileset, room_counts: Dict[str, int], num_floors: int = 
     seeds are generated, up to `max_rounds` batches in all; fewer may come back
     when the request admits few different layouts. min_distance=0 keeps every
     candidate, as before."""
-    batch = _generate_batch(tileset, room_counts, num_floors, n_candidates, seed, workers, requirements, executor)
+    group = object()   # one scheduling group per request (see killable_pool)
+    batch = _generate_batch(tileset, room_counts, num_floors, n_candidates, seed, workers, requirements, executor, deadline, group)
     if min_distance <= 0:
         return batch
     want = n_candidates if want is None else want
     kept, _ = select_distinct(batch, min_distance, known)
     rounds, next_seed = 1, seed + n_candidates
-    while len(kept) < want and rounds < max_rounds:
-        more = _generate_batch(tileset, room_counts, num_floors, n_candidates, next_seed, workers, requirements, executor)
+    while len(kept) < want and rounds < max_rounds and (deadline is None or time.monotonic() < deadline):
+        more = _generate_batch(tileset, room_counts, num_floors, n_candidates, next_seed, workers, requirements, executor, deadline, group)
         next_seed += n_candidates
         rounds += 1
         # re-rank everything so the best layouts win a contested spot

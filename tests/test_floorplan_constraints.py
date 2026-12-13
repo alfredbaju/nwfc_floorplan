@@ -194,6 +194,24 @@ def test_one_door_per_room_is_soft_and_needs_doors():
     assert v.severity is Severity.SOFT
 
 
+def test_ensuite_bathroom_and_balcony_do_not_count_against_the_bedroom():
+    p = plan("tbB", ".K.")
+    ids = {r.type: r.id for r in p.rooms}
+    cor, bed, bath, bal, kit = (ids[t] for t in ("COR", "BED", "BATH", "BALC", "KIT"))
+    p.has_connections = True
+
+    def rooms_flagged(*links):
+        p.connections = tuple(Connection(kind, (0, 0), (1, 1), a, b) for kind, a, b in links)
+        found = [v for v in validate_floorplan(p).violations if v.constraint == "one_door_per_room"]
+        return set(found[0].rooms) if found else set()
+
+    # bedroom: one corridor door plus ensuite and balcony; bathroom and balcony: only the bedroom; kitchen: one opening
+    assert rooms_flagged(("D", bed, cor), ("D", bed, bath), ("O", bed, bal), ("O", kit, cor)) == set()
+    # a second corridor door flags the bedroom; a corridor door on the ensuite bathroom flags the bathroom
+    assert rooms_flagged(("D", bed, cor), ("D", bed, cor), ("D", bed, bath), ("O", bed, bal), ("O", kit, cor)) == {bed}
+    assert bath in rooms_flagged(("D", bed, cor), ("D", bed, bath), ("D", bath, cor), ("O", bed, bal), ("O", kit, cor))
+
+
 def test_every_constraint_is_documented_and_unique():
     rules = default_constraints()
     assert len({r.name for r in rules}) == len(rules)

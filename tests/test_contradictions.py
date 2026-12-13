@@ -43,12 +43,14 @@ def test_wfc_events_are_optional():
 
 
 def test_nwfc_recovers_and_reports_where_it_struggled():
-    random.seed(28)
-    result = solve_nwfc(subset(0.05, 28), A=6, B=6, C=4, max_time_seconds=30)
+    # Pinned case. Re-pinned from seed 28 when N-WFC's tile ordering became a
+    # lazy draw (different random stream, so seed 28 no longer backtracks).
+    random.seed(61)
+    result = solve_nwfc(subset(0.05, 61), A=6, B=6, C=4, max_time_seconds=30)
     report = result.contradiction_report()
-    assert result.exterior_backtracks == 3 and len(result.events) == 3
-    assert report["recovered"] and report["exterior_backtracks"] == 3
-    assert report["hotspots"][0] == {"subgrid": (5, 5), "failures": 2}
+    assert result.exterior_backtracks == 4 and len(result.events) == 4
+    assert report["recovered"] and report["exterior_backtracks"] == 4
+    assert report["hotspots"][0] == {"subgrid": (4, 0), "failures": 2}
     for ev in result.events:
         assert ev["kind"] == "exterior_backtrack" and ev["discarded"] >= 1 and ev["error"]
 

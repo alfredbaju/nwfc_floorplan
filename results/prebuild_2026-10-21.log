@@ -1,0 +1,779 @@
+517 requests to build
+no grid met the corridor target for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 25.4%)
+[1/517]     86s  (11, 9)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[2/517]    315s  (10, 12)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.1%)
+[3/517]    432s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.1%)
+[4/517]    554s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[5/517]    678s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[6/517]    800s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 26.4%)
+[7/517]    859s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 26.4%)
+[8/517]    913s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[9/517]    971s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[10/517]   1025s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 9x11 (typical worst floor 26.3%)
+[11/517]   1055s  (9, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 26.4%)
+[12/517]   1086s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 26.4%)
+[13/517]   1117s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 26.4%)
+[14/517]   1150s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[15/517]   1157s  (15, 12)  [{'BED': 5, 'BATH': 8, 'KIT': 2, 'LIV': 1}]
+[16/517]   1175s  (18, 13)  [{'BED': 6, 'BATH': 7, 'KIT': 2, 'LIV': 1}]
+[17/517]   1198s  (17, 14)  [{'BED': 7, 'BATH': 6, 'KIT': 2, 'LIV': 1}]
+[18/517]   1225s  (17, 13)  [{'BED': 8, 'BATH': 5, 'KIT': 2, 'LIV': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 10x13 (typical worst floor 22.9%)
+[19/517]   1229s  (10, 13)  [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 4, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x13 (typical worst floor 22.9%)
+[20/517]   1233s  (10, 13)  [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 4, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[21/517]   1246s  (12, 17)  [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 4, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 4, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 13x15 (typical worst floor 23.8%)
+[22/517]   1262s  (13, 15)  [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 4, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[23/517]   1264s  (11, 11)  [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[24/517]   1269s  (11, 12)  [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[25/517]   1272s  (11, 11)  [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[26/517]   1282s  (11, 15)  [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 11x13 (typical worst floor 22.9%)
+[27/517]   1291s  (11, 13)  [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x13 (typical worst floor 22.9%)
+[28/517]   1299s  (11, 13)  [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 12x13 (typical worst floor 22.6%)
+[29/517]   1307s  (12, 13)  [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[30/517]   1311s  (13, 11)  [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 12x13 (typical worst floor 22.6%)
+[31/517]   1321s  (12, 13)  [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[32/517]   1327s  (13, 11)  [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 11x13 (typical worst floor 22.9%)
+[33/517]   1338s  (11, 13)  [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 11x13 (typical worst floor 22.9%)
+[34/517]   1351s  (11, 13)  [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[35/517]   1427s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[36/517]   1588s  (10, 12)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[37/517]   1767s  (10, 12)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[38/517]   1939s  (10, 12)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.1%)
+[39/517]   2055s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.1%)
+[40/517]   2165s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[41/517]   2277s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[42/517]   2589s  (11, 13)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 26.4%)
+[43/517]   2639s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 26.4%)
+[44/517]   2689s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[45/517]   2740s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[46/517]   2787s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x11 (typical worst floor 22.1%)
+[47/517]   2816s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.0%)
+[48/517]   2849s  (11, 10)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.0%)
+[49/517]   2881s  (11, 10)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 12x11 (typical worst floor 23.4%)
+[50/517]   2947s  (12, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid gave clean plans for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; falling back to 9x8
+[51/517]   3394s  (9, 8)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.1%)
+[52/517]   3487s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[53/517]   3580s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[54/517]   3675s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[55/517]   3776s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[56/517]   3841s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 8x9 (typical worst floor 26.7%)
+[57/517]   3907s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 8x9 (typical worst floor 26.7%)
+[58/517]   3973s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 26.6%)
+[59/517]   4108s  (11, 10)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 26.4%)
+[60/517]   4148s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x11 (typical worst floor 22.1%)
+[61/517]   4193s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[62/517]   4240s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[63/517]   4292s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 9x11 (typical worst floor 30.9%)
+[64/517]   4317s  (9, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 26.4%)
+[65/517]   4343s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 26.4%)
+[66/517]   4368s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[67/517]   4532s  (12, 13)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[68/517]   4535s  (15, 11)  [{'BED': 4, 'BATH': 8, 'KIT': 2, 'LIV': 1}]
+[69/517]   4537s  (15, 11)  [{'BED': 5, 'BATH': 7, 'KIT': 2, 'LIV': 1}]
+[70/517]   4541s  (13, 17)  [{'BED': 6, 'BATH': 6, 'KIT': 2, 'LIV': 1}]
+[71/517]   4560s  (13, 16)  [{'BED': 7, 'BATH': 5, 'KIT': 2, 'LIV': 1}]
+[72/517]   4569s  (16, 12)  [{'BED': 8, 'BATH': 4, 'KIT': 2, 'LIV': 1}]
+[73/517]   4571s  (9, 13)  [{'BED': 2, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[74/517]   4572s  (10, 13)  [{'BED': 2, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 4, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[75/517]   4578s  (11, 15)  [{'BED': 2, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 4, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid gave clean plans for [{'BED': 3, 'BATH': 5, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; falling back to 11x11
+[76/517]   4986s  (11, 11)  [{'BED': 3, 'BATH': 5, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[77/517]   5022s  (10, 12)  [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[78/517]   5054s  (10, 12)  [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[79/517]   5102s  (10, 12)  [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[80/517]   5395s  (12, 16)  [{'BED': 3, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[81/517]   5399s  (11, 11)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[82/517]   5402s  (9, 13)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[83/517]   5405s  (11, 11)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[84/517]   5573s  (12, 15)  [{'BED': 4, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 12x9 (typical worst floor 23.8%)
+[85/517]   5614s  (12, 9)  [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 12x9 (typical worst floor 23.8%)
+[86/517]   5644s  (12, 9)  [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 12x9 (typical worst floor 23.8%)
+[87/517]   5679s  (12, 9)  [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 12x13 (typical worst floor 22.6%)
+[88/517]   5742s  (12, 13)  [{'BED': 4, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[89/517]   5753s  (12, 13)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 13x10 (typical worst floor 22.3%)
+[90/517]   5766s  (13, 10)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 10x12 (typical worst floor 24.4%)
+[91/517]   5778s  (10, 12)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 5, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 13x15 (typical worst floor 23.5%)
+[92/517]   5836s  (13, 15)  [{'BED': 5, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid gave clean plans for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; falling back to 9x8
+[93/517]   6278s  (9, 8)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid gave clean plans for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; falling back to 9x8
+[94/517]   6664s  (9, 8)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid gave clean plans for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; falling back to 9x8
+[95/517]   7073s  (9, 8)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid gave clean plans for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; falling back to 9x8
+[96/517]   7468s  (9, 8)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[97/517]   7556s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[98/517]   7643s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[99/517]   7738s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[100/517]   8190s  (13, 12)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[101/517]   8253s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[102/517]   8313s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 8x9 (typical worst floor 26.7%)
+[103/517]   8373s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 23.3%)
+[104/517]   8431s  (9, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x11 (typical worst floor 22.1%)
+[105/517]   8469s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x11 (typical worst floor 22.1%)
+[106/517]   8509s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[107/517]   8550s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[108/517]   8588s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x11 (typical worst floor 26.1%)
+[109/517]   8615s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 26.4%)
+[110/517]   8641s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 26.4%)
+[111/517]   8668s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 27.1%)
+[112/517]   8695s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[113/517]   8749s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 8x9 (typical worst floor 26.7%)
+[114/517]   8804s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 23.3%)
+[115/517]   8858s  (9, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[116/517]   8967s  (11, 10)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 8x9 (typical worst floor 34.0%)
+[117/517]   9013s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 8x9 (typical worst floor 34.0%)
+[118/517]   9059s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 8x9 (typical worst floor 29.3%)
+[119/517]   9106s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[120/517]   9204s  (11, 10)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x11 (typical worst floor 22.1%)
+[121/517]   9242s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x11 (typical worst floor 22.1%)
+[122/517]   9282s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[123/517]   9321s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[124/517]   9371s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 29.3%)
+[125/517]   9401s  (11, 10)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 27.0%)
+[126/517]   9431s  (11, 10)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 27.0%)
+[127/517]   9461s  (11, 10)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[128/517]   9524s  (8, 12)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[129/517]   9531s  (12, 12)  [{'BED': 4, 'BATH': 7, 'KIT': 2, 'LIV': 1}]
+[130/517]   9533s  (15, 12)  [{'BED': 5, 'BATH': 6, 'KIT': 2, 'LIV': 1}]
+[131/517]   9543s  (13, 14)  [{'BED': 6, 'BATH': 5, 'KIT': 2, 'LIV': 1}]
+no grid met the corridor target for [{'BED': 7, 'BATH': 4, 'KIT': 2, 'LIV': 1}]; using 17x12 (typical worst floor 27.6%)
+[132/517]   9565s  (17, 12)  [{'BED': 7, 'BATH': 4, 'KIT': 2, 'LIV': 1}]
+no grid met the corridor target for [{'BED': 8, 'BATH': 3, 'KIT': 2, 'LIV': 1}]; using 15x12 (typical worst floor 22.0%)
+[133/517]   9591s  (15, 12)  [{'BED': 8, 'BATH': 3, 'KIT': 2, 'LIV': 1}]
+[134/517]   9642s  (9, 13)  [{'BED': 2, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[135/517]   9717s  (11, 12)  [{'BED': 2, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[136/517]   9793s  (11, 12)  [{'BED': 2, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[137/517]  10090s  (12, 17)  [{'BED': 2, 'BATH': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[138/517]  10141s  (9, 13)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[139/517]  10179s  (11, 11)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[140/517]  10285s  (11, 12)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 12x18 (typical worst floor 22.8%)
+[141/517]  10678s  (12, 18)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[142/517]  10704s  (11, 11)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[143/517]  10728s  (11, 11)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[144/517]  10750s  (9, 13)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 12x13 (typical worst floor 23.6%)
+[145/517]  10836s  (12, 13)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[146/517]  10873s  (10, 13)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[147/517]  10898s  (10, 13)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 9x13 (typical worst floor 28.5%)
+[148/517]  10966s  (9, 13)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 13x10 (typical worst floor 22.3%)
+[149/517]  11035s  (13, 10)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[150/517]  11059s  (13, 13)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x13 (typical worst floor 26.0%)
+[151/517]  11090s  (10, 13)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[152/517]  11113s  (10, 13)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 10x13 (typical worst floor 22.7%)
+[153/517]  11143s  (10, 13)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[154/517]  11242s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[155/517]  11314s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[156/517]  11400s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[157/517]  11485s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[158/517]  11533s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+[159/517]  11578s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[160/517]  11676s  (11, 10)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 22.1%)
+[161/517]  11723s  (9, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 29.8%)
+[162/517]  11766s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 29.8%)
+[163/517]  11805s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[164/517]  11844s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 31.4%)
+[165/517]  11881s  (9, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x11 (typical worst floor 22.1%)
+[166/517]  11924s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 9x11 (typical worst floor 26.3%)
+[167/517]  11977s  (9, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 22.6%)
+[168/517]  12029s  (11, 9)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 22.6%)
+[169/517]  12076s  (11, 9)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[170/517]  12106s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[171/517]  12135s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[172/517]  12165s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x11 (typical worst floor 25.0%)
+[173/517]  12194s  (9, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[174/517]  12290s  (11, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 22.4%)
+[175/517]  12390s  (11, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 8x9 (typical worst floor 26.7%)
+[176/517]  12441s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[177/517]  12542s  (11, 10)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 29.8%)
+[178/517]  12567s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 29.8%)
+[179/517]  12592s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[180/517]  12617s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[181/517]  12644s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[182/517]  12696s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[183/517]  12753s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[184/517]  12804s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[185/517]  12866s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 29.3%)
+[186/517]  12891s  (11, 10)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 27.0%)
+[187/517]  12916s  (11, 10)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 27.0%)
+[188/517]  12943s  (11, 10)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 26.4%)
+[189/517]  12963s  (10, 9)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[190/517]  12968s  (15, 10)  [{'BED': 4, 'BATH': 6, 'KIT': 2, 'LIV': 1}]
+[191/517]  12975s  (14, 13)  [{'BED': 5, 'BATH': 5, 'KIT': 2, 'LIV': 1}]
+[192/517]  12997s  (13, 14)  [{'BED': 6, 'BATH': 4, 'KIT': 2, 'LIV': 1}]
+[193/517]  13005s  (12, 15)  [{'BED': 7, 'BATH': 3, 'KIT': 2, 'LIV': 1}]
+[194/517]  13028s  (14, 16)  [{'BED': 8, 'BATH': 2, 'KIT': 2, 'LIV': 1}]
+[195/517]  13085s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[196/517]  13201s  (10, 12)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[197/517]  13319s  (10, 12)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid gave clean plans for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; falling back to 10x8
+[198/517]  13580s  (10, 8)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[199/517]  13638s  (11, 11)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[200/517]  13689s  (11, 11)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[201/517]  13734s  (11, 11)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[202/517]  13805s  (11, 12)  [{'BED': 3, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[203/517]  13822s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.0%)
+[204/517]  13838s  (11, 10)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[205/517]  13855s  (12, 9)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[206/517]  14037s  (14, 12)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[207/517]  14078s  (12, 13)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[208/517]  14087s  (10, 13)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 11x13 (typical worst floor 23.2%)
+[209/517]  14130s  (11, 13)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[210/517]  14141s  (10, 13)  [{'BED': 4, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 22.6%)
+[211/517]  14160s  (10, 11)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 22.6%)
+[212/517]  14179s  (10, 11)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 23.6%)
+[213/517]  14193s  (10, 11)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 12x11 (typical worst floor 23.4%)
+[214/517]  14215s  (12, 11)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 22.6%)
+[215/517]  14262s  (9, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 22.6%)
+[216/517]  14297s  (9, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 22.1%)
+[217/517]  14346s  (9, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[218/517]  14607s  (12, 10)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[219/517]  14698s  (11, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 9x9 (typical worst floor 23.2%)
+[220/517]  14785s  (9, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[221/517]  14828s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[222/517]  15006s  (10, 13)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 25.8%)
+[223/517]  15075s  (11, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 29.8%)
+[224/517]  15100s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[225/517]  15126s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x9 (typical worst floor 24.2%)
+[226/517]  15202s  (9, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[227/517]  15259s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 9x11 (typical worst floor 26.3%)
+[228/517]  15312s  (9, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x11 (typical worst floor 25.0%)
+[229/517]  15364s  (9, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 26.4%)
+[230/517]  15399s  (11, 9)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[231/517]  15423s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+[232/517]  15448s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+[233/517]  15474s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x10 (typical worst floor 23.9%)
+[234/517]  15500s  (10, 10)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 25.8%)
+[235/517]  15563s  (11, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 22.2%)
+[236/517]  15627s  (11, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[237/517]  15657s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[238/517]  15687s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 29.8%)
+[239/517]  15755s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 29.8%)
+[240/517]  15825s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[241/517]  15893s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[242/517]  15964s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[243/517]  16014s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+[244/517]  16064s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+[245/517]  16108s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[246/517]  16158s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 27.6%)
+[247/517]  16183s  (11, 10)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 24.4%)
+[248/517]  16208s  (11, 10)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 27.8%)
+[249/517]  16235s  (11, 9)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[250/517]  16305s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[251/517]  16307s  (12, 11)  [{'BED': 3, 'BATH': 6, 'KIT': 2, 'LIV': 1}]
+[252/517]  16310s  (11, 13)  [{'BED': 4, 'BATH': 5, 'KIT': 2, 'LIV': 1}]
+[253/517]  16317s  (13, 12)  [{'BED': 5, 'BATH': 4, 'KIT': 2, 'LIV': 1}]
+[254/517]  16329s  (13, 14)  [{'BED': 6, 'BATH': 3, 'KIT': 2, 'LIV': 1}]
+[255/517]  16344s  (14, 14)  [{'BED': 7, 'BATH': 2, 'KIT': 2, 'LIV': 1}]
+[256/517]  16363s  (13, 16)  [{'BED': 8, 'BATH': 1, 'KIT': 2, 'LIV': 1}]
+no grid gave clean plans for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; falling back to 9x8
+[257/517]  16660s  (9, 8)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid gave clean plans for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; falling back to 9x8
+[258/517]  16934s  (9, 8)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid gave clean plans for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; falling back to 9x8
+[259/517]  17194s  (9, 8)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid gave clean plans for [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; falling back to 9x8
+[260/517]  17446s  (9, 8)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[261/517]  17518s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[262/517]  17584s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[263/517]  17738s  (11, 11)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[264/517]  18024s  (13, 13)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[265/517]  18055s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[266/517]  18086s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[267/517]  18111s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid gave clean plans for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; falling back to 9x9
+[268/517]  18340s  (9, 9)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 11x11 (typical worst floor 26.1%)
+[269/517]  18353s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 26.4%)
+[270/517]  18366s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 27.1%)
+[271/517]  18379s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 27.0%)
+[272/517]  18392s  (10, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 12x12 (typical worst floor 23.6%)
+[273/517]  18410s  (12, 12)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 22.6%)
+[274/517]  18428s  (10, 11)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 23.9%)
+[275/517]  18446s  (10, 11)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 22.6%)
+[276/517]  18463s  (10, 11)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[277/517]  18546s  (11, 16)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[278/517]  18601s  (11, 14)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 9x12 (typical worst floor 27.3%)
+[279/517]  18632s  (9, 12)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 12x12 (typical worst floor 23.4%)
+[280/517]  18664s  (12, 12)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 4, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[281/517]  18693s  (9, 6)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 22.6%)
+[282/517]  18752s  (10, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 22.6%)
+[283/517]  18821s  (10, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[284/517]  18966s  (13, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[285/517]  19038s  (11, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[286/517]  19113s  (11, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[287/517]  19198s  (11, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[288/517]  19413s  (12, 10)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 22.9%)
+[289/517]  19480s  (11, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[290/517]  19550s  (11, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[291/517]  19581s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x9 (typical worst floor 25.9%)
+[292/517]  19656s  (9, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 29.8%)
+[293/517]  19735s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 29.8%)
+[294/517]  19815s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[295/517]  19896s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x10 (typical worst floor 23.1%)
+[296/517]  19965s  (10, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[297/517]  20020s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 24.4%)
+[298/517]  20070s  (11, 10)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 24.4%)
+[299/517]  20121s  (11, 10)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 27.8%)
+[300/517]  20165s  (11, 9)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 24.4%)
+[301/517]  20191s  (11, 10)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x11 (typical worst floor 23.1%)
+[302/517]  20217s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x11 (typical worst floor 23.1%)
+[303/517]  20244s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[304/517]  20318s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 26.3%)
+[305/517]  20401s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[306/517]  20486s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 22.0%)
+[307/517]  20573s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[308/517]  20609s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 35.1%)
+[309/517]  20686s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[310/517]  20762s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[311/517]  20839s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[312/517]  20916s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[313/517]  20957s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+[314/517]  20997s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+[315/517]  21042s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[316/517]  21091s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[317/517]  21092s  (11, 9)  [{'BED': 3, 'BATH': 5, 'KIT': 2, 'LIV': 1}]
+[318/517]  21095s  (11, 13)  [{'BED': 4, 'BATH': 4, 'KIT': 2, 'LIV': 1}]
+[319/517]  21107s  (13, 12)  [{'BED': 5, 'BATH': 3, 'KIT': 2, 'LIV': 1}]
+[320/517]  21114s  (10, 15)  [{'BED': 6, 'BATH': 2, 'KIT': 2, 'LIV': 1}]
+[321/517]  21127s  (13, 15)  [{'BED': 7, 'BATH': 1, 'KIT': 2, 'LIV': 1}]
+[322/517]  21180s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[323/517]  21230s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[324/517]  21280s  (11, 10)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[325/517]  21465s  (13, 11)  [{'BED': 2, 'BATH': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[326/517]  21506s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[327/517]  21543s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[328/517]  21578s  (9, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[329/517]  21833s  (13, 13)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[330/517]  21859s  (11, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 22.6%)
+[331/517]  21895s  (11, 9)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 22.6%)
+[332/517]  21926s  (11, 9)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[333/517]  22023s  (13, 11)  [{'BED': 3, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[334/517]  22027s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[335/517]  22031s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[336/517]  22034s  (9, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 23.7%)
+[337/517]  22037s  (10, 9)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 22.7%)
+[338/517]  22052s  (10, 11)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 27.3%)
+[339/517]  22067s  (10, 11)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 22.6%)
+[340/517]  22081s  (10, 11)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 10x11 (typical worst floor 22.6%)
+[341/517]  22096s  (10, 11)  [{'BED': 4, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 22.6%)
+[342/517]  22153s  (10, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 22.6%)
+[343/517]  22205s  (10, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 22.6%)
+[344/517]  22257s  (10, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[345/517]  22363s  (13, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[346/517]  22426s  (11, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[347/517]  22506s  (11, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[348/517]  22543s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[349/517]  22582s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[350/517]  22662s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[351/517]  22743s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[352/517]  22774s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x9 (typical worst floor 24.5%)
+[353/517]  22849s  (9, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[354/517]  22926s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[355/517]  23003s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[356/517]  23083s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x10 (typical worst floor 25.7%)
+[357/517]  23153s  (9, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[358/517]  23191s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+[359/517]  23251s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+[360/517]  23309s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 27.8%)
+[361/517]  23362s  (11, 9)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 29.8%)
+[362/517]  23425s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 29.8%)
+[363/517]  23488s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[364/517]  23552s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[365/517]  23566s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[366/517]  23642s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[367/517]  23725s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[368/517]  23807s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[369/517]  23893s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[370/517]  23896s  (11, 10)  [{'BED': 3, 'BATH': 4, 'KIT': 2, 'LIV': 1}]
+[371/517]  23899s  (12, 9)  [{'BED': 4, 'BATH': 3, 'KIT': 2, 'LIV': 1}]
+[372/517]  23903s  (10, 14)  [{'BED': 5, 'BATH': 2, 'KIT': 2, 'LIV': 1}]
+[373/517]  23918s  (13, 14)  [{'BED': 6, 'BATH': 1, 'KIT': 2, 'LIV': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 22.4%)
+[374/517]  23946s  (9, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[375/517]  23976s  (9, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[376/517]  24151s  (12, 10)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[377/517]  24425s  (12, 13)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[378/517]  24451s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[379/517]  24475s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 9x9 (typical worst floor 22.6%)
+[380/517]  24536s  (9, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[381/517]  24711s  (13, 11)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[382/517]  24745s  (9, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[383/517]  24772s  (9, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[384/517]  24793s  (9, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 23.7%)
+[385/517]  24813s  (10, 9)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 24.4%)
+[386/517]  24818s  (11, 10)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[387/517]  24822s  (9, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[388/517]  24829s  (12, 8)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[389/517]  24842s  (11, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 3, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 22.6%)
+[390/517]  24895s  (10, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 22.6%)
+[391/517]  24948s  (10, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 22.6%)
+[392/517]  25001s  (10, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[393/517]  25078s  (12, 8)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[394/517]  25174s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[395/517]  25274s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[396/517]  25326s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 22.4%)
+[397/517]  25420s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 29.8%)
+[398/517]  25484s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 8x10 (typical worst floor 23.4%)
+[399/517]  25549s  (8, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+[400/517]  25565s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x10 (typical worst floor 22.7%)
+[401/517]  25620s  (9, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 35.1%)
+[402/517]  25695s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 35.1%)
+[403/517]  25784s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x10 (typical worst floor 25.7%)
+[404/517]  25875s  (9, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x10 (typical worst floor 25.7%)
+[405/517]  25962s  (9, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 30.6%)
+[406/517]  26024s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 10x10 (typical worst floor 23.3%)
+[407/517]  26090s  (10, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[408/517]  26156s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x10 (typical worst floor 23.2%)
+[409/517]  26222s  (11, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[410/517]  26225s  (11, 10)  [{'BED': 2, 'BATH': 4, 'KIT': 2, 'LIV': 1}]
+[411/517]  26225s  (9, 11)  [{'BED': 3, 'BATH': 3, 'KIT': 2, 'LIV': 1}]
+[412/517]  26228s  (13, 9)  [{'BED': 4, 'BATH': 2, 'KIT': 2, 'LIV': 1}]
+[413/517]  26234s  (10, 14)  [{'BED': 5, 'BATH': 1, 'KIT': 2, 'LIV': 1}]
+[414/517]  26254s  (9, 6)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 22.6%)
+[415/517]  26290s  (10, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[416/517]  26381s  (13, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid gave clean plans for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; falling back to 9x7
+[417/517]  26598s  (9, 7)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[418/517]  26625s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[419/517]  26654s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[420/517]  26682s  (11, 8)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 9x11 (typical worst floor 25.0%)
+[421/517]  26806s  (9, 11)  [{'BED': 2, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[422/517]  26821s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[423/517]  26835s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[424/517]  26845s  (9, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[425/517]  26856s  (9, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[426/517]  26873s  (9, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[427/517]  26911s  (9, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 9x11 (typical worst floor 22.0%)
+[428/517]  26946s  (9, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[429/517]  26978s  (9, 11)  [{'BED': 3, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 8x8 (typical worst floor 60.3%)
+[430/517]  27158s  (8, 8)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 8x10 (typical worst floor 64.1%)
+[431/517]  27351s  (8, 10)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 7x10 (typical worst floor 50.3%)
+[432/517]  27550s  (7, 10)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 52.0%)
+[433/517]  27751s  (11, 8)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[434/517]  27773s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[435/517]  27791s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+[436/517]  27810s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 24.6%)
+[437/517]  27845s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 29.8%)
+[438/517]  27916s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 29.8%)
+[439/517]  27992s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+[440/517]  28022s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 26.7%)
+[441/517]  28094s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 29.8%)
+[442/517]  28155s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 29.8%)
+[443/517]  28230s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+[444/517]  28242s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[445/517]  28252s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[446/517]  28259s  (10, 8)  [{'BED': 2, 'BATH': 3, 'KIT': 2, 'LIV': 1}]
+[447/517]  28262s  (12, 8)  [{'BED': 3, 'BATH': 2, 'KIT': 2, 'LIV': 1}]
+[448/517]  28265s  (9, 12)  [{'BED': 4, 'BATH': 1, 'KIT': 2, 'LIV': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 22.6%)
+[449/517]  28298s  (10, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 10x9 (typical worst floor 22.6%)
+[450/517]  28332s  (10, 9)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[451/517]  28396s  (12, 8)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[452/517]  28480s  (10, 11)  [{'BED': 1, 'BATH': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+[453/517]  28512s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[454/517]  28541s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 22.4%)
+[455/517]  28604s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[456/517]  28678s  (10, 11)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 23.6%)
+[457/517]  28731s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[458/517]  28740s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[459/517]  28749s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[460/517]  28755s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 2, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 8x7 (typical worst floor 60.4%)
+[461/517]  28911s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'LIV': 1, 'STAIR': 1}]; using 8x7 (typical worst floor 60.4%)
+[462/517]  29126s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 8x8 (typical worst floor 49.6%)
+[463/517]  29348s  (8, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 52.1%)
+[464/517]  29532s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[465/517]  29552s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+[466/517]  29570s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+[467/517]  29589s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 23.3%)
+[468/517]  29615s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 29.8%)
+[469/517]  29665s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 29.8%)
+[470/517]  29721s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+[471/517]  29737s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[472/517]  29754s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[473/517]  29759s  (8, 9)  [{'BED': 2, 'BATH': 2, 'KIT': 2, 'LIV': 1}]
+[474/517]  29762s  (10, 9)  [{'BED': 3, 'BATH': 1, 'KIT': 2, 'LIV': 1}]
+[475/517]  29780s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[476/517]  29796s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 23.3%)
+[477/517]  29818s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[478/517]  29897s  (10, 11)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 11x9 (typical worst floor 22.4%)
+[479/517]  29935s  (11, 9)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+[480/517]  29949s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[481/517]  29963s  (11, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[482/517]  29975s  (9, 10)  [{'BED': 2, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]; using 8x7 (typical worst floor 63.3%)
+[483/517]  30119s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]; using 8x7 (typical worst floor 63.3%)
+[484/517]  30326s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 8x8 (typical worst floor 52.2%)
+[485/517]  30535s  (8, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 54.4%)
+[486/517]  30714s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 23.3%)
+[487/517]  30738s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 23.3%)
+[488/517]  30755s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 23.3%)
+[489/517]  30773s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 23.3%)
+[490/517]  30788s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[491/517]  30792s  (9, 6)  [{'BED': 1, 'BATH': 2, 'KIT': 2, 'LIV': 1}]
+[492/517]  30794s  (9, 8)  [{'BED': 2, 'BATH': 1, 'KIT': 2, 'LIV': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 8x7 (typical worst floor 42.2%)
+[493/517]  30872s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 8x7 (typical worst floor 33.5%)
+[494/517]  30949s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 11x8 (typical worst floor 30.1%)
+[495/517]  31010s  (11, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[496/517]  31072s  (10, 11)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 23.3%)
+[497/517]  31090s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 23.3%)
+[498/517]  31103s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 23.3%)
+[499/517]  31115s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]; using 9x9 (typical worst floor 21.9%)
+[500/517]  31144s  (9, 9)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]; using 8x7 (typical worst floor 63.3%)
+[501/517]  31228s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]; using 8x7 (typical worst floor 63.3%)
+[502/517]  31311s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 6x9 (typical worst floor 51.1%)
+[503/517]  31395s  (6, 9)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x7 (typical worst floor 52.6%)
+[504/517]  31480s  (9, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BATH': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]; using 8x7 (typical worst floor 63.3%)
+[505/517]  31587s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]; using 8x11 (typical worst floor 64.9%)
+[506/517]  31705s  (8, 11)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 54.4%)
+[507/517]  31823s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x8 (typical worst floor 54.4%)
+[508/517]  31948s  (9, 8)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'BED': 1, 'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+[509/517]  31956s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 2, 'LIV': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'LIV': 1, 'STAIR': 1}]; using 8x7 (typical worst floor 45.1%)
+[510/517]  32031s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 6x9 (typical worst floor 35.3%)
+[511/517]  32108s  (6, 9)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]; using 10x10 (typical worst floor 24.7%)
+[512/517]  32184s  (10, 10)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}]
+[513/517]  32232s  (10, 10)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'BALC': 3, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]; using 8x7 (typical worst floor 63.3%)
+[514/517]  32315s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]; using 8x7 (typical worst floor 63.3%)
+[515/517]  32399s  (8, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 6x9 (typical worst floor 51.1%)
+[516/517]  32483s  (6, 9)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'BALC': 1, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]
+no grid met the corridor target for [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]; using 9x7 (typical worst floor 52.6%)
+[517/517]  32569s  (9, 7)  [{'BED': 1, 'BATH': 1, 'KIT': 1, 'LIV': 1, 'STAIR': 1}, {'KIT': 1, 'BALC': 2, 'LIV': 1, 'STAIR': 1}, {'BALC': 1, 'LIV': 1, 'STAIR': 1}]

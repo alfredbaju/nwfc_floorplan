@@ -2,7 +2,7 @@
 
 A 2x2 design crossing two independent factors:
   - Macro/micro split:  standard single-grid WFC  vs.  N-WFC (I-WFC + diagonal exterior)
-  - Tileset:            reduced, non-subcomplete (16 tiles)  vs.  subcomplete (90 tiles)
+  - Tileset:            reduced, non-subcomplete (16 tiles)  vs.  subcomplete (1,968 tiles)
 
 All four conditions target the same effective grid size (10x10) and use
 Layer 2 enforcement throughout, so the only things that vary are the two

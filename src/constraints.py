@@ -349,7 +349,9 @@ class OneDoorPerRoom(Constraint):
     name = "one_door_per_room"
     severity = Severity.SOFT
     weight = 2.0
-    description = "Each bedroom, bathroom, kitchen and balcony has exactly one door (not yet enforced by the generator)."
+    description = ("Each bedroom, bathroom, kitchen and balcony has exactly one doorway. A bedroom's ensuite "
+                   "bathroom and its balcony do not count against the bedroom. Doors, archways and "
+                   "corridor links all count; the generator opens one cell per doorway.")
 
     def check(self, plan, req):
         if not plan.has_connections:
@@ -357,10 +359,16 @@ class OneDoorPerRoom(Constraint):
         rooms = plan.rooms_of_type("BED", "BATH", "KIT", "BALC")
         if not rooms:
             return []
-        bad = [r for r in rooms if len(plan.doors_of(r.id)) != 1]
+        bad = []
+        for room in rooms:
+            exempt = ("BATH", "BALC") if room.type == "BED" else ()
+            doorways = [c for c in plan.doors_of(room.id, ("D", "O", "C"))
+                        if plan.room(c.room_b if c.room_a == room.id else c.room_a).type not in exempt]
+            if len(doorways) != 1:
+                bad.append(room)
         if not bad:
             return []
-        return [self._v(f"{len(bad)} of {len(rooms)} rooms do not have exactly one door",
+        return [self._v(f"{len(bad)} of {len(rooms)} rooms do not have exactly one doorway",
                         [r.id for r in bad], penalty=len(bad) / len(rooms))]
 
 

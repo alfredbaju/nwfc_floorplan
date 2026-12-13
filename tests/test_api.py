@@ -86,3 +86,35 @@ def test_render_returns_png(client):
 ])
 def test_bad_requests_are_rejected(client, payload, status):
     assert client.post("/generate", json=payload).status_code == status
+
+
+def test_a_request_is_answered_within_the_time_limit(monkeypatch):
+    """A heavy request with a 2 s limit: the answer comes back at the limit (503), it does not wait for the workers."""
+    import time
+    import api
+    monkeypatch.setattr(api, "TIME_LIMIT_SECONDS", 2.0)
+    with TestClient(create_app(workers=2)) as c:
+        t0 = time.monotonic()
+        r = c.post("/generate", json={"rooms": {"bedroom": 8, "bathroom": 8, "kitchen": 1, "balcony": 3},
+                                      "floors": 3, "candidates": 4, "seed": 1})
+        took = time.monotonic() - t0
+    assert r.status_code == 503 and "time limit" in r.json()["detail"]
+    assert took < 12.0, took   # the limit plus the client's wait for the pool to shut down
+
+
+def test_a_timed_out_request_frees_its_workers(monkeypatch):
+    """After a request that hit its limit, the workers it was using are stopped and replaced, so the next ordinary
+    request is not stuck behind them (a plain process pool cannot stop a running task)."""
+    import time
+    import api
+    with TestClient(create_app(workers=2)) as c:
+        monkeypatch.setattr(api, "TIME_LIMIT_SECONDS", 2.0)
+        r = c.post("/generate", json={"rooms": {"bedroom": 8, "bathroom": 8, "kitchen": 1, "balcony": 3},
+                                      "floors": 3, "candidates": 4, "seed": 1})
+        assert r.status_code == 503
+        monkeypatch.setattr(api, "TIME_LIMIT_SECONDS", 55.0)
+        t0 = time.monotonic()
+        ok = c.post("/generate", json={"rooms": {"bedroom": 2, "bathroom": 1}, "floors": 1, "candidates": 2, "seed": 9})
+        took = time.monotonic() - t0
+        assert ok.status_code == 200 and took < 15.0, (ok.status_code, took)
+        assert c.app.state.pool.killed >= 1

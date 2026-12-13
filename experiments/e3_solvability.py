@@ -1,7 +1,7 @@
 """E3 -- Structural/functional solvability: N-WFC with vs. without a
 subcomplete boundary tileset.
 
-"With" = the current 90-tile tileset (verified 6/6 subcompleteness
+"With" = the current 1,968-tile tileset (verified 6/6 subcompleteness
 conditions). "Without" = the original 16 curated tiles only, which was
 this project's tileset before the subcompleteness gap was discovered and
 fixed (see project history) -- it satisfies only 2 of the 4 base-paper
@@ -60,8 +60,8 @@ def run():
     print(f"Generating {N_TRIALS} plans per condition at A={A},B={B},C={C}...\n")
 
     without_subcomplete = run_condition(REDUCED_PATH, "1. Without subcomplete tileset, no Layer 2 (16 tiles)", enforce_layer2=False)
-    with_subcomplete_only = run_condition(DATA_PATH, "2. With subcomplete tileset, no Layer 2 (90 tiles)", enforce_layer2=False)
-    with_both = run_condition(DATA_PATH, "3. With subcomplete tileset + Layer 2 (90 tiles)", enforce_layer2=True)
+    with_subcomplete_only = run_condition(DATA_PATH, "2. With subcomplete tileset, no Layer 2 (1,968 tiles)", enforce_layer2=False)
+    with_both = run_condition(DATA_PATH, "3. With subcomplete tileset + Layer 2 (1,968 tiles)", enforce_layer2=True)
 
     rows_out = [without_subcomplete, with_subcomplete_only, with_both]
     for row in rows_out:

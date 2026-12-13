@@ -16,6 +16,10 @@ Returned layouts are distinct: each differs from the others by at least
 and, unless `avoid_repeats` is false, from every layout the server already
 returned for the same rooms and floors, so repeating a request gives new ones.
 
+Every request is answered within `NWFC_API_TIME_LIMIT_SECONDS` (default 55): candidates that have not finished by
+then are dropped (a candidate still running is stopped by killing its worker process, which is replaced, so a slow
+request cannot keep the workers busy afterwards), and if none finished the answer is 503.
+
 Generation runs in a pool of worker processes started at application start-up
 (a threaded server cannot fork), each holding the tileset. The first request
 for a new combination of rooms also pays a one-off grid search of up to
@@ -36,6 +40,7 @@ from pydantic import BaseModel, Field
 
 import diversity
 import service
+from killable_pool import KillableExecutor
 from visualize import SCHEMATIC_NOTICE
 from multi_floor import unsupported_reason
 from tileset import Tileset
@@ -43,6 +48,7 @@ from tileset import Tileset
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TILESET_PATH = os.environ.get("NWFC_TILESET", os.path.join(ROOT, "data", "tileset_core.json"))
 VERSION = "0.1.0"
+TIME_LIMIT_SECONDS = float(os.environ.get("NWFC_API_TIME_LIMIT_SECONDS", 55.0))   # a request is answered within this
 
 
 class Rooms(BaseModel):
@@ -104,13 +110,8 @@ def create_app(workers: Optional[int] = None, tileset_path: str = TILESET_PATH) 
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        import concurrent.futures as cf
-        import multiprocessing as mp
-
         app.state.tileset = Tileset.load(tileset_path)
-        app.state.pool = cf.ProcessPoolExecutor(
-            max_workers=n_workers, mp_context=mp.get_context("spawn"),
-            initializer=service.init_worker, initargs=(tileset_path,))
+        app.state.pool = KillableExecutor(n_workers, initializer=service.init_worker, initargs=(tileset_path,))
         app.state.workers = n_workers
         app.state.history = diversity.LayoutHistory()
         yield
@@ -140,9 +141,11 @@ def create_app(workers: Optional[int] = None, tileset_path: str = TILESET_PATH) 
         ranked = service.generate_candidates(
             app.state.tileset, counts, num_floors=req.floors, n_candidates=req.candidates,
             seed=req.seed, executor=app.state.pool,
-            min_distance=req.min_distance, known=known, want=req.top)
+            min_distance=req.min_distance, known=known, want=req.top,
+            deadline=time.monotonic() + TIME_LIMIT_SECONDS)
         if not ranked:
-            raise HTTPException(503, "generation failed for every candidate; try different room counts")
+            raise HTTPException(503, "no candidate finished within the time limit or generation failed for every "
+                                     "candidate; try again, fewer candidates, or different room counts")
         results = []
         for cand in ranked[:req.top]:
             item = cand.to_dict()

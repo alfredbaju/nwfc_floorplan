@@ -1,6 +1,6 @@
 # Project Logbook — N-WFC Architectural Floor-Plan Generator
 
-**Period covered:** 10 Jul 2026 → 21 Oct 2026 (all times **IST, UTC+5:30**)
+**Period covered:** 10 Jul 2026 → 24 Oct 2026 (all times **IST, UTC+5:30**)
 **Project:** Final-year project generalizing Nested Wave Function Collapse (Nie, Zheng, Zhuang & Togelius, *IEEE Trans. Games*, 2024) from game tiles to architectural floor plans.
 **Companion files:** `CODE_CHANGE_LOG.md` (fine-grained code changes) and `CHANGE_OVERVIEW.md` (summary of changes, with line references into this file).
 **Left out by request:** the handover document and its install/run/next-task material.
@@ -394,3 +394,536 @@ Effort is in working sessions of a few hours each; calendar time depends on your
 | **Everything above** | **about 10–14 sessions**; roughly 3–5 if the thin-corridor and one-door items are dropped from scope |
 
 Assumptions: no further sandbox resets, no new rule changes from you, and the prebuild finishing without errors. A new rule request has historically cost one to several sessions each (see section 7).
+
+---
+
+## 12. Session update — 21 Oct 2026 evening (IST)
+
+This section supersedes the Phase 15 status lines and the estimates in section 11 where they differ. Full
+instructions for a new session are in `docs/HANDOFF.md`.
+
+### 12.1 What happened (approximate times)
+
+| Time (IST) | Event |
+|---|---|
+| 18:35 | Section 11 (completion status) added to this logbook, commit `0229a7b`. |
+| 18:40–19:50 | Project report drafted in LaTeX from the user's template (`report/`); front matter, five chapters, references; first compile verified; layout tuned so no page is more than 35% blank. |
+| 19:10 | User details applied: Alfred Joseph Baju, AJC23CS036, guide Ms. Linsa Mathew (Assistant Professor), coordinator Dr. Jacob John. |
+| evening | References written from memory were removed at the user's request; replaced by entries from the base paper's own reference list; real title of the base paper added. Dataset licence settled from the ResPlan README (data CC BY 4.0, code MIT). |
+| evening | Project diary (23CSD415 Phase I) produced from the supplied format: `report/Project_Diary.pdf`, 3 pages. Roll No. 35. |
+| about 22:45 | Grid-cache prebuild finished: 517 of 517 requests, 32,569 s (about 9 h), 936 supported requests cached. |
+| 23:02 | Stale cache entries removed (344), cache committed as `876845c`. Fast suite: 224 passed, 2 skipped, 0 failed. |
+| after 23:02 | Fallback-grid sample check: 14 of the 261 fallback requests generated (seed 1) and validated; **5 had hard-rule violations**, one took 164 s. See 12.3. |
+| later | Report extended with equations (from the base paper) and 10 floor-plan figures (1, 2 and 3 floors); still 29 pages, max 35% blank. |
+| later | User rule recorded: commit only after every test or run is perfect. Logs updated (this section, `HANDOFF.md`, `CODE_CHANGE_LOG.md`, `CHANGE_OVERVIEW.md`). |
+
+### 12.2 Status changes
+
+* Grid cache: complete for all 936 supported requests (was 73% in section 11). Estimate for "Shared-grid search
+  and cache" is about 85%, but see 12.3: quality of the fallback grids is not yet established.
+* Fast tests: 224 passed, 2 skipped, 0 failed (was 223/2/1). Slow tests (33) not run this session.
+* Deliverables for the college now exist: report (LaTeX, 29 pages, preview PDF) and project diary (PDF).
+* Estimated completion: unchanged at about 75–80% overall (section 11.4); the cache work is done, the open items
+  in 12.3 and 12.4 remain.
+
+### 12.3 Open problem (decision needed from the user)
+
+261 of 936 prebuilt requests ended on a fallback grid (248 "no grid met the corridor target", 13 "no grid gave
+clean plans"). In the 14-request sample, 9 passed every hard rule and 5 failed:
+2 floors 1 bed/1 bath/2 kitchens (1 violation); 3 floors 2 bed/1 bath/2 kitchens (1); 3 floors 2 bed/3 bath/2
+kitchens (2); 3 floors 2 bed/4 bath/2 kitchens/3 balconies (4 violations, 164 s); 3 floors 7 bed/2 bath/2
+kitchens/3 balconies (1). Options: restrict the supported range, improve the planner for these mixes, or accept
+and document. Whether to revert `876845c` (committed before this check) is also undecided.
+
+### 12.4 Pending work
+
+1. Decision on 12.3, then a wider check (all 261 fallback requests, several seeds) with
+   `experiments/check_fallback_grids.py`.
+2. Grid-search speed-ups (plan memo keyed by counts/stair/seed, per-candidate submission, worker cap above 8),
+   bounding building attempts to the 45 s budget, then the unbuilt rules (one door per room, thin corridor
+   network, "schematic only" notice), E1–E5 re-run and learned-scorer ablation.
+3. Commit the uncommitted files (logs, `report/`, helper scripts, result logs) only when every test and run is
+   clean and the user agrees (standing rule).
+4. If the supported range changes, update the report's Chapter 4 timing section, conclusion and abstract, and
+   re-measure page blank space (`report/tools/measure_blank_space.py`).
+
+### 12.5 Standing user rules
+
+Commit only after every test and run comes out perfect. Never add Co-Authored-By or any AI attribution anywhere,
+including the report and diary; all work is credited to the user. Follow the supplied format files; do not add
+citations that are not in the project files; ask when a detail is unknown.
+
+---
+
+## 13. Session update — 23–24 Oct 2026 (IST)
+
+This section supersedes section 12 where they differ (the open problem of 12.3 is resolved; 12.4 items 1–2 are partly done). Instructions for a new session: `docs/HANDOFF.md`. Times are approximate unless a commit hash is given (commit times come from git).
+
+### 13.1 Events
+
+| Time (IST) | Event |
+|---|---|
+| 23 Oct, afternoon | Started the check of all 261 fallback-grid requests (`experiments/check_fallback_grids.py`, seed 1, one request each). Finished in roughly 40 minutes (later requests were fast). |
+| 23 Oct, evening | **Result: 50 of 261 (19%) broke a hard rule**; 49 had 2 kitchens; 30 had 1–2 bedrooms; slowest 141 s; 0 errors. Single-kitchen requests failed 1 of 67; two-kitchen about 25% of 194. |
+| 23 Oct | **Decision (user: "do what you think is best"):** refuse those 50 exact mixes (option a, narrow form). Wrote `data/unsupported_requests.json` and `multi_floor.unsupported_reason`, enforced in the generator, API (422) and app. Tests: fast 224 passed, 2 skipped; slow 34 passed (first run of the slow suite). Commit `7ce1ff9` (22:13). Commit `876845c` was not reverted: its cache is still valid. |
+| 23 Oct | Report updated: Chapter 4 now says 886 supported requests (936 − 50, counted exactly); first wording pushed the report to 31 pages with two near-empty pages, so it was shortened; back to 29 pages, maximum 35% blank. |
+| 23 Oct | **Building time budget (item 1 of the pending list).** Retries now get a deadline (`MIN_FLOOR_BUDGET` 5 s). Profiling a 150 s request showed the time is in the macro planner's re-plan loop on the strict path (about 5.8 s per plan, up to 24 re-plans), not in the budget logic. A time check in that loop cut the request from 152 s to 77 s **but made a supported request break 2 hard rules**; this and a hard cap on the first attempt were **reverted**. Kept: the deadline for retries only. Slowest supported requests still take about 40–57 s on a first attempt. |
+| 23 Oct | **"Schematic concept only" notice built:** drawn on every rendered plan (PDF and API PNG), banner in the app, `notice` field in the API. New test. Full suite 258 passed, 2 skipped. Commit `d304b66` (22:41). |
+| 23 Oct | Report: removed the "add a notice" item from Future Work. |
+| 23 Oct, night | **E1–E5 re-run** on the current pipeline (scripts changed nothing; outputs overwrite those of 25 Aug in `data/generated/`): N-WFC slower than WFC at every size (5×5 to 46×46: ratio 2.5 to 1.5, e.g. 46×46: 4.07 s vs 6.29 s); 0 exterior backtracks in all 75 N-WFC runs; E3: 16-tile non-subcomplete set gave 65% success and 4.85 exterior backtracks per run, the full set 100% and 0; E5 2×2 ablation: WFC/16 tiles 100% success 0% reachable, WFC/full 100% and 60%, N-WFC/16 tiles 75% and 0%, N-WFC/full 100% and 65%. The old "crossover near 19×19–25×25, N-WFC faster at large sizes" result (25 Aug, older code) no longer holds. The E-scripts' docstrings still say "90 tiles"; the tile set is 1,968. |
+| 23 Oct, night | **Learned-scorer on/off test** (`experiments/scorer_ablation.py`, 4 requests × 20 seeds × on/off, validated by the independent checker): layouts **identical in all 80 pairs**, identical pass rate (100%) and quality, scorer only adds 1.5–2.3× time. Reason: the macro plan already fixes every subgrid's room type, so the scorer, which only rescales weights of allowed tiles, has nothing to decide. Results in `results/exp_scorer_ablation.csv`. |
+| 23 Oct, night | **Research paper drafted** (`paper/paper.tex`, IEEEtran two-column, authors Baju, Mathew, John, Amal Jyothi College of Engineering). First 5 pages, then extended to 10 pages at the user's request: formal problem statement and equations, four condensed algorithm excerpts, 12 tables, 6 figures, appendix; acknowledgement "None". References only from the project files (the base paper's own list, Gumin, ResPlan). Items still marked [TO CONFIRM]: submission details, designations and e-mails, base-paper page range (written 892–904), ResPlan authors and venue. |
+| 23 Oct | Room-share statistics measured for the paper (20 seeds, large 2-floor request): corridor 20.1–23.8% (floor 1) and 15.9–23.7% (floor 2); kitchen 11.2–14.6%; bedrooms 38.9% / 33.2%; all under the corridor cap. |
+| 24 Oct | User asked for the four log files to be updated for the day's work and to be updated per change, as it happens. Saved as a standing rule (HANDOFF rule 5; memory `update-logs-as-you-go`). This section, `CODE_CHANGE_LOG.md` (re-generated, two new custom entries and a new Part C), `CHANGE_OVERVIEW.md` and `HANDOFF.md` were updated. |
+
+### 13.2 Status changes
+
+* **Open problem 12.3 resolved** by restricting the supported range: 886 of 936 requests supported. Caveat: one seed per request, so some refused mixes may work with other seeds, and a request that shares a grid with a refused one but has other counts is still allowed.
+* **Tests:** full suite 258 passed, 2 skipped, 0 failed (run before the notice test was added; that test passed on its own). The slow suite had not been run before 23 Oct.
+* **Done from the pending list:** slow tests; "schematic only" notice; learned-scorer ablation; E1–E5 re-run; retry deadline (the hard cap on the first attempt was rejected, see 13.1).
+* **Still not done:** speed-up of the first-time grid search; one door per room; one thin corridor network across floors; commit of `report/`, `paper/`, `docs/tools/`, scorer script, E1–E5 re-run outputs and logs (waiting for the user's agreement).
+* **Deliverables:** report (29 pages, due 26 Oct, final review 27–28 Oct), project diary, research paper draft (10 pages).
+
+### 13.3 Updated completion estimate (judgement, not measurement)
+
+| Measure | Estimate |
+|---|---|
+| Working software | about 90% |
+| Performance work | about 80% (cache complete; search speed-up not started; first-attempt time bound not achievable without lowering quality) |
+| Research evaluation | about 85% (E1–E5 and scorer test re-run on the current system; seeds and trial counts still small) |
+| Written report and documentation | about 85% (report, diary, paper draft exist; paper has open placeholders) |
+| **Whole project** | **about 85–90%** |
+
+### 13.4 Lessons and corrections
+
+* A quick "time check" in the planner looked safe and passed the fast tests, but a wider check (re-running supported requests with a known good seed) showed it traded correctness for speed; it was reverted. Rule of thumb adopted: after any change that cuts search effort, re-run known supported requests with the validator before keeping it.
+* The Python `-I` flag removes the script's own folder from the import path; the `experiments/e*.py` scripts need it present (run them without `-I`).
+* Process-end notices for a command that launched a background job report the launching shell, not the job itself; check the job's own process before assuming it is finished.
+
+### 13.5 Pending work in priority order (24 Oct 2026)
+
+Priority is set by the deadlines in the diary (report due 26 Oct; final review 27–28 Oct), then by risk to the deliverables, then by value. Effort is in sessions of a few hours.
+
+| # | Item | Why this priority | Effort | Needs the user? |
+|---|---|---|---|---|
+| 1 | **Bring the report in line with the 23 Oct work.** Chapter 4 and the Future Work list still say the time/solvability experiments and the scorer test are future work; both were done on 23 Oct (E1–E5 re-run: N-WFC slower at every size, 0 exterior backtracks; scorer: identical layouts in 80 of 80 pairs). Re-measure blank space (limit 40%, last 35%) and refresh `Main_preview.pdf`. | Report is due 26 Oct; an out-of-date claim in a submitted document is the highest-cost error. | under 1 | No |
+| 2 | **Smoke-test the app and the API against the latest commits** (`streamlit run app.py`, `uvicorn api:app --app-dir src`): generate a 1-, 2- and 3-floor building, check a refused mix shows the error, check the notice, check the PDF download. Only the test suite has covered the last commits. | Final review (27–28 Oct) is a live demonstration. | under 1 | No |
+| 3 | **Close the paper's placeholders:** affiliations, e-mails and designations of the three authors, author order and corresponding author, the base paper's page range (written 892–904), ResPlan authors and venue, target venue and page limit, code-availability line. Then re-compile and re-check length (10 pages now). | Paper cannot be finalised without them; independent of the 26 Oct deadline. | under 1 after answers | **Yes** |
+| 4 | **Final consistency pass over the diary** (weeks 16–17 are written as planned; update to what happened) and over the four log files after items 1–3. | Diary and logs must match what was actually done. | under 1 | Dates for weeks 16–17 |
+| 5 | **Commit the uncommitted deliverables** (`report/`, `paper/`, `docs/tools/`, scorer script, E1–E5 outputs, log files) when the user decides (see HANDOFF; do not ask again). Code is committed only when every test and run is clean. | Work was lost in earlier sandbox resets, but the timing is the user's call. | trivial | **Yes (timing)** |
+| 6 | **Quick clean-ups:** fix the "90 tiles" wording in the E1–E5 script docstrings (tile set is 1,968); drop `__pycache__` from any listing; keep README test counts current (258). | Small, avoids confusing a reader. | under 1 | No |
+| 7 | **Speed up the first-time grid search** (plan memo keyed by counts/stair/seed; per-candidate submission; worker cap above 8; share ground-floor plans between prebuild requests). Keep chosen grids identical. | Not needed for the supported range (all cached); matters only for unseen requests. | 1–2 | No |
+| 8 | **Re-test the 50 refused mixes with more seeds** (`experiments/check_fallback_grids.py`) to see whether some can be re-allowed, and fix the list if so. | Refusal list is based on one seed; improves coverage but changes nothing already claimed. | 1 plus compute | No |
+| 9 | **One door per room** (soft rule; about half the rooms currently report not exactly one). | Real requirement, but may reduce generation reliability; risky this close to the deadline. | 1–2 | Whether to keep in scope |
+| 10 | **One thin corridor network across all floors.** | Highest risk (touches planner and solver); likely to be left as future work. | 2–3 | Whether to keep in scope |
+| 11 | **Optional research:** rank macro plans with ResPlan statistics instead of rescaling tile weights (untested idea); more seeds and trials for E1–E5 and the benchmarks; record the origin of the door look-ahead (unknown). | Strengthens the paper; not needed for the deadlines. | 2+ | No |
+
+If time runs short, items 1–4 protect the deadlines; items 7–11 can be reported as future work, which the report and paper already do. Whenever an item is started or finished, record it in this logbook, in `HANDOFF.md`, in `CODE_CHANGE_LOG.md` (re-run the generator) and in `CHANGE_OVERVIEW.md` (standing rule 5 in `HANDOFF.md`).
+
+### 13.6 24 Oct 2026 (IST): literature survey paper in the IJERA format
+
+At the user's request a literature survey paper was written in the layout of the supplied IJERA survey (`survey/survey.tex`, `survey/survey.pdf`, 6 pages; figures drawn by `survey/make_figs.py`, vector PDF and EPS). Author Alfred Joseph Baju; guide Ms. Linsa Mathew (details copied from the sample). Eight sources: Gumin, Karth and Smith, Merrell, Bailly and Levieux, Kim et al., Babin and Katchabaw, Nie et al., ResPlan. Only the base paper (full text) and the ResPlan README were read in full; the others rest on published abstracts or the base paper's account, and the paper says so. Corrections found while writing: the base paper's page range is 892-902 (the earlier 892-904 in `paper/paper.tex` was wrong); ResPlan authors are Abouagour and Garyfallidis (arXiv:2508.14006). `paper/paper.tex` was not changed. Not committed.
+
+### 13.7 24 Oct 2026 (IST): survey rewritten from project material only
+
+The survey (`survey/survey.tex`, 10 pages, IJERA template with two author blocks) was rewritten at the user's request to use only information in the project: the base paper (full text), the ResPlan README, the code, the docs and the saved results. Everything taken from the web in 13.6 (abstracts of the five works the base paper cites, the ResPlan author names) was removed; those works are now described only as the base paper describes them, and ResPlan is cited as "Anonymous" as in its own README. Title now names Nested Wave Function Collapse. Base paper pages (892-902) confirmed from the PDF page headers. References are numbered in order of first citation. Not committed.
+
+### 13.8 24 Oct 2026 (IST): survey recast as a pure literature review
+
+At the user's request the survey (`survey/survey.tex`, 7 pages) no longer describes the project implementation. It reviews five sources read in full: Nie et al. (base paper), Zzyzek (Punch Out Model Synthesis), Babin and Katchabaw, Alaka and Bidarra, and Liu et al. (building layout review), with Gumin, Karth and Smith and Merrell cited only as these sources describe them. Only four of the five attached papers arrived besides the base paper; the user's fifth was not received. Not committed.
+
+### 13.9 24 Oct 2026 (IST): review re-centred on the project topic
+
+The survey was reworked so that the five sources (Nie, Zzyzek, Babin and Katchabaw, Alaka and Bidarra, Liu et al.) are read for the project topic: each section gives what the source offers, the influence or parallel for the project, and the contrast and contribution. Project facts used come from the logbook, results and benchmarks only. Honest caveat recorded in the text: the macro-planner idea came from the 14 Aug diagnosis, and the parallel with Alaka and Bidarra is noted in hindsight. New subtitle: "From Game Tiles to Floor Plans: How Constraint-Based Generation Learns to Build Homes". Not committed.
+
+### 13.10 24 Oct 2026 (IJERA LaTeX template applied)
+
+The user supplied the real IJERA LaTeX template (`conference_101719.tex`). A new file, `survey/survey_ijera.tex` (PDF `survey/survey_ijera.pdf`, 6 letter-size pages), follows it exactly: IEEEtran conference class, fancyhdr header and footer (IJERA Volume 07, Issue 01), ordinal author blocks, `\section*` Acknowledgment and References. The template states subtitles are not captured and must not be used, so the subtitle was merged into the title. `survey/survey.pdf` (earlier version) was left unchanged. Not committed.
+
+### 13.11 24 Oct 2026 (IST): IJERA review copy
+
+Journal rule found on its site: manuscripts must be a single PDF in the IJERA review template, and the review copy must carry no author names or affiliations. New files `survey/survey_ijera_review.tex` and `.pdf` (6 pages) copy the content of `survey_ijera.tex` unchanged, drop the author block, and use the header and footer of the supplied template PDF (ISSN:2230-9993, IJERA Volume 07, Issue 01). Earlier files untouched. The named-author version is for the camera-ready stage. Not committed.
+
+### 13.12 24 Oct 2026 (IST): survey (not review) for IJERA
+
+At the user's request the earlier "review" was replaced by a true survey: `survey/ijera_survey_review.tex/.pdf` (anonymous, for submission) and `survey/ijera_survey.tex/.pdf` (with author names for camera-ready), 11 pages, IJERA template. Organised by taxonomy (PCG background, constraint-based tiling, scaling, guidance and control, building layout generation, comparison, gaps, directions) instead of by paper; no project results are reported. Sources: only the five provided documents; works they describe are cited as reported there. Built by `survey/build_survey.py` from `body_survey.tex`. Earlier files untouched. Not committed.
+
+### 13.13 24 Oct 2026 (IST): survey extended with two full papers
+
+The user supplied Genetic-WFC (Bailly and Levieux) and HouseDiffusion (Shabani et al.) in full. `survey/body_survey.tex` now has a detailed Genetic-WFC subsection (method, parameters, Table of fitness, timing) and a HouseDiffusion paragraph (representation, attention, denoising, RPLAN results, ablation) with tables; the guidance table now shows real evidence for genetic search. Both ijera_survey files rebuilt (12 pages); previous body kept as `body_survey_v1.tex`. Not committed.
+
+### 13.14 25 Oct 2026 (IST): report updated and appendix added
+
+At the user's request the project report was updated to the latest state, using a classmate's Phase I report only as an example of layout (no content copied). Chapter 1 (objective and organization), Chapter 3 (supported range of 886 requests and 50 refused mixes, retry budget, scorer note, new section on the Streamlit application and REST service with the schematic notice), Chapter 4 (E1-E5 re-run table, scorer on/off result, room shares, first-attempt time of 40-57 s) and Chapter 5 (conclusion, limitations, future work) and the abstract were revised. An appendix was added: A project timeline (from this logbook), B three application screenshots supplied by the user (home page, control panel, recent generations), C publication details from the submission e-mail (IJERA, submission 523, 25 Oct 13:47) and the department vision/outcomes page as the last page. Build: tectonic, 37 pages, maximum blank 35%. Not committed.
+
+### 13.15 25 Oct 2026 (IST): report literature survey rewritten, front matter pages
+
+At the user's request Chapter 2 of the report was rewritten from the seven papers used for the survey paper (Nie et al.; Zzyzek; Bailly and Levieux; Babin and Katchabaw; Alaka and Bidarra; Liu et al.; Shabani et al.), one section per paper in the format of the example report (authors, introduction, proposed system, dataset, results, conclusion, advantages, disadvantages), plus a background section and a summary table and research gap. References 9-12 were added to the report's list from the survey's bibliography. A 'Scope of the Report' section was added to Chapter 1. The list of tables, list of figures and abbreviations now each start on a new page even with white space (the 40% blank rule is waived for those pages and, because the contents list runs to two pages, for its second page). Report is now 52 pages. Not committed.
+
+### 13.16 25 Oct 2026 (IST): floor plans moved to the appendix
+
+At the user's request the ten generated floor-plan figures were moved from Chapter 4 (section 'Generated Floor Plans') to Appendix B, which is now 'Screenshots of the Prototype and Generated Floor Plans'. Chapter 4 now points to Appendix B. Report is 53 pages. Not committed.
+
+### 13.17 25 Oct 2026 (IST): publication on its own page
+
+Appendix C (publication) now starts on a new page and its table and e-mail figure stay on that page (float package, [H]). Report is 53 pages. Not committed.
+
+### 13.18 25 Oct 2026 (IST): scorer and room-share sections restored to Chapter 4
+
+When the floor-plan figures were moved to Appendix B (13.16), the sections 'Learned Scorer On and Off' and 'Room Shares' were moved with them by mistake (they showed as 5.1 and 5.2 in the appendix). They are back in Chapter 4 as 4.5 and 4.6, and Appendix B holds only the app screenshots and floor plans. Report is 54 pages. Not committed.
+
+### 13.19 25 Oct 2026 (IST): Appendix B screenshot layout
+
+Figures B.1 and B.2 now share one page and the control panel (B.3) is enlarged on its own page. Report is 54 pages. Not committed.
+
+### 13.20 25 Oct 2026 (IST): Figures B.12 and B.13
+
+The two three-floor plans (B.12, B.13) now share one page, each laid out as two floors above and one below, enlarged from 0.32 to 0.36 of the text width per floor image. Report is 54 pages. Not committed.
+
+### 13.21 25 Oct 2026 (IST): PRIORITY CONCERN - random generation has no macro-zoning
+
+**Observed (user, 25 Oct):** when the application is used without 'Control exact room counts' (the 'Random' mode shown on the home page), the plan has no macro-zoning. Room types are scattered: living, balcony, kitchen, bedroom, bathroom, corridor and staircase cells are mixed across the grid, there are several staircases and several kitchens, living areas are split into pieces, and corridors are fragments. The screenshot is saved as `docs/media/random_generation_no_macrozoning_2026-10-25.png` (a Random-mode plan on a large grid, 'Schematic concept only' notice at the bottom). It is evidence of the problem, not a passing result.
+
+**Requirement (user):** macro-zoning must also exist for randomly generated plans, not only when exact room counts are requested.
+
+**Likely cause (from reading `app.py`, not yet tested):** the macro planner (`solve_zoned_with_exact_counts`, shared grid, validator-checked rules) is used only when `zoning_enabled` is true, which is the exact-counts mode; the random path calls `solve_nwfc` directly (`_generate_single_floor`, around lines 198-225), so no macro plan restricts the room types of the subgrids. This is the same weakness that the benchmarks show for raw N-WFC output: reachability of every room from an entrance was 0-65% (E5) and 0-5% on grids from 31x31 upward (benchmark A).
+
+**Impact:** the first screen a reviewer sees in the live demonstration (27-28 Oct) is Random mode, and its output contradicts the report, which says plans have exact counts, one living room, a connected corridor and one staircase per floor. The report's claims hold for exact-count mode only.
+
+**Not done yet:** no code was changed. Next step is to decide how random mode should work (see HANDOFF section 5, item 0): the simplest consistent option is to draw random room counts within the supported range and send them through the existing macro-planner path, so every rule and the validator apply; the alternative of making the checkbox default to on hides the problem but does not fix it. Any change must be re-checked with the validator on known supported requests, and the report (Chapter 3 app section, Appendix B figures) must be updated to match.
+
+### 13.22 25 Oct 2026 (IST): summary of the report work done this session (all uncommitted)
+
+* 13.14 report updated to the latest state, appendix (timeline, screenshots, publication proof, department page).
+* 13.15 Chapter 2 rewritten from the seven survey papers, Scope section, references 9-12, lists and abbreviations on new pages.
+* 13.16-13.20 layout changes: floor plans moved to Appendix B; scorer and room-share sections restored to Chapter 4 (4.5, 4.6); publication on its own page; B.1 and B.2 on one page with B.3 enlarged; B.12 and B.13 on one page.
+* Current report: 54 pages, `report/Main_preview.pdf`. Open items for the report: confirm the author list in Appendix C; the concern in 13.21 may require changes to Chapter 3 (application section) and Appendix B.
+
+### 13.23 25 Oct 2026 (IST): random generation now uses macro-zoning (13.21 fixed, uncommitted)
+
+Cause confirmed in `app.py`: with 'Control exact room counts' off, the plain `solve_nwfc` path ran. Fix: Random mode draws a supported request from the seed (`draw_random_request`: 1-3 floors; bedrooms from `2*floors-1` to 6; bathrooms 1 to min(2*bedrooms, 5); one kitchen; 0-2 balconies on upper floors; refused mixes skipped) and sends it through the existing macro-planner paths (single-floor and multi-floor), so every rule and the validator apply. The drawn request is displayed. The 'Plan size' slider is gone. Verification: 8 seeds through the real app (Streamlit AppTest) with no exceptions, all floors structurally valid and reachable; independent validator on drawn requests via `generate_multi_floor_building`: seeds 100-119 gave 3 of 20 with hard violations (corridor share, bathrooms flush), all with 1-2 bedrooms on 2-3 floors, so the bedroom minimum `2*floors-1` was added; seeds 200-249 then gave 50 of 50 clean. Fast suite 224 passed, 2 skipped. Caveat: the validator runs used the multi-floor builder for 1-floor requests, while the app's single-floor path is `_generate_single_floor` (only the 8 app runs covered it). The report (Chapter 3 app section, Appendix B screenshot of Random mode) still needs updating. Not committed.
+
+Report follow-up (25 Oct): Chapter 3 section 3.11 (control panel) now describes random mode as drawing floors and room counts from the seed and planning them with the macro planner; still 54 pages, only list pages and appendix figure pages above 40% blank (as before). Appendix B screenshots of the old control panel/Random mode were not replaced: new screenshots from the user are needed.
+
+### 13.24 25 Oct 2026 (IST): diary, report-format check, presentation
+
+Project diary updated (`report/Project_Diary.tex/.pdf`, 3 pages): week 15 now covers 19-25 Oct (fallback check and 50 refused mixes, notice, E1-E5 re-run, scorer test, paper, survey submission, random mode); week 17 list of Phase II work corrected. Report checked against the prescribed template in `~/Downloads/Report Format Project`; differences listed to the user, none applied yet (top margin 2.5 cm vs 3 cm, footer text, title line 'A PROJECT REPORT' vs 'A PROJECT PHASE I REPORT', logo scale, title spacing). 20-slide presentation written to `docs/NWFC_Project_Presentation.pptx` (python-pptx; rendered and checked in LibreOffice). Not committed.
+
+Template alignment (25 Oct): report footer now 'Department of Computer Science and Engineering,AJCE' and title line 'A PROJECT PHASE I REPORT' as in the prescribed project template; still 54 pages, same pages over 40% blank as before (lists and appendix figures). Margins, logo scale and title spacing not changed. Not committed.
+
+### 13.25 26 Oct 2026 (IST): presentation guide
+
+`docs/PRESENTATION_GUIDE.md` written: per-slide explanation of `docs/NWFC_Project_Presentation.pptx` (what to say, numbers with sources, caveats), a 10-minute cut plan, demo plan, Q&A bank, timeline and a list of corrections not to repeat on stage. Slide 3 now carries a caption saying its chart is the project's own measurement, not the base paper's (the deck was rebuilt). Not committed.
+
+### 13.26 26 Oct 2026 (IST): project title changed
+
+Project title changed at the user's request to "Generalizing Nested Wave Function Collapse to Structurally-Constrained Architectural Floor-Plan Generation" (was "Generation of Multi-Floor Architectural Floor Plans using Nested Wave Function Collapse"). Updated in `report/title.tex`, `report/certf.tex`, `report/declaration.tex` and `report/Project_Diary.tex`; the report (`report/Main_preview.pdf`, now 55 pages because the longer title wraps over five lines) and `report/Project_Diary.pdf` were rebuilt with tectonic. Not changed: the paper, survey, presentation, app and the older logbook entries, which still use the earlier title. Not committed.
+
+Certificate page fixed (26 Oct): the longer title pushed "Head of Department, CSE" onto a second page; `report/certf.tex` spacing tightened (smaller logo, smaller gaps) so the certificate is one page again. Two results tables in `report/intro.tex` made `\small` (one with tighter column padding) to remove overfull-box warnings. Report back to 54 pages; no errors, one 1.5 pt overfull in an Appendix B heading left as is. Not committed.
+
+Certificate signing space restored (26 Oct): 2 cm gap above the supervisor/coordinator names and above the HoD name in `report/certf.tex`; still one page, report 54 pages. Not committed.
+
+### 13.27 26 Oct 2026 (IST): TODO, N-WFC slowdown fix (not implemented)
+
+Investigation (26 Oct, nothing changed): N-WFC measured about 2.0x slower than WFC because `_weighted_shuffle` (`src/nwfc.py`) orders every candidate tile up front, recomputing all weights after each pick (k-squared weight calls; 4.46 million `effective_weight` calls against 625 collapses at 25x25, 46% of profiled time). Plain WFC does one weighted pick per cell. Scratch test with a lazy generator (same weighted distribution, draws a tile only when the previous one fails): 25x25 WFC 0.93 s, N-WFC 1.50 s, lazy 0.86 s; 46x46 WFC 3.51 s, N-WFC 5.20 s, lazy 2.99 s. 30 seeds: all grids edge-consistent, room-type shares within about 0.5 points; same-seed grids differ from before (0 of 30 identical). The "N-WFC about 2x slower" result is therefore an implementation artifact.
+
+**To do (waiting for the user's go-ahead):**
+1. Replace `_weighted_shuffle` with a lazy generator in `src/nwfc.py` (consider `PENDING_CANDIDATE/nwfc.py`); add a test (every tile yielded once, heavier tiles favoured). Optionally cut per-subgrid reset/boundary setup.
+2. Run the full test suite and `python experiments/prebuild_grids.py --check` (expect 0 requests to build).
+3. Re-run E1-E5 and the benchmarks; refresh `data/generated/` and `docs/BENCHMARKS.md`.
+4. Update every place that says N-WFC is about 2x slower (1.06x with Layer 2): `report/intro.tex` (about lines 438-460, conclusion, abstract, diary), `paper/paper.tex` (line 318 and discussion), `survey/survey_ijera.tex`, `README.md` (line 131), `docs/PRESENTATION_GUIDE.md`, `docs/NWFC_Project_Presentation.pptx` (slides 3 and 15), HANDOFF, change log and overview.
+5. Decide whether to keep the old result as a short "before the fix" note, and whether saved figures (Appendix B plans, demo images) are kept from the current run.
+Not started.
+
+### 13.28 26 Oct 2026 (IST): presentation re-edited
+
+`docs/NWFC_Project_Presentation.pptx` re-edited (still 20 slides): new project title on slide 1; slide 4 is now Methodology (Reproduce, Design, Diagnose, Control, Verify, Extend and deliver; replaces Objectives and absorbs old slide 7); new slide 5 System architecture (five layers with modules) and slide 6 Technology stack; slide 7 pipeline rebuilt as six rows naming each stage's modules; old slides 11 and 12 merged into slide 12 (Validator and learned scorer); footers renumbered. Results slides, charts and screenshots untouched (slide 15 still says N-WFC about 2x slower; see TODO 13.27). Rendered through LibreOffice (Flatpak) and checked slide by slide. `docs/PRESENTATION_GUIDE.md` renumbered and extended to match (new sections for slides 4 to 7 and 12, cut plan 1, 2, 7, 9, 10, 11, 15, 16, 19, 20). The build script is not in the project (it was written in the session scratchpad); python-pptx is not installed in `venv`. Not committed.
+
+### 13.29 26 Oct 2026 (IST): app fixes (app.py)
+
+Found by reading `app.py` and driving it with Streamlit's AppTest: heavy requests slow (random seed regenerates up to 5 times; 2 floors 8 bed/8 bath/2 balc: 12.8 s in the app against 7 s direct), multi-floor and Random runs never added to "Recent generations", download buttons caused a rerun that wiped the plans, no independent rule check shown, refused mixes only reported after clicking Generate. Changes in `app.py`: (1) download buttons use `on_click="ignore"` (`requirements.txt` streamlit>=1.43); (2) history recorded for multi-floor runs and shown before `st.stop()`; (3) an "Independent rule check" box (`constraints.validate_building` / `validate_floorplan`) after every exact-count or Random run, with the broken rules listed when the best plan found still breaks a hard rule; (4) sidebar shows refused mixes (unsupported list, more than 2 bathrooms per bedroom) as an error and disables Generate; (5) rough time estimate in the sidebar and spinner (`estimate_time_text`; measured: heavy mix 1 floor about 19 s, 2 floors about 7 s, 3 floors about 13 s with a fixed seed; Random seed up to 3x). Verified through AppTest: maximum supported requests all generate and pass every hard rule: 1 floor 8 bed/8 bath/2 kit (19 s), 2 floors 8/8/1 kit/3 balc (7.3 s generation), 3 floors 8/8/2 kit/3 balc (32.8 s, random seed). Refused mixes disable the button. 22 tests in test_new_features, test_service, test_api pass (slow tests not run). Not committed. Estimates for lighter mixes are scaled guesses.
+
+### 13.30 26 Oct 2026 (IST): "Failed to generate floor 1" in the app, 3 floors 8 bed/8 bath/1 kit/2 balc
+
+User screenshot: the app stopped with "Generation failed: Failed to generate floor 1 after 30 attempts." for that request. Could not reproduce: 6 + 40 + 160 direct runs of `generate_multi_floor_building` (random seeds, 8 in parallel), 72 runs with Layer 2 and/or the scorer switched off, and 6 runs through the app itself all succeeded (hard rules 0 violated in the checked ones). The error is raised when `solve_zoned_with_exact_counts` returns no grid within its attempt and wall-clock budget, so a rare seed or a busy machine are the likely causes (not shown). Changes: `app.py` now tries another seed (up to the 5 fresh tries) when a Random-seed run fails, in both the multi-floor and one-floor paths, and only reports the error when a Specific seed fails or every try fails (message now includes the seed, no doubled full stop); `src/multi_floor.py` error text now states the real attempt count and time budget (it printed the base attempt count, 30, while the floor had a limit of 60). Checked by forcing a first-call failure through AppTest (Random seed: retried and succeeded; Specific seed: error shown). 50 tests in new_features, service, api, suites pass. Not committed. If it recurs, note the seed shown in the error and send it so it can be reproduced.
+
+### 13.31 26 Oct 2026 (IST): presentation explainer and video brief
+
+New files: `docs/NWFC_Presentation_Explained.pdf` (22 pages: cover, one-page project summary with glossary, then one page per slide with the slide image and a plain-language explanation and numbers; LaTeX source and slide PNGs in `docs/explainer/`, built with tectonic), `docs/NWFC_Project_Presentation.pdf` (LibreOffice export of the 20-slide deck), and `docs/GEMINI_VIDEO_BRIEF.md` (instructions for Gemini to produce a 6-minute narrated video from the deck and the explainer PDF: attachments, accuracy rules, cheat sheet of figures, 12-scene plan with timings, style guide, prompt format, what to return). The explainer's slide 15 states the 2x slowdown and that it was traced to the tile-ordering step (TODO 13.27). Not committed.
+
+Gemini brief rewritten (26 Oct) as a single ready-to-paste prompt (`docs/GEMINI_VIDEO_BRIEF.md`): role, deliverables in order, rules, fact list, 12-scene plan, style. Not committed.
+
+### 13.32 26 Oct 2026 (IST): presentation restructured to the final-review outline
+
+The user required the final-review deck to include Introduction, Problem definition, Literature Survey, Proposed System, Hardware/Software used, Applications, Advantages, Conclusion, References and Publication details. `docs/NWFC_Project_Presentation.pptx` (still 20 slides; rendered and checked through LibreOffice) is now: 1 Title; 2 Introduction (new); 3 Problem definition; 4 Literature survey (table of the seven reviewed works, and the research gap, from report Chapter 2); 5 to 12 Proposed system (methodology, architecture, pipeline, tile set and constraints, macro planner and layout rules merged, shared grid, validator and scorer, prototype with app screenshot and two generated plans merged); 13 and 14 Results (charts untouched); 15 Hardware and software used (AMD Ryzen 7 7435HS, 16 threads, about 15 GB, no GPU, from `lscpu` and `free` on this machine; the report only says "Linux workstation with 16 processor cores"); 16 Applications (new; intended uses, not validated); 17 Advantages (new); 18 Conclusion (with limits and Phase II); 19 References (the 12 report references); 20 Publication details (IJERA survey submission 523, 25 Oct 2026, from Appendix C). Removed from the deck: Other findings, Challenges and lessons, Status and limits (content kept in the guide). Section labels added above titles of slides 5 to 14. Rebuilt `docs/NWFC_Project_Presentation.pdf`, `docs/NWFC_Presentation_Explained.pdf` (22 pages, source in `docs/explainer/`) and the scene plan in `docs/GEMINI_VIDEO_BRIEF.md` (14 scenes). `docs/PRESENTATION_GUIDE.md` has a note with the new order and a mapping; its sections are not rewritten. Backup of the previous deck was kept only in the session scratchpad. Not committed. To confirm with the user: the authors listed on slide 20 (from the survey file), the statement that a full IEEE paper is drafted for later submission, and the applications wording.
+
+### 13.33 26 Oct 2026 (IST): explainer PDF rewritten in detail
+
+At the user's request ("explain in detail, do not skim") `docs/NWFC_Presentation_Explained.pdf` was rewritten: 43 pages, about 13,000 words (was 22 pages of short paragraphs). It has a contents list, a one-page summary with glossary, then a section for every one of the 20 slides (image, what is on the slide, how the mechanism works, numbers with sources, caveats), Appendix A (examiner questions and answers, updated for the N-WFC slowdown finding) and Appendix B (timeline). Sources: report Chapters 2 to 4, `docs/BENCHMARKS.md`, `docs/ARCHITECTURE.md`, the guide, logbook and the 26 Oct measurements. The LaTeX source is split into `docs/explainer/part1.tex` to `part4.tex` (the combined `NWFC_Presentation_Explained.tex` is what tectonic compiles; slide images in `docs/explainer/slides/`). Not committed.
+
+### 13.34 27 Oct 2026 (IST): log files brought up to date (summary of 25-26 Oct)
+
+All four log files were reviewed and refreshed at the user's request. `HANDOFF.md`: current-state heading dated 27 Oct; new section 3b collects the 25-26 Oct changes (the stray bullets that had been appended after the document map were moved into it); pending item 1b added for the N-WFC tile-ordering fix; item 2 (smoke test) marked partly done; document map lists the deck, explainer, Gemini brief, guide and `docs/explainer/`. `CHANGE_OVERVIEW.md`: start-here items updated; new theme 2.10; two known-gap entries added. `CODE_CHANGE_LOG.md` regenerated from `docs/tools/make_code_change_log.py` (custom lines for 26 Oct). Logbook: entries 13.26 to 13.33 plus this one.
+
+Files created or changed on 25-26 Oct (all uncommitted): `app.py`, `src/multi_floor.py` (message only), `requirements.txt` (streamlit>=1.43), `report/title.tex`, `certf.tex`, `declaration.tex`, `Project_Diary.tex` and `.pdf`, `report/intro.tex` (two tables made `\small`), `report/Main_preview.pdf`, `docs/NWFC_Project_Presentation.pptx` and `.pdf`, `docs/NWFC_Presentation_Explained.pdf`, `docs/explainer/`, `docs/GEMINI_VIDEO_BRIEF.md`, `docs/PRESENTATION_GUIDE.md`, `docs/PROJECT_LOGBOOK.md`, `docs/HANDOFF.md`, `docs/CHANGE_OVERVIEW.md`, `docs/CODE_CHANGE_LOG.md`, `docs/tools/make_code_change_log.py`. Tests: 50 passed in test_new_features, test_service, test_api and test_suites after the app changes; the full suite (258 passed on 23 Oct) was not re-run. Final review is 27-28 Oct. Open items for the user: go-ahead for the N-WFC fix (13.27); confirm authors and paper-draft line on deck slide 20, the applications wording and the hardware line; whether to change the title in the paper, survey and deck footers; when to commit.
+
+
+### 13.35 7-8 Dec 2026 (IST): N-WFC tile-ordering fix applied; survey reworded; checks re-run (all uncommitted)
+
+Done on the go-ahead for the plan in 13.27 (order: anything that can change a number first, documents last).
+
+**Environment.** The system Python moved from 3.14 to 3.15.2 and the old `venv` stopped working (its `lib/python3.14` was orphaned; an earlier "pass" was a masked pytest exit status). A new environment `../venv315` (project root's parent folder) was built from `requirements-dev.txt` and `requirements-api.txt`; use `../venv315/bin/python` from now on. `results/environment.json` now reads Python 3.15.2. The paper's older benchmark tables were measured on Python 3.14.7, so times differ for that reason too. Baseline before the fix: 259 passed, 2 skipped.
+
+**Fix.** `_weighted_shuffle` in `src/nwfc.py` is now a lazy generator: weights are computed once per candidate and the next tile is drawn only when the backtracking search asks for it (before, every weight was recomputed after each pick, a quadratic cost). Same distribution of draws, different random stream, so same-seed layouts differ from before. Tests added in `tests/test_nwfc.py`: every candidate yielded exactly once; heavier tiles come first about 90% of the time (2000 draws, 0.86-0.94); each weight computed once (50 calls). `tests/test_contradictions.py::test_nwfc_recovers_and_reports_where_it_struggled` was re-pinned from seed 28 to seed 61 (seed 28 no longer backtracks under the new stream; the contradiction-recording code is unchanged; result checked deterministic over two runs). "90 tiles" corrected to "1,968 tiles" in `experiments/e3_solvability.py` and `e5_ablation.py`.
+
+**Result (E1-E5 and benchmarks re-run; `results/TABLES.md` regenerated, old tables kept only in the session scratchpad).**
+* Layer 2 off (edge matching only): N-WFC is slower than WFC by 1.40x at 7x7 (0.059 s against 0.042 s), 1.28x at 10x10, 1.12x at 25x25, and at parity at 46x46 (3.19 s against 3.18 s). Before: about 2x.
+* Layer 2 on (the real pipeline): N-WFC is 1.03x slower at 7x7, then faster from 10x10 upward, by 5% at 10x10 and about 14% at 46x46 (9.1 s against 10.6 s). Peak memory about 5.2-5.6 MiB, constant.
+* The 26 Oct scratch test (N-WFC 8-15% faster than WFC) holds only with Layer 2 on. Documents must quote the measured table, not the scratch figures.
+* Structural guarantee: 0 exterior backtracks in all runs. Curated 16-tile set (not subcomplete) fails in the expected way (0% in E-D table). Core 5% subset: N-WFC 83% success.
+* Pipeline (B): every request type passes every hard rule in 100% of builds (20 each; large 2f was 80% before). Times: small 1f 0.9 s, medium 1f 1.4 s, large 1f 1.8 s, medium 2f 5.9 s, large 2f 9.4 s, dense 2f 3.6 s, large 3f 8.2 s. B's times are above the old table because the old table was measured before the grid cache was prebuilt; this is not a solver regression.
+* Seeds (E): same seed gives the same layout in 100%; distinct layouts small 1f 85%, medium 1f 90%, large 1f 45% (was 60%), medium 2f 95%, raw N-WFC 25x25 100%. The large 1f drop is within what 20 seeds can produce; reported as measured.
+* Scorer on/off re-run (4 requests x 20 seeds, `results/exp_scorer_ablation.csv`): identical layouts in all 80 pairs, all 80 pass every hard rule; the scorer now adds about 5-15% time (was 1.5-2.3x on 23 Oct, which the documents still say).
+
+**Re-checks.** Full suite: 262 passed, 2 skipped (7 min 13 s). `prebuild_grids.py --check`: 0 requests to build, so `GRID_CACHE_VERSION` was not bumped and the 886 supported / 50 refused split stands. Re-check of all 261 fallback requests with the refusal list lifted in memory, seed 1: all 211 supported mixes pass; 49 of the 50 refused mixes still fail; one now passes (2 floors, 1 living, 3 bed, 3 bath, 2 kitchen, 3 balcony, grid 9x11, 43.5 s). One seed is not enough to re-allow it, so `data/unsupported_requests.json` was not changed (that is item 8 in HANDOFF section 5).
+
+**Smoke test of the app and API (8 Dec).** API: `/health` ok; 3 bed/2 bath, 1 floor, 4 candidates returned 200 in 2.7 s (valid, quality 80.3, no hard violations, PNG included); a refused mix returned 422 with the "try one kitchen" message; a repeat request returned a new layout (seed changed, "layouts already returned" 1). Streamlit: starts cleanly, health ok, and a Generate click through AppTest gave no exceptions, "every hard layout rule passes (quality 85/100)" and "Exact room counts achieved". Not checked: a real browser, the PDF export's content.
+
+**Literature survey.** `survey/survey_ijera_reworded.tex` and `.pdf` (6 pages) were made from `survey_ijera.tex`: only the highlighted passages were reworded (plain formal wording, content unchanged) and the highlighting removed; the original files are untouched.
+
+**Left to do (waiting for the user where marked).**
+1. Documents still quoting the old results: `report/intro.tex` (about lines 438-460, conclusion, abstract, diary weeks), `paper/paper.tex` (line 318 and discussion), `survey/survey_ijera.tex` and the reworded copy, `README.md` (line 131 "2x slower"; line 159 stale-test note; lines 26-27 test-time estimates), `docs/PRESENTATION_GUIDE.md`, `docs/NWFC_Project_Presentation.pptx` (slides 3 and 15), the explainer, `docs/GEMINI_VIDEO_BRIEF.md`, `docs/BENCHMARKS.md` (old tables), plus the scorer figure (1.5-2.3x) everywhere it appears. Then re-measure the report's blank space.
+2. Needs the user: affiliations, e-mails, designations, author order, venue and page limit; ResPlan authors (arXiv 2508.14006); base-paper pages (892-902; paper says 892-904); Appendix B screenshots (the old ones may show the removed Plan size slider); which documents take the new title; whether one door per room and the single thin corridor network stay in scope; whether to spend a session re-testing the refused mix above with more seeds (if it passes reliably: 887 supported / 49 refused, cache rebuild, counts changed in the documents).
+3. Diary weeks 16-17 are still written as planned.
+4. Commit nothing until the user says so and everything is clean.
+
+
+### 13.36 8 Dec 2026 (IST): inputs and decisions needed from the user (for the next session)
+
+Nothing below can be settled from the code or the documents; each blocks the item named. "Default" is what will be done if the user says "use your judgement".
+
+**A. Details for the paper and survey (block "close the paper's placeholders")**
+1. Affiliations, e-mail addresses and designations of each author. No default (not invented).
+2. Author order and which author is the corresponding author. Default: Alfred Joseph Baju first and corresponding; Ms. Linsa Mathew second (as in the survey file).
+3. Target venue and its page limit (the paper is 10 pages). Default: keep 10 pages, IEEE format.
+4. Code-availability line (repository link or "available on request"). No default.
+5. ResPlan authors and venue: arXiv 2508.14006 is to be looked up; confirm that the reference may be completed from the arXiv page.
+6. Base-paper page range: the paper says 892-904, the survey and handoff say 892-902 (the PDF header should settle it; confirm 892-902).
+
+**B. Report, deck and appendix**
+7. Appendix B screenshots: the old ones may show the removed "Plan size" slider. New app screenshots are needed from the user (a real browser view). Default: keep the old ones and flag the risk.
+8. Which documents take the new title "Generalizing Nested Wave Function Collapse to Structurally-Constrained Architectural Floor-Plan Generation": report and diary already do; paper, survey, deck footers and the guide do not. Default: change none until told.
+9. Deck slide 20: confirm the authors and the line that a full IEEE paper is drafted for later submission; confirm the applications wording (slide 16) and the hardware line (slide 15, Ryzen 7 7435HS from `lscpu`).
+10. Appendix C and survey: confirm the authors (Alfred Joseph Baju and Ms. Linsa Mathew) and whether the report title page should say Phase I.
+11. The deck's build script is not in the project (python-pptx is not installed in any venv). Editing slides 3 and 15 needs either python-pptx installed in `../venv315` or an XML edit. Default: install python-pptx into `../venv315`.
+
+**C. Scope decisions**
+12. One door per room (soft rule; risk to reliability): in scope or future work? Default: future work.
+13. One thin corridor network across all floors (highest risk): in scope or future work? Default: future work.
+14. Re-test the refused mix (2 floors; LIV 1, BED 3, BATH 3, KIT 2, BALC 3) with more seeds? If it passes reliably the split becomes 887 supported / 49 refused, which needs a grid-cache rebuild and new counts in every document. Default: leave 886 / 50.
+15. Grid-search speed-up (HANDOFF section 5 item 7): not needed for the cached requests. Default: skip.
+
+**D. Housekeeping**
+16. When to commit (the user decides; do not ask again). Commit code only after the full suite and the cache check are clean (they are as of 8 Dec).
+17. Whether to keep a short "before the fix" note about the old 2x slowdown in the report and paper (default: yes, one sentence, it shows the cause was found and fixed) and whether the saved figures (Appendix B plans, demo images) stay from the earlier run (default: keep).
+18. Confirm the date gap is fine: entries run 26-27 Oct, then 7-8 Dec 2026.
+19. Real-browser check of the app (layout, PDF export) is not possible from the terminal; the user should open it once.
+
+
+### 13.37 8 Dec 2026 (IST): improvements to the generator, quality group first (all uncommitted)
+
+Requested by the user ("first do all of what is mentioned in quality, then coverage, then engineering"). A backup of the project before these changes is in the session scratchpad only. Python: `../venv315/bin/python`.
+
+**Done**
+1. **Best of N in the app** (`app.py`, `src/service.py`). New sidebar slider "Candidates to compare (best of N)", 1 to 5, in exact-count mode, for one floor and for several. It generates N layouts from consecutive seeds, ranks them with the independent validator (`service.report_rank_key`: valid first, fewer broken hard rules, higher quality score, less corridor; the API ranking now uses the same function) and shows a table of every candidate. A 90 s budget stops starting new candidates. Checked through AppTest: 3 candidates, 1 floor (quality 84.7, 80.3, 75.6, best kept) and 2 floors (80.0, 79.7, 66.8). Tests: `test_report_rank_key_orders_valid_then_fewer_violations_then_quality`, and a slow AppTest of the table.
+2. **One doorway per room** (new `src/door_trim.py`, called last in `multi_floor._generate_building` and in the app's single-floor path). Cause found: `enforce_room_connection_rules` gives every room one connection, but the repair that runs after it opens walls again, so about 30% of bathrooms kept a corridor door next to their ensuite door and bedrooms kept second corridor doors. The pass closes each extra doorway only if no cell that was reachable becomes unreachable (cell-level `validity.check_reachability`; a first version used room-level reachability and cut off 57 cells of a split balcony, caught by `test_multi_floor_generation_with_balcony_does_not_crash`). Result on 4 request types x 5 seeds: rooms off the rule 22 -> 1 (a kitchen that also touches the entrance). Cost about 0.1 s per building. It does not change layouts, so grid choices and the cache are unaffected. The soft rule `one_door_per_room` in `src/constraints.py` was redefined to match (doors, archways and links all count; a bedroom's ensuite bathroom and balcony are exempt); the old definition counted every edge cell and ignored archways, so it was violated almost everywhere. This raises quality scores (about 80 -> 92-98 on the 2-3 floor test requests), so the benchmark and report quality numbers are stale until re-run. Tests: `tests/test_door_trim.py` (4) and one in `tests/test_floorplan_constraints.py`.
+3. **Corridors line up between floors** (`src/zoning.py`, `src/multi_floor.py`). Upper floors prefer, among the macro plans that were already acceptable, the one whose corridor overlaps the floor below's most (`preferred_positions["CORRIDOR"]`; first building attempt only, retries stay random). Measured overlap of corridor cells between floors (Jaccard, 8 seeds): medium 2f 0.33 -> 0.44, large 2f 0.26 -> 0.30, large 3f 0.28 -> 0.37; all builds valid; quality unchanged or slightly higher. This is alignment, not a single thin network. One cost: the supported mix 3 floors / 6 bed / 3 bath / 2 kitchen / 2 balcony, seed 1, now fails one hard rule (a kitchen that is not a rectangle) in all 4 building attempts; without the preference it passes. Seeds 2 to 8 pass either way, and 51 other runs of fragile mixes had no failure, so it looks like a fragile mix, not a systematic loss, but it is a known weak point.
+4. **Environment/test result:** full suite 269 passed, 2 skipped (7 min 46 s); `prebuild_grids.py --check` 0 to build (cache `2026-10-21a` still valid; nothing above changes grid choices). A 60-mix sample of the fallback requests (every 4th) had no hard-rule failures among the 48 supported mixes (12 were refused mixes, which raise the not-supported error as designed).
+
+**Investigated, not changed**
+* **Diversity of large 1-floor requests:** over 40 seeds there are only 7 distinct macro plans up to mirroring on the 11x13 grid (8 with a much wider search that costs 1.6-2.5x the time). The grid is the limit, not the search. A real fix means giving the planner a looser grid, which changes the cache; to be batched with any other grid change.
+* **Variable room sizes:** sizes are one value per room type (`zoning.ROOM_SIZE_SUBGRIDS`), used by the grid search, the cache key, the planner and the validator's ratio rules, and are not plumbed through `generate_multi_floor_building`. A spike that changed the bedroom size produced identical plans (the setting is not honoured through the cache path). Doing this properly means a size profile threaded through all of those plus a prebuild per profile (about 9 h each). Not started; needs a decision.
+* **The 50 refused mixes:** a sample of 17 (every third) with the refusal lifted all fail, each on several rules at once (rooms_rectangular, corridor_share, bathrooms_flush, corridor_connected). They are structurally over-constrained (two kitchens with 1-4 bedrooms), so more seeds will not rescue them; the earlier "re-test with more seeds" idea is closed (one mix passes with seed 1 by luck). The grid search already tries growth up to 11 before falling back.
+* **4 floors:** works technically in a scratch copy (6 bed / 5 bath / 1 kit / 2 balc, seed 1: valid, all floors reachable, 106 s including the grid search). Supporting it means lifting the 1-3 limits in `multi_floor.py`, the app slider and the API, a grid-cache prebuild for the 4-floor requests (several hours; not started) and new tests. Needs a decision.
+
+**Not started:** multiple living rooms, balconies on the ground floor, non-rectangular footprints and room pinning, grid-search speed-up, reproducibility seed table, more trials for E1-E5 and the benchmarks (should be done last, after the code is final).
+
+**Stale and to re-run before the documents are updated:** E1-E5 and the benchmarks (quality scores changed through the doorway rule; B/E timings include the trim), `results/TABLES.md`, `docs/BENCHMARKS.md`.
+
+
+### 13.38 8 Dec 2026 (IST): session wrap-up, work left, ideas and decisions to take (no code changed in this entry)
+
+Collected in one place so the next session can start from it. Detail of the code work is in 13.35-13.37.
+
+**What this session did (8 Dec)**
+1. N-WFC `_weighted_shuffle` made lazy; E1-E5, benchmarks, scorer on/off, 261-request fallback check and app/API smoke test re-run (13.35). Survey passages reworded (`survey_ijera_reworded`). Inputs needed from the user recorded (13.36).
+2. Generator improvements, quality group (13.37): best of N in the app; one doorway per room (`src/door_trim.py`, rule `one_door_per_room` redefined); corridor alignment between floors. Full suite 269 passed, 2 skipped; cache check 0 to build.
+3. Questions answered in chat (nothing to change in the code): the code part of the project is complete and verified, what remains is documents, the user's inputs and a real-browser check; how to open the app from a terminal (see HANDOFF section 7: `cd` to `nwfc-floorplan`, `source ../venv315/bin/activate`, `streamlit run app.py`); a report that the Generate button was greyed after applying conditions (two sidebar screenshots): **not reproduced** (enabled for 2 floors / 5 bed / 5 bath / 1 kit / 2 balc in a headless run). The sidebar disables Generate for the 50 refused mixes and shows the reason; if it recurs, ask the user for the exact values, restart Streamlit and reload the page.
+
+**Work left to be done (in the order proposed)**
+A. Quality, remaining:
+  1. Variable room sizes (not started; needs decision D1).
+  2. More variety for large 1-floor requests (needs a looser grid, a cache change; decision D3).
+B. Coverage (needs decisions D2, D4):
+  3. 4 floors; 4. more than one living room; 5. balconies on the ground floor; 6. non-rectangular footprints and pinning a room to a side (fixed constraints).
+  The 50 refused mixes are closed: keep refusing (13.37).
+C. Engineering:
+  7. Grid-search speed-up (plan memo keyed by counts, forced stair and seed; per-candidate submission instead of batches of 8; worker cap above 8 on 16 cores; shared ground-floor plans in the prebuild). Not needed for the 886 cached requests; it matters only if new request types are added. Keep chosen grids identical.
+  8. Reproducibility seed table: a table of seed, request, grid, result and time for every figure in the report, paper and deck, so each can be regenerated.
+  9. More trials for E1-E5 and the benchmarks: do last, after the code is final.
+D. After the code is final:
+  10. Re-run E1-E5 and the benchmarks (quality scores changed through the doorway rule; B/E timings now include the door trim), regenerate `results/TABLES.md`, update `docs/BENCHMARKS.md`.
+  11. Update every document with the final numbers (list in 13.35 "Left to do" item 1: report `intro.tex`, abstract, conclusion, diary, paper, both surveys, README lines 26-27, 131, 159 and `venv` to `venv315`, deck slides 3 and 15, explainer, guide, Gemini brief), then re-measure the report's blank space. python-pptx must be installed in `../venv315` for the deck.
+  12. Weak point to look at if time allows: 3 floors / 6 bed / 3 bath / 2 kit / 2 balc, seed 1 (kitchen not a rectangle in all 4 attempts after the corridor preference).
+  13. Commit only when the user says so and every test and run is clean.
+
+**Ideas not yet requested (the "usability" group, plus extras)**
+* Export: DXF/SVG/JSON of the plan for CAD tools; a PDF that carries the rule-check summary.
+* Edit and regenerate: lock one floor or one room and regenerate the rest; a "regenerate with this seed but another corridor" button.
+* Clearer refusals: show the nearest supported mix next to a refused one ("try one kitchen").
+* Browser polish: loading progress by floor, a time estimate that uses the cache, a compare view for best-of-N candidates (the table exists, the plans are not shown side by side).
+* Research: ResPlan-based ranking of macro plans (untested); origin of the door look-ahead (unrecorded).
+
+**Decisions to take (user)** (defaults apply if the user says "use your judgement")
+* D1. Variable room sizes: do it (size profile through grid search, cache key, planner and validator; about 9 h prebuild per profile) or leave as future work. Recommendation: a limited version only (for example a larger "master bedroom"), and only if wanted; otherwise future work. Default: future work.
+* D2. 4 floors: lift the 1-3 limits (`multi_floor.py`, app slider, API), prebuild the 4-floor requests (several hours), add tests. Works in a scratch copy (valid, 106 s). Default: not now.
+* D3. Looser grid for large 1-floor requests to get more distinct plans (cache change, can be batched with D1/D2 so only one prebuild is paid). Default: not now.
+* D4. Multiple living rooms, ground-floor balconies, non-rectangular footprints and pinned rooms: each is a planner redesign and may not reach the reliability of the supported set. Default: future work; describe in the report.
+* D5. If any of D1-D3 is accepted, do them together, bump `GRID_CACHE_VERSION` once, run one prebuild, and only then re-run E1-E5 and the benchmarks.
+* D6. Is the corridor alignment (not a single thin network) enough to claim "corridors line up across floors", and may the 3f/6/3/2/2 seed 1 weak point stay documented as a limit? Default: yes to both.
+* D7. The earlier decisions A1-D19 in 13.36 are still open (paper placeholders, titles, deck confirmations, Appendix B screenshots, when to commit).
+
+**Not changed in this entry:** code, cache, tests, results. Nothing is committed; the project folder holds many uncommitted files (see HANDOFF section 3).
+
+
+### 13.39 12 Dec 2026 (IST): five colour themes for the app, built from Sanzo Wada's colour dictionary (uncommitted)
+
+Requested by the user: make the UI more pleasing using the two PDFs supplied ("A Dictionary of Color Combinations" HEX sheets and the colour list with names), with a theme picker, two light themes and three dark themes, a dark theme as the default.
+
+**Done**
+1. **`src/themes.py` (new, no Streamlit/matplotlib imports).** Five themes, every colour taken from the dictionary or a tint of one of its swatches: dark *Midnight Indigo* (the default; Deep Indigo, Dark Tyrian Blue, Sulpher Yellow, Grenadine Pink), *Deep Forest* (Deep Slate Green, Slate Color, Nile Blue, Calamine Blue), *Plum Ember* (Dusky Madder Violet, Violet Red, Ivory Buff, Yellow Orange); light *Ivory Sage* (tinted Sulpher Yellow, Mineral Gray, Slate Color, Dusky Green) and *Seashell Rose* (tinted Seashell Pink, Dark Tyrian Blue, Carmine Red, Antwarp Blue). A theme holds page colours and figure colours (a fill per room type, wall, door, dashes). `theme_css(theme)` builds the stylesheet; `contrast_report` gives WCAG contrast ratios. All text pairs are at least 4.5:1 (accent and door colours at least 3:1) and every room label is at least 4.5:1 on its fill; one Plum Ember staircase fill (4.33) was lightened after this check.
+2. **`app.py`.** A "Theme" selectbox at the top of the sidebar (dark themes first, with a colour-chip preview and the swatch names). It is an `st.fragment`, so changing theme recolours the page without re-running the app; a plan already on screen stays and keeps the colours it was drawn with until the next Generate. `st.dataframe` and `st.json` (a canvas and a react widget that CSS cannot recolour) were replaced by `show_table`, a themed `st.table` (a missing value shows an en dash; a lone hyphen was read as a markdown bullet). `.streamlit/config.toml` (new) sets the dark first-paint colours so there is no white flash.
+3. **`src/visualize.py`.** `render_floor_plan(..., palette=None)`: with a palette the figure gets the theme's background, room fills, wall/door/dash colours and label colours, and fonts, line widths and markers are scaled with the figure width (a 34-tile floor is about 30 in wide and was shown about 7 in wide, so labels were a few pixels tall). With no palette nothing changes, so the report figures, API PNGs and experiments are identical to before.
+4. **Tests.** New `tests/test_themes.py` (24 tests: five themes, three dark and two light, dark default, valid hex, contrast, label readability, CSS content, themed figure background, unchanged default figure, text scaling, and an AppTest of the picker). `tests/test_service.py`: the best-of-N AppTest now reads `at.table[0]` (was `at.dataframe[0]`). Fast suite 256 passed, 2 skipped; the edited slow test passes. The full suite was not re-run.
+5. **Checked in a real browser** (headless Chromium through Playwright, installed in the scratchpad, not in the project): all five themes with a 2-floor plan generated, the dropdown open, sliders, radios, checkboxes, alerts, tabs, tables, progress bars and help icons. Defects found and fixed this way: the info alert kept a dark background in light themes, the widgets are react-aria and not baseweb in Streamlit 1.68 (first selectors matched nothing), a stray accent bar over alert text, thick slider tracks, a radio highlight over its whole label, the progress-bar fill colour, faint help icons, and an `UnboundLocalError` of my own (`cols` used before it was defined) in `render_floor_plan`.
+
+**Known limits.** The CSS targets Streamlit 1.68's markup (`data-testid` attributes and a few structural selectors); a different Streamlit version may need the selectors revisited. The Streamlit settings menu (theme choice in the three-dot menu) is independent of this picker. A plan keeps its colours until regenerated. The corridor label can sit over a neighbouring room (the label goes at the corridor's centre of mass; unchanged, not caused by this work). The PDF export uses the figure as drawn, so it carries the theme's colours (dark background on a dark theme).
+
+**Not changed:** generation code, the cache, results, the report, paper and deck.
+
+
+### 13.40 12 Dec 2026 (IST): ideas 1-7 built: plan persistence, SVG/JSON export, nearest-mix hints, compare view, share codes, room areas, reproducibility table (uncommitted)
+
+Requested by the user ("do 1-7 now"), from the idea list given after the theme work. Ideas 8-10 (limited variable room sizes, re-run E1-E5 and update the documents, the corridor-label fix) were not started, as agreed.
+
+**Done**
+1. **The plan stays when any widget changes.** `app.py` now stores the generation result in `st.session_state["result"]` and draws it with `show_result` on every run; every sidebar widget has a key. Generation runs only on Generate (or on a share-code load), the independent rule check is computed once per candidate, and figures, SVG, PDF and JSON bytes are cached by `st.cache_data`, so a theme change redraws without regenerating. The theme picker is no longer an `st.fragment` (a fragment could not redraw the kept plan). Checked: AppTest asserts the same result object survives a theme change and a scale change; checked in headless Chromium too.
+2. **Export.** An SVG download for each floor (`src/exports.py`, text kept as text) and a JSON download for the whole building (schema `nwfc-floorplan/1`: request, seed, share code, schematic notice, per floor the tile ids, the room type of every cell, rooms with cells, bounding box, area in cells and m2, connections, and the check summary). The PDF download stays.
+3. **Nearest-supported-mix hints.** `src/suggest.py`: `refusal_reason` is the one definition of "refused" (now used by the app, replacing its inline checks); `alternatives` searches one or two small changes (counts by 1 or 2, floors by 1), never drops a requested bedroom, bathroom or kitchen, and sorts by distance. A refused mix shows buttons such as "Try 1 kitchen instead of 2" that fill in the counts. Test: all 50 refused mixes in `data/unsupported_requests.json` are refused, and every suggestion offered is itself supported (all 50 get at least one suggestion).
+4. **Compare view for best-of-N.** Below the ranked table, one thumbnail per candidate with its seed, quality, broken hard rules and corridor share, a floor chooser for multi-floor buildings, and a "Show this one" button that switches the plan, the code and the address.
+5. **Share codes.** `src/sharecode.py`: `NWFC1-f2b3a3k1l1c0e0-945501-Q` (floors, bedrooms, bathrooms, kitchens, living rooms, balconies, second entrance, seed, check letter) or `NWFC1-rand-<seed>-<letter>` for Random mode. `decode` applies the same limits as the generator and refuses mistyped or impossible codes with a plain message. The app shows the code under every plan and puts it in the page address (`?code=...`); opening that address generates the same layout, and a "Load a share code" box does the same (it resets the options to their defaults so the code reproduces the layout). A code from Random mode is written in exact form with the final seed, because the fresh-layout retries change the seed.
+6. **Room areas.** Sidebar "Plan display": metres per tile (default 0.30) and "Show room areas on the plan"; `render_floor_plan(..., tile_size_m=...)` writes the area in m2 under each room name, and the area breakdown shows m2. The JSON export always carries `area_m2`. The corridor label still lands over the living room in some plans (idea 10, not fixed).
+7. **Reproducibility seed table.** `experiments/reproducibility_table.py` regenerates all ten building figures of the report appendix and the paper (seeds 11, 498637, 28010, 186819, 199653, 555454, 601049, 906820, 947345, 821522) from the requests in their captions and validates them: all ten pass every hard rule, counts as requested, all floors reachable, 5 to 12 s each (seed 11: 1.4 s). Output: `results/reproducibility_table.csv`, `docs/REPRODUCIBILITY.md` (also lists the seed rule of every experiment script). **Finding:** regenerating seed 498637 today gives the figure's ground floor as a left-right mirror image (same room arrangement), so the figure files, drawn by earlier app versions, are examples rather than bit-exact reproductions; the report and paper were not changed. Same request and seed give the same building on every run of the same code, which is what share codes need (tested).
+8. **Theme CSS.** `st.code` (the share code) is recoloured per theme (it stayed dark in light themes).
+
+**Tests.** New `tests/test_sharecode.py`, `tests/test_suggest.py`, `tests/test_exports.py`, `tests/test_app_state.py` (7 AppTests: persistence across a theme and scale change, downloads offered, loading a code, a mistyped code, a link with a code, a refusal hint, choosing another candidate), `tests/test_reproducibility_table.py`; one CSS test added to `tests/test_themes.py`. Full suite (fast and slow) 339 passed, 2 skipped on 12 Dec (the run began before one assertion in `tests/test_suggest.py` was tightened to all 50 refused mixes; that file was re-run and passes)
+
+**Checked in a real browser** (headless Chromium, Playwright in the scratchpad): a 2-floor best-of-3 with areas on; the compare view; a theme change keeping the plan; "Show this one" changing the code and the address; the SVG and JSON downloads (valid files); a code typed into the box; reloading the address with the code; the light-theme code block after the fix.
+
+**Known limits.** A share code assumes the default options (Layer 2 on, scorer on, repair on); the app warns when a plan was made with others. Codes reproduce layouts for the current code and tile set only; a change to the generator changes what a code produces. The query-parameter link is read once per browser session. The one-floor app route (`_generate_single_floor`) differs from the library route used by the reproducibility table. DXF export was not built (not requested).
+
+**Not changed:** generation code, the cache, results, the report, the paper and the deck.
+
+
+### 13.41 12 Dec 2026 (IST): generation always within 60 s, and layouts never repeated (uncommitted)
+
+Requested by the user: "the output must be made faster; runtime must never in any case exceed 1 minute; all generations must be unique and never repeated."
+
+**What was slow (measured before the change).** A sequential sweep of 40 supported requests (heavy ones plus a random sample, cached grids, one seed each): median about 7 s, but 33 s for 3 floors / 4 bed / 6 bath / 1 kit / 2 balc and 62 s for 2 floors / 3 bed / 2 bath / 2 kit / 3 balc. Streamlit is threaded, so candidates for best-of-N and the fresh-layout retries ran one after another (`parallel.run_parallel` falls back to sequential in a threaded host); the first attempt of a building had no deadline; a request whose grid was not cached (0 bedrooms, 0 kitchens, several living rooms, ...) started a grid search of up to 120 s plus 120 s; best-of-N allowed 90 s.
+
+**What was built**
+1. **`src/timed_generation.py` (new).** `WorkerPool`: long-lived spawned worker processes (8 on this 16-core machine), warmed with the tile set and scorer. `generate(pool, job, want, fixed_seed, budget, store)`: runs candidate seeds on all idle workers at once, takes the first candidate that passes every hard rule and is new, and kills the rest. At the deadline busy workers are killed and replaced, so the call cannot run past it; time spent waiting for a worker counts. An uncached grid is searched by one worker for at most 20 s (`plan_shared_grid(time_budget=...)`, `grid_is_cached` added to `src/multi_floor.py`).
+2. **`src/single_floor.py` (new).** The app's inline one-floor pipeline moved out unchanged, so workers can run it (same seed, same plan).
+3. **`app.py`.** `run_generation` now calls `generate`; the deadline is `generation_budget` (60 s minus 3 s minus 1.3 s per figure to be drawn, between 30 and 50 s); the pool and the layout record are `st.cache_resource`; PNG drawing is capped to 2000 px wide, and the PDF, SVG and JSON are built when their button is clicked (Streamlit callable `data`). Test hook: `NWFC_TIME_LIMIT_SECONDS`. The old sequential retry code, `MAX_FRESH_TRIES`, `FRESH_TRY_BUDGET` and `BEST_OF_BUDGET` are gone.
+4. **No repeats.** `LayoutStore` (JSON lines in `~/.cache/nwfc-floorplan/layout_history.jsonl`, override `NWFC_HISTORY_FILE`; shared by sessions, kept between runs; vectorised mirror-aware distance). Random-seed results are never identical to a layout shown before for the same request; a candidate that also differs by at least 10% is taken at once, otherwise the most different found is taken after 12 s; if every attempt repeats (24 in a row) nothing is shown and the app says why. A typed seed or a share code is reproduced as asked. The app shows how different the new layout is from the closest earlier one.
+5. **API.** `NWFC_API_TIME_LIMIT_SECONDS` (default 55): `/generate` stops waiting and returns the candidates that finished, or 503. A worker that is already running cannot be killed there (it is a `ProcessPoolExecutor`), so a later request can still queue behind it; the app's own pool does not have this limit.
+6. **`tests/conftest.py`** points the tests at a temporary layout record.
+
+**Measured after.** Library, 8 workers: one valid new layout in 2 s (1 floor small), 6 to 10 s (2 and 3 floors heavy); the two sequential tail cases above took 36 s (2f 3/2/2/3 balc) and 14 s; a 2 s deadline returned in 2.0 s and the pool kept working. Real app in headless Chromium: 3 floors 6/1/6, click to finished page 12 to 14 s (engine 8 to 10 s), five random runs gave five different layouts; worst case (3 floors, 8 bed, 8 bath, 3 balconies, best of 5, areas on) 21 s click to page (engine 11 s, drawing 8 figures 10 s, which `generation_budget` subtracts in advance); a small request clicked 8 times in a row, 3 to 15 s, with the novelty falling from 28% to 6%.
+
+**Finding the user should know.** This generator admits few visibly different layouts for small requests: for 1 floor, 3 bed, 3 bath, 1 kitchen, 60 seeds gave 4 layouts that differ by at least 10%, 9 by 5%, 34 that differ at all (1 floor, 1 bed, 1 bath: 10 at 10%, 28 at all; 2 floors, 5/5/1/2: 29 at 10%, 56 at all). So "never repeated" can be kept strictly (never identical) but not at a 10% difference for ever: a small request used many times shows less and less different layouts and finally none. Widening this needs more variety in the generator (for example variable room sizes, idea 8), not a different check.
+
+**Tests.** New `tests/test_timed_generation.py` (17: the record, persistence, mirrors, fixed seeds, never-identical random results, a nearly exhausted request, deadline and recovery, waiting counts), two AppTests in `tests/test_app_state.py` (two random generations differ; a 4 s limit stops and says so), one API test (503 at a 2 s limit). Full suite (fast and slow) 359 passed, 2 skipped on 12 Dec
+
+**Known limits.** The deadline guarantees the generation part; drawing a very large page adds up to about 10 s, which `generation_budget` subtracts in advance. Typing the seed gives that exact layout even if shown before. The layout record grows (about 0.5 KB per layout, 4000 per request at most). The record is per machine, not per user.
+
+**Not changed:** the generator's algorithms and layouts for a given seed, the grid cache, results, the report, the paper and the deck.
+
+
+### 13.42 12 Dec 2026 (IST): corridor label fixed; variety tried and not adopted (uncommitted)
+
+**Corridor label (idea 10).** `src/visualize.py` put each room's label at the centroid of its cells, so a bent corridor was labelled on the living room it wraps around. Measured before the fix (6 seeds of a 2-floor 3/3/1 building): 8 of 78 rooms had the centroid outside the room, all of them corridors (146 to 209 cells). New `_label_cell(members)`: the label goes to the thickest cell of the room (distance from the room's edge by breadth-first search; ties go to the cell nearest the centroid), so it always sits on a cell of its own room. Tests: `test_every_room_label_sits_on_a_cell_of_its_own_room`, `test_label_cell_is_inside_an_l_shaped_room` in `tests/test_exports.py`. Only the label position changes; layouts do not.
+
+**More variety (idea 8): measured, not adopted.** First tried the cheap route, a longer shortlist of macro plans and more candidates in live generation (60 fixed seeds, three requests, settings: shortlist 12 x1 candidates [current], 40 x1, 40 x2, 100 x3). Layouts differing by at least 10% / differing at all / passing every hard rule / mean seconds: 1 floor 3/3/1: 5/39/46/2.0 (current), 5/39/46/2.1, 5/34/49/3.0, 4/32/50/3.9; 1 floor 1/1/1: 11/28 (current), 14/35, 12/33, 11/34, all 60 valid; 2 floors 5/5/1/2: 27/57/60/9.8 (current), 27/57/60/8.7, 16/56/60/13.7, 15/44/49/22.9. More search does not add variety and costs time, so the knobs were removed again. The remaining cause is that room sizes per type are fixed (`ROOM_SIZE_SUBGRIDS`) and sized from the share rules (bedrooms from the bedroom share, kitchen and living room from their caps in `_balance_sizes`), and all layouts come from the same cached grid. Variable room sizes would change the planner's inputs, so: every seed would give a different layout than today (share codes `NWFC1-...`, the reproducibility table, the report and paper figures and every re-run experiment would change), the room sizes sit exactly on the share rules, and the earlier lesson in `compute_room_sizes_and_grid` (bigger or odd sizes made placement far less reliable) applies. Judged not worth the risk now; left as future work. **Decision for the user:** do it later as its own step, with a new share-code version (`NWFC2`).
+
+**Checks.** Fast suite 324 passed, 2 skipped, 37 deselected (slow) on 12 Dec; full suite (fast and slow) 361 passed, 2 skipped (13 min 45 s) after the documents were edited.
+
+**Benchmarks re-run.** `src/zoning.py` and `src/constraints.py` changed after the 7 Dec runs (logbook 13.37), so `experiments/benchmarks.py` B, C, E and versions were re-run (A and D use only `src/nwfc.py`, unchanged since 7 Dec, and E1 to E5 in `data/generated/` also use only that module, so they stand). Results in the next entry once finished.
+
+
+### 13.43 12 Dec 2026 (IST): benchmarks re-run, tables, paper and report brought up to date (uncommitted)
+
+**Re-run (clean, nothing else running; a first attempt overlapped with a stray earlier run and was discarded).** `experiments/benchmarks.py` B, C, E and versions on 12 Dec 2026 (Python 3.15.2, 16 CPUs, commit `d304b66` plus the uncommitted work); `experiments/scorer_ablation.py` re-run; `make_report.py --write` rebuilt `results/TABLES.md`. A, D and E1 to E5 were not re-run: they use only `src/nwfc.py`, unchanged since their 7 Dec runs.
+
+**Results (compared with the 7 Dec tables).**
+* B: all seven requests pass every hard rule in 10 of 10 buildings (was 80% for large 2f and dense 2f on 18 Oct); times 1.1, 1.6, 2.0 s (1 floor), 8.0, 10.5, 3.9 s (2 floors), 10.5 s (3 floors) (p95 up to 20.6 s); quality 92 to 98 (was 72 to 78); corridor max (mean) 17% to 23%. Times are a little higher than on 7 Dec (0.9, 1.4, 1.8, 5.9, 9.4, 3.6, 8.2 s) because of the 8 Dec generator work.
+* C: L2 exact counts break 1.0 (1f) and 5.9 (2f) hard rules per plan; L3 passes all; times 1.6 s (L3, 1f) against 1.8 s (L2); 7.9 s against 6.1 s (2f).
+* E: reproduction 20/20 everywhere; distinct layouts small 1f 85%, medium 1f 90%, large 1f 45%, medium 2f 90% (95% on 7 Dec); up to mirroring 55, 80, 30, 90%.
+* Versions: shipped 0% pass, 5.7 to 21.1 violations, 20% outright failures on large 2f; checkpoint 0%; current 100% on all five requests, 1.0 to 8.2 s.
+* A (from the 7 Dec run, now quoted correctly): edge matching only, N-WFC/WFC time ratio 1.42 (7x7), 1.17 (19x19), 1.00 (46x46); Layer 2 on 0.86 to 0.95 from 10x10 up (9.1 s against 10.6 s at 46x46); memory 5.2 to 5.6 MiB against 0.3 to 7.2 MiB.
+* Scorer on/off (4 requests x 20 seeds): identical layouts in all 80 pairs, all pass; quality 97.0, 96.2, 92.4, 96.2; the scorer adds 4% to 22% time (0.9/1.1, 1.3/1.5, 6.1/6.4, 6.9/7.2 s).
+
+**Documents updated to these numbers.**
+* `docs/BENCHMARKS.md`: rewritten from `results/TABLES.md` (it was the 18 Oct version: N-WFC 2x slower, 80% passes). The stale-test note was dropped from README (the suite passes).
+* `README.md`: headline results, test-time line.
+* `paper/paper.tex`: abstract, baseline-comparison text and both timing tables, constraint-level table, pipeline and version tables and text, diversity text and table, scorer table and text, application description (parallel workers, 60 s limit, no repeats, themes, exports), 60-second sentence in the grid-search paragraph, test count (363), Python 3.15, the 8-of-10 remark, conclusion; figure `paper/figs/wfc_vs_nwfc.png` replaced by `results/exp_a_wfc_vs_nwfc.png` (time only, two panels). Compiles with tectonic, now 11 pages (was 10).
+* `report/intro.tex` and `report/abstract.tex`: the same results, tables and statements (baseline table, levels, pipeline, versions, diversity, scorer, key findings, conclusion, Python 3.15, 60 s sentence); figure `report/wfc_vs_nwfc.png` replaced. Compiles, now 55 pages (was 54): check page breaks before submitting.
+
+**Not updated (they describe the deck as presented in Oct, still say N-WFC is about 2x slower, 80%, 0.6 to 6 s, 258 tests):** `docs/NWFC_Project_Presentation.pptx/.pdf`, `docs/PRESENTATION_GUIDE.md`, `docs/GEMINI_VIDEO_BRIEF.md`, `docs/explainer/` and its PDF, the survey copies, `report/Project_Diary.tex`. Report "Room Shares" (20 seeds, large 2f) and the first-request grid-search timings were not re-measured. No numbers or references were added beyond the measured ones.
+
+
+### 13.44 13 Dec 2026 (IST): working software, performance and research evaluation completed against the supported scope (uncommitted)
+
+**Request.** "Complete the working software, performance and research evaluation to 100% before continuing with the rest. Make sure future work and ideas are not implemented but referenced." Future work is therefore only listed, with reasons and costs, in the new `docs/FUTURE_WORK.md` (F1 to F20); nothing from it was built.
+
+**Working software.**
+* `experiments/e2e_browser_check.py` (new, 17 checks, headless Chromium through Playwright, which is not a project dependency): first load; random mode within the limit; a second click gives a different layout; the same typed seed on two separate pages gives the same share code and identical JSON; counted rooms equal the request; PDF has one page per floor; SVG is well formed; a `?code=` link rebuilds the building; a refused mix disables Generate and offers alternatives; five themes render with five backgrounds; best-of-N compare view; three browsers generating 3-floor 6/6 buildings at once. Result on the final code: 17 of 17. In an earlier run of the same check the three-browser case missed once (one of three never showed a page within 90 s, cause not recorded because the worker did not log what the page showed); the worker now records the page's alert text; 27 further concurrent generations in 9 rounds and a repeat of the whole check all passed (38 of 39 concurrent generations overall).
+* `experiments/api_live_check.py` (new, 17 checks, standard library only) against a running API: health, valid result with the schematic notice, same seed same building, repeats avoided, 422 for out-of-range or refused requests, a heavy 3-floor 6/6 request within the limit, four simultaneous requests, an overload test (five slow uncached requests plus one ordinary one: every request answered within the limit, 200 or 503), and a quick ordinary request afterwards. Result: 17 of 17.
+* **Defect found by the overload test and fixed:** `ProcessPoolExecutor` cannot stop a running task, so slow requests kept the API's workers busy after their 503 and starved the next request. New `src/killable_pool.py` (`KillableExecutor`: spawned workers, a task past its deadline is stopped by killing its worker, which is replaced; waiting tasks are served round-robin over requests); `src/api.py` uses it; `src/service.py` passes a deadline and a group per request. Six tests in `tests/test_killable_pool.py`, one in `tests/test_api.py`. Under overload every request is answered within the limit and the server recovers (3 s for an ordinary request afterwards); an ordinary request sent during the overload can still get a 503 (listed as F20).
+* **Defect found by the full suite and fixed:** the novelty value shown for a layout was measured against other candidates of the same batch that were never shown, so it could read below 1.0 for the first layout (a timing-dependent failure of `test_a_new_layout_is_preferred_to_a_barely_different_one`); novelty is now measured against the shown record and the layouts returned with it (`src/timed_generation.py`).
+
+**Performance and the supported space (`experiments/full_space_sweep.py`, `results/FULL_SPACE.md`).**
+* First attempt, library, no retries, every one of the 886 then-supported requests x 3 seeds (2,658 buildings): 91.3% pass every hard rule (84.1% one floor, 93.3% two, 91.1% three); mean 14.7 s per attempt with eight attempts running at once.
+* App path (one click, 50 s engine budget, one request at a time), all 886: 844 returned a rule-passing layout; 42 did not (34 returned a layout that broke a rule, 8 nothing before the deadline). **Real finding:** these were requests with few rooms spread over 2 or 3 floors (for example 3 floors with 1 bedroom and 1 bathroom: a floor with one room has a corridor of 62.5% against the 24% cap) and a few very heavy mixes. A recheck with new seeds failed 41 of the 42 again; the 42nd passed once and then hit the deadline in 2 of 8 further clicks.
+* Decision (same method as the 23 Oct refusals): all 42 refused. `data/unsupported_requests.json` now has 92 mixes (50 + 42; `full_space_sweep.py refuse`, which also records the 42nd's extra evidence); **844 requests remain supported**. The refusal message no longer says "try one kitchen"; `tests/test_suggest.py` and `tests/test_app_state.py` follow the new list (the app's default 2-floor 1/1 mix with two kitchens now suggests 2 bedrooms).
+* Two full passes through the app's path over the 844 supported requests (different random seeds): 844 of 844 returned a rule-passing layout each time; mean 8.1 and 8.2 s, median 6.9 s, p95 16.7 and 17.2 s, slowest 48.4 and 43.5 s; none over 50 s. A single library attempt passes 95.7% of buildings on these requests (2,423 of 2,532), so the retries are what make the guarantee.
+* Outside the cache (80 sampled requests the UI accepts: no bedroom, no bathroom, no kitchen, several living rooms): 38 rule-passing layouts, 16 layouts that break a rule, 26 nothing; mean 33.2 s, the limit never exceeded (slowest 50.1 s engine time). The guarantee there is the time limit only (F19).
+
+**Research evaluation, larger trial counts (one machine, idle, 12-13 Dec; `benchmarks.py --scale`).** A 40 trials per configuration, D 24, B 30, C 60, E 60 seeds, versions 30; scorer on/off 4 requests x 60 seeds; room shares 60 seeds (`experiments/room_shares.py`, now with balconies and staircase). Results: B all seven requests 100% rule-passing, 1.0 to 1.8 s (1 floor), 3.6 to 11.9 s (2 and 3 floors), p95 up to 25.6 s, quality 93 to 98, corridor max 17% to 23%; C L2 breaks 1.0 (1 floor) and 5.7 (2 floors) hard rules per plan, L3 none; N-WFC/WFC time ratio with edge matching only 1.44 (7x7), 1.18 (19x19), 1.03 (46x46), with Layer 2 0.97 (7x7), 0.91 (10x10) down to 0.82 (46x46); memory 5.2 to 5.6 MiB against 0.3 to 7.2 MiB; D 5% tile set N-WFC 88% (3 of 24 failures), curated 16 tiles 0%; E same seed same layout 60 of 60, distinct layouts 60%, 60%, 23%, 62% (small 1f, medium 1f, large 1f, medium 2f; the share falls with more seeds, 85/90/45/90% at 20), up to mirroring 37, 38, 15, 62%; versions: shipped 0% (6.1 to 18.9 hard violations; 37% outright failures on large 2f), current 100% in 0.9 to 6.3 s; scorer: identical layouts in all 240 pairs, quality 96.5, 96.5, 92.4, 96.5, scorer adds 5% to 11% time. Room shares (large 2-floor request): corridor 20.1 to 23.8% (floor 1) and 14.9 to 23.7% (floor 2), kitchen 11.2 to 14.6%, bedrooms 38.9% and 33.2%, balconies 7.0 to 21.3%. E1 to E5 in `data/generated/` use only `src/nwfc.py` (unchanged since 7 Dec) and are superseded by benchmarks A and D; not re-run.
+
+**Documents updated.** `docs/BENCHMARKS.md` (tables and text), `docs/FUTURE_WORK.md` (new), README (headline results, supported/refused counts, known limitations, one-doorway sentence corrected, run commands), `docs/ARCHITECTURE.md` (killable pool), `paper/paper.tex` (still 11 pages: setup, baseline text and both tables, tile-size and level tables, pipeline and version tables, diversity, shares, scorer, supported-range section rewritten with the sweep, refused-mix table, limitations, conclusion), `report/abstract.tex` and `report/intro.tex` (same; 56 pages, was 55: check page breaks before submission). Future work in paper and report now refers to `docs/FUTURE_WORK.md` and no longer lists one door per room (done 8 Dec).
+
+**Not updated (still October numbers, to be done next as agreed):** `docs/NWFC_Project_Presentation.pptx/.pdf`, `docs/PRESENTATION_GUIDE.md`, `docs/GEMINI_VIDEO_BRIEF.md`, `docs/explainer/` and its PDF, the survey copies, `report/Project_Diary.tex`. Paper placeholders that need the user, Appendix B screenshots and the commit also remain.
+
+**Checks.** Full suite (fast and slow) 368 passed, 2 skipped on 13 Dec (10 min 47 s) on the final code, after one earlier run with one failure (the novelty defect above) and one stale-assertion failure (the default refused mix, fixed in the test). Live checks on the final refusal list and pool: API 17 of 17, browser 17 of 17. Nothing is committed and nothing is running in the background.
+
+
+### 13.45 13 Dec 2026 (IST): Phase 1 and Phase 2 (decision of the user; uncommitted until the commit that follows)
+
+**Decision.** "Let the October numbers remain as they are. We will group them together and term them Phase 1 numbers and reports. Changes to the project since November will be Phase 2 numbers and reports. Older reports may be as they are while we create new reports without touching the old ones." Recorded in `docs/PHASES.md`.
+
+**What was done.**
+* The Phase 1 documents were not touched (deck, presentation guide, Gemini brief, explainer, survey, diary were never edited). The report and the paper had been edited in place on 12-13 Dec (logbook 13.43, 13.44): those edits were undone. `report/intro.tex`, `report/abstract.tex` and `paper/paper.tex` were restored from the copies taken before the 12 Dec edit, and the October figure was recovered from the 26 Oct preview PDF and put back as `report/wfc_vs_nwfc.png` and `paper/figs/wfc_vs_nwfc.png`. Checked: the recompiled `report/Main.pdf` has 54 pages and its text is identical to `report/Main_preview.pdf` (26 Oct), the paper has 10 pages. (The October figure in the paper directory is assumed to have been the same image as the report's; the paper's own October PDF was overwritten on 12 Dec.)
+* The edited versions moved to `phase2/paper/` (11 pages) and `phase2/report/` (56 pages), both compile. Statements in 13.43 and 13.44 that the paper and report were updated "in place" now refer to these Phase 2 copies.
+* Living documents (README, BENCHMARKS, ARCHITECTURE, HANDOFF, logbook, change overview, change log, FUTURE_WORK) stay current and describe Phase 2.
+* Commit rule recorded in `docs/HANDOFF.md`: Phase 1 documents are never edited again.

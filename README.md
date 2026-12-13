@@ -22,8 +22,15 @@ python -m venv venv && . venv/bin/activate
 pip install -r requirements-dev.txt -r requirements-api.txt
 
 streamlit run app.py                         # interactive UI (tick "Control exact room counts"); restart it after code changes
+                                             # five colour themes (3 dark, 2 light) in the sidebar "Theme" box
+                                             # the plan stays when a widget changes; share code, SVG/JSON export, compare view
+python experiments/reproducibility_table.py  # regenerate the seed table of every report/paper building figure
+                                             # generation always finishes within 60 s (parallel workers, hard deadline); random layouts are never repeated
 uvicorn api:app --app-dir src --port 8000    # REST API
-python -m pytest -m "not slow" -q            # fast tests (~40 s)
+python experiments/api_live_check.py http://localhost:8000      # live check of the running API (17 checks)
+python experiments/e2e_browser_check.py http://localhost:8765  # real-browser check of the running app (17 checks; needs Playwright)
+python experiments/full_space_sweep.py summary                  # time and rule results over the whole supported space
+python -m pytest -m "not slow" -q            # fast tests (324 passed, ~7 min on 12 Dec; the full suite adds the slow ones)
 python -m pytest -q                          # everything (~3 min more)
 ```
 
@@ -66,8 +73,10 @@ asked.
 
 **Container.** `docker build -t nwfc-floorplan . && docker run --rm -p 8000:8000 nwfc-floorplan`
 (309 MB, non-root). Built and run with Podman here; deployment to a cloud service is not covered
-and not tested. Grid choices for every supported request (1-3 floors, 1-8 bedrooms, 1-8 bathrooms with at most 2 per bedroom,
-1-2 kitchens, 0-3 balconies) ship in `data/grid_cache_prebuilt.json`, so their first request needs no search; any other
+and not tested. Grid choices for every request in the range (1-3 floors, 1-8 bedrooms, 1-8 bathrooms with at most 2 per bedroom,
+1-2 kitchens, 0-3 balconies; 936 requests) ship in `data/grid_cache_prebuilt.json`, so their first request needs no search. 844 of them are *supported*
+(checked end to end, see [results/FULL_SPACE.md](results/FULL_SPACE.md)); 92 mixes (`data/unsupported_requests.json`) are refused
+because they broke a hard rule or did not finish in time (50 found on 23 Oct, 42 more by the whole-space sweep on 13 Dec), and the app offers the nearest supported mix instead; any other
 request does a one-off search (about 10 s with 8 cores in the cases timed) and caches it in
 `data/grid_cache.json`; mount `data/` as a volume to keep it.
 
@@ -111,8 +120,8 @@ Enforced by the generator and re-checked independently by `constraints.py` on ev
 - Every room is reachable, none is isolated.
 
 Soft rules are scored, not enforced: bathrooms on the building edge (easier plumbing; the planner prefers such plans and puts suite bathrooms on the outer side, but it is not guaranteed), at most two bedroom-bathroom suites along any one building edge (the
-generator prefers plans that meet it; requests with more bathrooms than bedrooms cannot always), one door per
-room (not implemented by the generator), room proportions, kitchen/living balance.
+generator prefers plans that meet it; requests with more bathrooms than bedrooms cannot always), one doorway per
+room (`src/door_trim.py` trims extra doorways as the last pipeline step; the validator scores it), room proportions, kitchen/living balance.
 
 ### Measured behaviour
 
@@ -123,12 +132,14 @@ time was 1 to 4 s per building, the slowest 4.7 s. A later run, after the bedroo
 all 144 buildings valid and all 528 bedrooms between 1.25 and 1.50. Warm generation took 1 to 8 s on average per
 mix; the slowest single building took 23 s (a 6-bedroom, 3-floor request that needed staircase retries), so a
 15 s ceiling is not guaranteed for the largest multi-floor requests. The experiments in [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
-(tables and the version comparison) were run before the share rules and the grid-size floor existed and
-are not yet regenerated. The headline results there:
+(tables and the version comparison) were re-run on 12-13 Dec 2026 on the current code (30 to 60 trials per configuration). The headline results there:
 
-- The shipped code passed the full rule check in 0% of buildings; the then-current code passed in 100%
-  (80% for two dense mixes).
-- On this tileset N-WFC is about 2x *slower* than baseline WFC; its advantage is constant memory.
+- The shipped code passed the full rule check in 0% of buildings; the current code passes in 100% on every
+  benchmark request (seven pipeline requests, 30 buildings each). Over the whole supported request space
+  (844 requests, one click each through the app's path, 50 s engine budget, two full passes with different seeds) every request
+  returned a layout that passes every hard rule within the budget (mean 8 s, slowest 43.5 s); see [results/FULL_SPACE.md](results/FULL_SPACE.md).
+- On this tileset N-WFC is slower than baseline WFC with edge matching only (1.44x at 7x7 falling to 1.03x at 46x46)
+  and faster with Layer 2 on from 10x10 up (0.91x down to 0.82x); its clearest advantage is constant memory.
 - On a tileset that is not subcomplete, N-WFC fails every time and the recorded contradictions show why.
 - Layout diversity is limited by the rules, and is worked on in three ways. Suites (bedrooms with flush
   bathrooms) are placed against the building edges, at most two per edge, in varied positions; the grid search
@@ -152,12 +163,14 @@ contradictions and recovery into `docs/media/`; `generation_trace.py` produces t
 
 ## Known limitations
 
-- Very dense requests (for example 6 bedrooms and 7 bathrooms) can end over the corridor cap.
+- Only the 844 supported requests are guaranteed (a rule-passing, never-repeated layout within the 60 s limit). The app also
+  accepts requests outside the cache (no bedroom, bathroom or kitchen, or several living rooms); those are time-bounded only:
+  in an 80-request sample 38 returned a rule-passing layout and 26 returned nothing before the deadline (`results/FULL_SPACE.md`).
+- Future work and ideas (variable room sizes, one thin corridor network, more floors, windows, ...) are listed, not implemented, in
+  [docs/FUTURE_WORK.md](docs/FUTURE_WORK.md).
 - A request outside the prebuilt grid choices pays a one-off grid search (about 10 s on 8 cores, cached
   afterwards); with fewer cores it takes proportionally longer.
 - Windows, furniture and building-code rules are out of scope (no window tiles exist).
-- `tests/test_new_features.py` has two stale tests (kitchen share, balcony area ratio) that fail on the
-  shipped code too; the rules they encode were replaced and they await a decision.
 - Pure Python: large requests are slow compared with compiled implementations.
 
 ## Data
@@ -170,6 +183,8 @@ optional selection heuristic.
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the pipeline, the representations, who checks what.
 - [docs/BENCHMARKS.md](docs/BENCHMARKS.md): experiments A to E and the version comparison.
+- [docs/FUTURE_WORK.md](docs/FUTURE_WORK.md): ideas and future work, referenced and not implemented.
+- [docs/PHASES.md](docs/PHASES.md): Phase 1 (October reports, frozen) and Phase 2 (everything since November: `phase2/paper/`, `phase2/report/`, the benchmarks and sweeps).
 - `PROJECT_HANDOVER.md`: the earlier state-of-the-project notes (partly superseded).
 - `experiments/e1`-`e5`: the original benchmark scripts, superseded by `experiments/benchmarks.py`;
   their saved results in `data/generated/` predate the macro planner.
