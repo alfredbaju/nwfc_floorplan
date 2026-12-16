@@ -4,6 +4,8 @@ import os
 import re
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "experiments"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
@@ -13,7 +15,11 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 
 
 def _seeds_in(path, pattern):
-    with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+    full = os.path.join(ROOT, path)
+    if not os.path.exists(full):
+        # The report and the paper are project documents kept on the author's machine, not in the repository.
+        pytest.skip(f"{path} is not in this checkout")
+    with open(full, encoding="utf-8") as fh:
         return set(map(int, re.findall(pattern, fh.read())))
 
 
